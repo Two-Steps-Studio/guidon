@@ -51,6 +51,8 @@
     "technologyCategory": "{category, select, frontend {Frontend} backend {Backend} game_engine {Game-Engine} database {Datenbank} devops {DevOps} ai {KI} other {Sonstiges}}",
     "memoryType": "{type, select, fact {Fakt} project_rule {Regel} constraint {Einschränkung} preference {Präferenz} decision_summary {Entscheidung} observation {Beobachtung} ai_insight {KI-Erkenntnis} other {Fakt}}",
     "imageCrop": {
+      "choose": "Bild auswählen",
+      "noFile": "Kein Bild ausgewählt",
       "title": "Bild zuschneiden",
       "description": "Passe den quadratischen Ausschnitt vor dem Hochladen an.",
       "zoom": "Zoom",

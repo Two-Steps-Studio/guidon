@@ -51,6 +51,8 @@
     "technologyCategory": "{category, select, frontend {Frontend} backend {Backend} game_engine {Game engine} database {Database} devops {DevOps} ai {AI} other {Other}}",
     "memoryType": "{type, select, fact {Fact} project_rule {Rule} constraint {Constraint} preference {Preference} decision_summary {Decision} observation {Observation} ai_insight {AI Insight} other {Fact}}",
     "imageCrop": {
+      "choose": "Choose image",
+      "noFile": "No image chosen",
       "title": "Crop image",
       "description": "Adjust the square crop before uploading.",
       "zoom": "Zoom",

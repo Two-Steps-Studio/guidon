@@ -648,7 +648,7 @@ export function WorkBoard({
           )}
 
           {/* The border is an inset shadow so the group is exactly one button tall, on touch too (44px). */}
-          <div role="group" aria-label={t("viewLabel")} className="flex shrink-0 overflow-hidden rounded-md bg-background shadow-[inset_0_0_0_1px_var(--color-input)]">
+          <div role="group" aria-label={t("viewLabel")} className="flex shrink-0 overflow-hidden rounded-lg bg-background shadow-[inset_0_0_0_1px_var(--color-input)]">
             {([
               ["board", Columns3, t("viewBoard")],
               ["tree", ListTree, t("viewTree")],
