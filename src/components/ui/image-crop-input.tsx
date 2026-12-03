@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { squareCrop } from "@/lib/image-crop";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const subscribeHydration = () => () => {};
@@ -33,6 +34,10 @@ export function ImageCropInput({
   const imageRef = useRef<HTMLImageElement>(null);
   const [source, setSource] = useState<string | null>(null);
   const [fileName, setFileName] = useState("image.webp");
+  // What the visible picker shows; null until a file is chosen (or after a cancelled crop).
+  const [picked, setPicked] = useState<string | null>(null);
+  const fallbackId = useId();
+  const inputId = id ?? fallbackId;
   const [zoom, setZoom] = useState(1);
   const [x, setX] = useState(0);
   const [y, setY] = useState(0);
@@ -75,23 +80,31 @@ export function ImageCropInput({
     <>
       <input
         ref={inputRef}
-        id={id}
+        id={inputId}
         type="file"
         aria-label={ariaLabel}
         disabled={!hydrated}
         name={name}
         accept={accept}
-        className="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-primary file:px-3 file:py-2 file:text-primary-foreground hover:file:bg-primary/90"
+        // The browser's own file control is in English and unstyled; the label below is the visible picker.
+        className="peer sr-only"
         onChange={(event) => {
           const file = event.currentTarget.files?.[0];
           if (!file) return;
           setFileName(file.name);
+          setPicked(file.name);
           setZoom(1); setX(0); setY(0); setError(null);
           setDimensions(null); setProcessing(false);
           setSource(URL.createObjectURL(file));
         }}
       />
-      <Dialog open={Boolean(source)} onOpenChange={(open) => { if (!open) { if (inputRef.current) inputRef.current.value = ""; setSource(null); } }}>
+      <div className="flex min-w-0 items-center gap-3 peer-disabled:opacity-50 peer-focus-visible:[&>label]:ring-2 peer-focus-visible:[&>label]:ring-ring">
+        <label htmlFor={inputId} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer")}>
+          {t("choose")}
+        </label>
+        <span className="min-w-0 truncate text-sm text-muted-foreground">{picked ?? t("noFile")}</span>
+      </div>
+      <Dialog open={Boolean(source)} onOpenChange={(open) => { if (!open) { if (inputRef.current) inputRef.current.value = ""; setPicked(null); setSource(null); } }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{t("title")}</DialogTitle>
@@ -122,7 +135,7 @@ export function ImageCropInput({
             </div>
           )}
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => { if (inputRef.current) inputRef.current.value = "";setSource(null); }}>{t("cancel")}</Button>
+            <Button type="button" variant="outline" onClick={() => { if (inputRef.current) inputRef.current.value = ""; setPicked(null); setSource(null); }}>{t("cancel")}</Button>
             <Button type="button" onClick={crop} disabled={!rectangle || processing}>{t("apply")}</Button>
           </DialogFooter>
         </DialogContent>

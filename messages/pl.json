@@ -51,6 +51,8 @@
     "technologyCategory": "{category, select, frontend {Frontend} backend {Backend} game_engine {Silnik gry} database {Baza danych} devops {DevOps} ai {AI} other {Inne}}",
     "memoryType": "{type, select, fact {Fakt} project_rule {Zasada} constraint {Ograniczenie} preference {Preferencja} decision_summary {Decyzja} observation {Obserwacja} ai_insight {Wniosek AI} other {Fakt}}",
     "imageCrop": {
+      "choose": "Wybierz obraz",
+      "noFile": "Nie wybrano obrazu",
       "title": "Kadruj zdjęcie",
       "description": "Dopasuj kwadratowy kadr przed wysłaniem.",
       "zoom": "Powiększenie",
