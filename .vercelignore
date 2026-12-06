@@ -1,0 +1,11 @@
+# Keep local credentials, environment files and test-only billing state out of uploads.
+.env*
+.mcp-registry.private.key
+.wba.private.jwk
+.stripe-sandbox-catalog.json
+/.worktrees/
+/output/
+/desktop/
+/mobile/
+/discord-bot/
+*.tsbuildinfo
