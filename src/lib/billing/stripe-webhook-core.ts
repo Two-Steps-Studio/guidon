@@ -33,6 +33,7 @@ export type SubscriptionSnapshot = {
   periodStart: number | null;
   periodEnd: number | null;
   cancelAtPeriodEnd: boolean;
+  checkoutClaimToken: string | null;
 };
 
 /** The organization's `subscriptions` row as far as the handler cares; `hasBillingColumns` is false before migration 071. */
@@ -79,6 +80,7 @@ export function snapshotFromStripe(subscription: StripeLikeSubscription): Subscr
     periodStart: item?.current_period_start ?? null,
     periodEnd: item?.current_period_end ?? null,
     cancelAtPeriodEnd: subscription.cancel_at_period_end,
+    checkoutClaimToken: subscription.metadata?.checkout_claim_token || null,
   };
 }
 
@@ -145,6 +147,8 @@ export type WebhookDeps = {
   /** Writes the row; the number of rows it matched. */
   saveSubscription(organizationId: string, patch: SubscriptionPatch): Promise<number>;
   syncProjectLimit(organizationId: string, planId: string): Promise<void>;
+  /** Deletes only the claim token attached to this subscription's Checkout Session. */
+  releaseCheckoutClaim(organizationId: string, claimToken: string): Promise<void>;
   log(message: string, ...details: unknown[]): void;
   now(): Date;
 };
@@ -176,6 +180,9 @@ export async function processStripeEvent(event: { id: string; type: string; data
       return { status: 200, body: { ok: true, ignored: "no subscription row" } };
     }
     await deps.syncProjectLimit(snapshot.organizationId, decision.planId);
+    if (snapshot.checkoutClaimToken && snapshot.status !== "incomplete") {
+      await deps.releaseCheckoutClaim(snapshot.organizationId, snapshot.checkoutClaimToken);
+    }
     return { status: 200, body: { ok: true } };
   } catch (error) {
     deps.log("[Stripe webhook]", event.type, error);

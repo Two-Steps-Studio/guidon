@@ -259,10 +259,8 @@ for aggregation/alerting across many errors, not a replacement for that.
 
 ## BILLING (Guidon Cloud only)
 
-Optional, same philosophy again. `docs/superpowers/specs/2026-08-22-subscriptions-design.md`
-built the plan/subscription schema and enforcement without Stripe (no
-credentials were available at the time) - this is that later phase, once
-real credentials exist. Self-hosted installs (`hasDirectDatabase()`) have no
+Optional, same philosophy again. Billing for Guidon Cloud uses Stripe
+Checkout, the Customer Portal and signed webhooks. Self-hosted installs (`hasDirectDatabase()`) have no
 plan limits at all (`src/lib/limits.ts` exempts them everywhere) and the
 billing page shows a fixed "self-hosted" notice regardless of these
 variables - billing is a Guidon Cloud concept, not something a self-hoster
@@ -271,37 +269,32 @@ needs.
 | Variable | Meaning |
 |---|---|
 | `STRIPE_SECRET_KEY` | Enables `src/lib/billing/stripe.ts`'s `getStripe()`. Without it, `isBillingConfigured()` is false and the billing page's Upgrade/Manage billing buttons don't render - a read-only plan table, same as before this existed. |
-| `STRIPE_WEBHOOK_SECRET` | Verifies the `Stripe-Signature` header on `POST /api/stripe/webhook` (`stripe.webhooks.constructEvent`). Subscribe the Dashboard endpoint to `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`. After applying migrations 113 and 114, also subscribe to `invoice.finalized`, `invoice.updated`, `invoice.paid`, `invoice.payment_failed`, `invoice.voided`, `invoice.marked_uncollectible`, and `invoice_payment.paid`. Finance can import historical invoices in batches under Admin → Billing → Stripe invoices using the organization ID. |
+| `STRIPE_PORTAL_CONFIGURATION_ID` | Optional override for the existing Customer Portal configuration. Production defaults to Guidon's existing `bpc_1UjQLEQenpdRk8HYLqoCADtR`; set a test-mode configuration ID only in a test deployment. |
 
-**One-time setup after creating a Stripe account:** create a recurring Price
-for each paid plan (Pro/Team/Business) in the Dashboard, then set that
-Price's id on the matching row:
+Before enabling production billing, apply pending database migrations through
+`125_stripe_checkout_claims.sql`. Set `STRIPE_SECRET_KEY` and
+`STRIPE_WEBHOOK_SECRET` as server-only Vercel Production variables; never use
+`NEXT_PUBLIC_` names or commit their values. Prefer a restricted Stripe key
+with only the API permissions Guidon uses. Add the endpoint
+`https://useguidon.com/api/stripe/webhook` in Stripe and subscribe it to:
 
-```sql
-UPDATE plans SET stripe_price_id = 'price_...' WHERE id = 'pro';
-UPDATE plans SET stripe_price_id = 'price_...' WHERE id = 'team';
-UPDATE plans SET stripe_price_id = 'price_...' WHERE id = 'business';
-```
+`customer.subscription.created`, `customer.subscription.updated`,
+`customer.subscription.deleted`, `checkout.session.expired`,
+`invoice.finalized`, `invoice.updated`, `invoice.paid`,
+`invoice.payment_failed`, `invoice.voided`, `invoice.marked_uncollectible`,
+and `invoice_payment.paid`.
 
-No admin UI for this on purpose - a plan's Stripe Price is set once and
-essentially never changes, so a full editor would be unused complexity.
-`enterprise` (034) has no fixed price by design ("contact us") and is never
-sold through Checkout. A plan with `stripe_price_id IS NULL` simply shows no
-Upgrade button.
+Copy that endpoint's signing secret to `STRIPE_WEBHOOK_SECRET`, then use
+Admin → Billing → Sync prices from Stripe. The sync reads existing active
+recurring prices; it does not create, delete or reprice Stripe products.
+Confirm Pro, Team and Business each have active weekly, monthly and yearly
+prices before turning on checkout. `enterprise` is never sold through
+Checkout. Existing prices remain available for existing subscriptions after
+they are archived in Stripe.
 
-**Weekly / monthly / yearly prices** (migration 071). `plans.stripe_price_id`
-is the monthly price. For other periods create another recurring Price on the
-same Product (interval `week` or `year`, interval count 1) and register it:
-
-```sql
-INSERT INTO plan_prices (stripe_price_id, plan_id, billing_interval, amount_cents)
-VALUES ('price_...', 'pro', 'year', 39000);
-```
-
-The billing page shows a period switcher as soon as any plan has a weekly or
-yearly price, and "save N%" on Yearly. To change a price, create a new Price
-in Stripe, set the old row's `active = false` and insert the new one - existing
-subscriptions stay on the old Price and still map to the plan.
+For staging, use a separate Stripe sandbox and its own API key, webhook
+signing secret, test prices and (if needed) test Portal configuration ID.
+Never send production credentials to a staging deployment.
 
 **Free trial.** An organization's first subscription gets
 `TRIAL_PERIOD_DAYS` (14, `src/lib/billing/billing-core.ts`) without a card:
@@ -317,6 +310,13 @@ plan for `GRACE_PERIOD_DAYS` (7) after the first failure and shows a banner
 on the organization and billing pages, then applies Free's limits until a
 payment goes through (nothing is deleted). "Update payment method" opens the
 Customer Portal - enable updating payment methods there.
+
+**Taxes.** Checkout does not currently set `automatic_tax`. Before taking
+production payments, determine the seller's VAT/tax registration obligations
+and configure Stripe Tax only after valid registrations are in place. Stripe
+does not collect tax in a jurisdiction until it has an active registration
+there. The code must be explicitly updated to enable automatic tax after the
+catalog's product tax codes and price tax behavior are verified.
 
 **Promo codes.** Two kinds, for two jobs:
 

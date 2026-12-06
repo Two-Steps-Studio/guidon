@@ -1,4 +1,12 @@
 {
+  "Could not verify the current subscription. Try again or contact support.": "Nie udało się sprawdzić bieżącej subskrypcji. Spróbuj ponownie lub skontaktuj się z pomocą.",
+  "An active subscription already exists for this organization. Use Manage billing to change it.": "Ta organizacja ma już aktywną subskrypcję. Zmień ją w sekcji zarządzania płatnościami.",
+  "An active or pending subscription already exists for this organization. Use Manage billing to change it.": "Ta organizacja ma już aktywną lub oczekującą subskrypcję. Zmień ją w sekcji zarządzania płatnościami.",
+  "A checkout is already in progress for this organization. Try again after it completes or expires.": "Płatność dla tej organizacji już trwa. Spróbuj ponownie po jej zakończeniu lub wygaśnięciu.",
+  "Billing checkout is temporarily unavailable. Try again shortly.": "Płatność jest chwilowo niedostępna. Spróbuj ponownie za chwilę.",
+  "Could not reserve this checkout. Try again shortly.": "Nie udało się zarezerwować tej płatności. Spróbuj ponownie za chwilę.",
+  "Could not start checkout. Try again or contact support.": "Nie udało się rozpocząć płatności. Spróbuj ponownie lub skontaktuj się z pomocą.",
+  "Could not open the billing portal. Try again or contact support.": "Nie udało się otworzyć portalu płatności. Spróbuj ponownie lub skontaktuj się z pomocą.",
   "The audit log is unavailable. No changes were made.": "Dziennik audytu jest niedostępny. Zmiany nie zostały zapisane.",
   "The operation finished, but its audit outcome could not be saved. Check the current state before retrying.": "Operacja się zakończyła, ale jej wyniku nie udało się zapisać w dzienniku audytu. Sprawdź aktualny stan przed ponowieniem.",
   "The organization changed. Refresh and try again.": "Dane organizacji uległy zmianie. Odśwież stronę i spróbuj ponownie.",

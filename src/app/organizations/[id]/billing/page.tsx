@@ -12,6 +12,7 @@ import { getOrganizationStorageUsage } from "@/lib/storage/storage";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { createServiceClient } from "@/lib/supabase-server";
 import { getStripe, isBillingConfigured } from "@/lib/billing/stripe";
+import { hasManageableStripeSubscription } from "@/lib/billing/checkout-core";
 import {
   BILLING_INTERVALS,
   TRIAL_PERIOD_DAYS,
@@ -136,6 +137,7 @@ export default async function BillingPage({
     stripe_subscription_id?: string | null;
     trial_used_at?: string | null;
     current_period_end?: string | null;
+    cancel_at_period_end?: boolean;
   } | null;
   const validSessionId = typeof checkoutSessionId === "string" && /^cs_(test|live)_[a-zA-Z0-9]{1,200}$/.test(checkoutSessionId)
     ? checkoutSessionId
@@ -184,6 +186,7 @@ export default async function BillingPage({
   const hasActivePaidSubscription =
     currentPlanId !== "free" &&
     (subscription?.status === "active" || subscription?.status === "trialing" || subscription?.status === "past_due");
+  const hasStripeSubscription = hasManageableStripeSubscription(subscription);
 
   const usageRows = [
     { label: t("projectsLabel"), used: currentProjectCount, limit: planLimits.projectLimit, format: (v: number | null) => formatCount(v, t) },
@@ -213,7 +216,7 @@ export default async function BillingPage({
               </p>
             </div>
           </div>
-          {canManageBilling && hasActivePaidSubscription && (
+          {canManageBilling && hasStripeSubscription && (
             <ManageBillingButton organizationId={orgId} label={t("manageBilling")} />
           )}
         </div>
@@ -227,7 +230,7 @@ export default async function BillingPage({
         <PaymentIssueBanner
           payment={planLimits.payment}
           className="mb-6"
-          action={canManageBilling ? <ManageBillingButton organizationId={orgId} label={t("updatePayment")} /> : null}
+          action={canManageBilling && hasStripeSubscription ? <ManageBillingButton organizationId={orgId} label={t("updatePayment")} /> : null}
         />
 
         {trialLeft !== null && subscription?.current_period_end && (
@@ -237,6 +240,18 @@ export default async function BillingPage({
                 {t("trialEndsIn", { days: trialLeft, date: format.dateTime(new Date(subscription.current_period_end), { dateStyle: "long" }) })}
               </p>
               <p className="mt-1 text-muted-foreground">{t("trialEndsHint")}</p>
+            </CardContent>
+          </Card>
+        )}
+
+        {hasActivePaidSubscription && subscription?.current_period_end && (
+          <Card className="mb-6">
+            <CardContent role="status" className="py-4 text-sm text-muted-foreground">
+              {subscription.cancel_at_period_end
+                ? t("subscriptionEndsAt", { date: format.dateTime(new Date(subscription.current_period_end), { dateStyle: "long" }) })
+                : subscription.status === "active"
+                  ? t("nextBillingDate", { date: format.dateTime(new Date(subscription.current_period_end), { dateStyle: "long" }) })
+                  : t("currentPeriodEndsAt", { date: format.dateTime(new Date(subscription.current_period_end), { dateStyle: "long" }) })}
             </CardContent>
           </Card>
         )}
@@ -370,7 +385,7 @@ export default async function BillingPage({
                           {isCurrent ? (
                             <span className="text-xs text-muted-foreground">{t("currentPlanBadge")}</span>
                           ) : (
-                            !hasActivePaidSubscription &&
+                            !hasStripeSubscription &&
                             purchasable(plan) && (
                               <UpgradeButton organizationId={orgId} planId={plan.id} interval={interval} label={t("upgrade")} />
                             )

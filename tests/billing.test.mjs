@@ -16,6 +16,7 @@ import {
   yearlySavingsPercent,
 } from "../src/lib/billing/billing-core.ts";
 import { buildPriceSync, planForProduct, priceSyncWrites } from "../src/lib/billing/price-sync-core.ts";
+import { checkoutExpiry, hasManageableStripeSubscription } from "../src/lib/billing/checkout-core.ts";
 
 let pass = 0;
 let fail = 0;
@@ -42,6 +43,12 @@ check("Stripe month -> month", intervalFromStripe("month") === "month");
 check("Stripe every 3 months -> not a Guidon interval", intervalFromStripe("month", 3) === null);
 check("Stripe day -> null", intervalFromStripe("day") === null);
 check("missing -> null", intervalFromStripe(undefined) === null);
+const checkoutWindow = checkoutExpiry(Date.parse("2026-10-21T12:00:00Z"));
+check("Checkout expires after the Stripe minimum and the claim has webhook delivery buffer", checkoutWindow.checkoutExpiresAt === Math.floor(Date.parse("2026-10-21T12:00:00Z") / 1000) + 35 * 60 && Date.parse(checkoutWindow.claimExpiresAt) === checkoutWindow.checkoutExpiresAt * 1000 + 5 * 60_000);
+check("manual paid grants keep Checkout available", !hasManageableStripeSubscription({ plan_id: "enterprise", status: "active" }));
+check("customer without a subscription is not routed to the Portal", !hasManageableStripeSubscription({ plan_id: "enterprise", status: "active", stripe_customer_id: "cus_123" }));
+check("active Stripe subscriptions use the Portal", hasManageableStripeSubscription({ plan_id: "pro", status: "active", stripe_customer_id: "cus_123", stripe_subscription_id: "sub_123" }));
+check("canceled Stripe subscriptions allow a new Checkout", !hasManageableStripeSubscription({ plan_id: "pro", status: "canceled", stripe_customer_id: "cus_123", stripe_subscription_id: "sub_123" }));
 
 section("trial once per organization");
 check("never trialed -> can start", canStartTrial(null));
@@ -117,6 +124,17 @@ section("price sync from Stripe (/admin/billing)");
 
   const dup = buildPriceSync([price("price_a", pro, "month", 899), price("price_b", pro, "month", 999)], plans);
   check("two active prices for one plan and period is an error", dup.errors.length === 1 && dup.matches.length === 1, JSON.stringify(dup));
+
+  const completeMatrix = [
+    ["Pro", "pro", "week", 249], ["Pro", "pro", "month", 899], ["Pro", "pro", "year", 8990],
+    ["Team", "team", "week", 499], ["Team", "team", "month", 1999], ["Team", "team", "year", 19990],
+    ["Business", "business", "week", 1199], ["Business", "business", "month", 4999], ["Business", "business", "year", 49990],
+  ];
+  const allNine = buildPriceSync(completeMatrix.map(([name, plan, interval, cents]) => price(`price_${plan}_${interval}`, product(name), interval, cents)), plans);
+  check("all 9 supplied plan/interval combinations map to the expected EUR cents", allNine.matches.length === 9 && allNine.errors.length === 0 && allNine.matches.every((match) => {
+    const expected = completeMatrix.find(([, plan, interval]) => plan === match.planId && interval === match.interval);
+    return expected?.[3] === match.amountCents;
+  }), JSON.stringify(allNine));
 }
 
 section("price sync writes");

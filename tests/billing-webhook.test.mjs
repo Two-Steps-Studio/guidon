@@ -11,11 +11,17 @@ import Stripe from "stripe";
 const { processStripeEvent, decideSubscriptionWrite, snapshotFromStripe, mapStripeStatus } = await import("../src/lib/billing/stripe-webhook-core.ts");
 const { paymentState, GRACE_PERIOD_DAYS } = await import("../src/lib/billing/billing-core.ts");
 const { stripeInvoicePdf, invoiceCardLastFour, canRetryStripeInvoice } = await import("../src/lib/billing/stripe-invoice-core.ts");
+const { INVOICE_EVENTS } = await import("../src/lib/billing/stripe-invoice-core.ts");
+const { stripeSubscriptionBlocksCheckout } = await import("../src/lib/billing/checkout-core.ts");
 
 let passed = 0;
 async function test(name, run) { await run(); passed++; console.log(`pass ${name}`); }
 
 await test("invoice metadata exposes only a Stripe HTTPS PDF and four card digits", () => {
+  assert.deepEqual([...INVOICE_EVENTS].sort(), [
+    "invoice.finalized", "invoice.marked_uncollectible", "invoice.paid", "invoice.payment_failed",
+    "invoice.updated", "invoice.voided", "invoice_payment.paid",
+  ].sort());
   assert.equal(stripeInvoicePdf("https://pay.stripe.com/test.pdf"), "https://pay.stripe.com/test.pdf");
   assert.equal(stripeInvoicePdf("https://stripe.com.example.test/test.pdf"), null);
   assert.equal(stripeInvoicePdf("http://pay.stripe.com/test.pdf"), null);
@@ -54,6 +60,7 @@ function world({ billingColumns = true } = {}) {
     logs: [],
     failNextSave: false,
     failRelease: false,
+    releasedClaims: [],
   };
   const deps = {
     async claimEvent(id) { if (state.claimed.has(id)) return false; state.claimed.add(id); return true; },
@@ -70,15 +77,17 @@ function world({ billingColumns = true } = {}) {
       Object.assign(state.row, patch); state.writes++; return 1;
     },
     async syncProjectLimit(org, plan) { if (org === ORG) state.projectLimit = PROJECT_LIMITS[plan]; },
+    async releaseCheckoutClaim(org, token) { state.releasedClaims.push([org, token]); },
     log: (...args) => state.logs.push(args.map(String).join(" ")),
     now: () => state.clock,
   };
   let sequence = 0;
   /** Stripe changes the subscription, then (maybe later) sends an event about it. */
-  function stripeSets(id, { status, price = "price_pro_month", cancelAtPeriodEnd = false, org = ORG }) {
+  function stripeSets(id, { status, price = "price_pro_month", cancelAtPeriodEnd = false, org = ORG, claimToken = null }) {
     const start = Math.floor(state.clock.getTime() / 1000);
     state.stripe.set(id, {
-      id, status, customer: "cus_1", cancel_at_period_end: cancelAtPeriodEnd, metadata: org ? { organization_id: org } : {},
+      id, status, customer: "cus_1", cancel_at_period_end: cancelAtPeriodEnd,
+      metadata: org ? { organization_id: org, ...(claimToken ? { checkout_claim_token: claimToken } : {}) } : {},
       items: { data: [{ price: { id: price, recurring: { interval: PRICES[price]?.interval ?? "month", interval_count: 1 } }, current_period_start: start, current_period_end: start + 30 * 86400 }] },
     });
   }
@@ -102,6 +111,24 @@ await test("checkout with a trial: Pro, trial recorded once, monthly interval, p
   await deliver(event("sub_1"));
   assert.equal(state.row.status, "active");
   assert.equal(state.row.trial_used_at, firstTrial, "the trial date is never moved or cleared");
+});
+
+await test("checkout claims release only after Stripe resolves the subscription", async () => {
+  const { state, stripeSets, event, deliver } = world();
+  const token = "0cbd27ea-e1b7-4e31-8598-2c6e7c2383fb";
+  stripeSets("sub_pending", { status: "incomplete", claimToken: token });
+  await deliver(event("sub_pending", "customer.subscription.created"));
+  assert.deepEqual(state.releasedClaims, [], "an unpaid/incomplete checkout keeps its short-lived lock");
+  stripeSets("sub_pending", { status: "active", claimToken: token });
+  await deliver(event("sub_pending"));
+  assert.deepEqual(state.releasedClaims, [[ORG, token]], "the matching paid subscription releases its lock");
+});
+
+await test("only terminal Stripe subscriptions allow a new checkout", () => {
+  for (const status of ["active", "trialing", "past_due", "unpaid", "incomplete", "paused", "unknown_future_status"]) {
+    assert.equal(stripeSubscriptionBlocksCheckout(status), true, status);
+  }
+  for (const status of ["canceled", "incomplete_expired"]) assert.equal(stripeSubscriptionBlocksCheckout(status), false, status);
 });
 
 await test("a redelivered event has one effect", async () => {
@@ -261,7 +288,7 @@ await test("status mapping never grants access for an unknown status", () => {
   assert.equal(mapStripeStatus("active"), "active");
   assert.equal(mapStripeStatus("incomplete_expired"), "canceled");
   assert.equal(mapStripeStatus("brand_new_status"), "past_due");
-  const decision = decideSubscriptionWrite({ id: "s", organizationId: ORG, customerId: "c", status: "brand_new_status", priceId: "price_pro_month", interval: "month", intervalCount: 1, periodStart: null, periodEnd: null, cancelAtPeriodEnd: false }, null, "pro", new Date());
+  const decision = decideSubscriptionWrite({ id: "s", organizationId: ORG, customerId: "c", status: "brand_new_status", priceId: "price_pro_month", interval: "month", intervalCount: 1, periodStart: null, periodEnd: null, cancelAtPeriodEnd: false, checkoutClaimToken: null }, null, "pro", new Date());
   assert.equal(decision.kind === "write" && decision.planId, "free");
 });
 

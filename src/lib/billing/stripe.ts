@@ -15,6 +15,10 @@
 import "server-only";
 import Stripe from "stripe";
 
+/** Existing Guidon Live Portal configuration; override per environment (e.g. Stripe sandbox). */
+export const STRIPE_PORTAL_CONFIGURATION_ID = process.env.STRIPE_PORTAL_CONFIGURATION_ID?.trim()
+  || "bpc_1UjQLEQenpdRk8HYLqoCADtR";
+
 export function isBillingConfigured(): boolean {
   return Boolean(process.env.STRIPE_SECRET_KEY?.trim());
 }

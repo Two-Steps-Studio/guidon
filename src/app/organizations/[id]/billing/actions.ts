@@ -1,11 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { randomUUID } from "node:crypto";
 import { getOrgAccess, canManageOrg } from "@/lib/data/org-access";
 import { getCurrentUser } from "@/lib/data/current-user";
+import { serviceDataClient } from "@/lib/data-client";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { createServiceClient } from "@/lib/supabase-server";
-import { getStripe, isBillingConfigured } from "@/lib/billing/stripe";
+import { getStripe, isBillingConfigured, STRIPE_PORTAL_CONFIGURATION_ID } from "@/lib/billing/stripe";
+import { checkoutExpiry, stripeSubscriptionBlocksCheckout } from "@/lib/billing/checkout-core";
 import { SITE_URL } from "@/lib/site-url";
 import { tr } from "@/lib/i18n/server-errors";
 import { TRIAL_PERIOD_DAYS, canStartTrial, isBillingInterval, type BillingInterval } from "@/lib/billing/billing-core";
@@ -38,7 +41,7 @@ export async function createCheckoutSession(
   if (!isBillingInterval(interval)) return { error: await tr("Unknown billing period.") };
 
   const supabase = createServiceClient();
-  const [{ data: plan }, { data: price }, { data: subscription }] = await Promise.all([
+  const [planResult, priceResult, subscriptionResult] = await Promise.all([
     supabase.from("plans").select("id, stripe_price_id").eq("id", planId).maybeSingle(),
     supabase
       .from("plan_prices")
@@ -51,6 +54,13 @@ export async function createCheckoutSession(
     supabase.from("subscriptions").select("*").eq("organization_id", organizationId).maybeSingle(),
   ]);
 
+  const plan = planResult.data;
+  const price = priceResult.data;
+  const subscription = subscriptionResult.data;
+  if (planResult.error || priceResult.error || subscriptionResult.error) {
+    return { error: await tr("Could not verify the current subscription. Try again or contact support.") };
+  }
+
   if (!plan) return { error: await tr("Unknown plan.") };
   // plans.stripe_price_id is the monthly price from before plan_prices (071).
   const priceId = price?.stripe_price_id ?? (interval === "month" ? plan.stripe_price_id : null);
@@ -59,7 +69,11 @@ export async function createCheckoutSession(
   }
 
   const stripe = getStripe();
-  const existing = (subscription ?? {}) as { stripe_customer_id?: string | null; trial_used_at?: string | null };
+  const existing = (subscription ?? {}) as {
+    stripe_customer_id?: string | null;
+    stripe_subscription_id?: string | null;
+    trial_used_at?: string | null;
+  };
   const existingCustomerId = existing.stripe_customer_id ?? undefined;
   // One free trial per organization, without a card: Checkout only asks for
   // one if the price needs paying today, and a trial that ends with no card
@@ -67,14 +81,54 @@ export async function createCheckoutSession(
   // Free. A second subscription (after cancelling) pays from day one.
   const offerTrial = canStartTrial(existing.trial_used_at);
 
+  const claimToken = randomUUID();
+  const { checkoutExpiresAt, claimExpiresAt } = checkoutExpiry();
+  const claimDb = serviceDataClient();
+  const claim = await claimDb.rpc<boolean>("platform_stripe_claim_checkout", {
+    p_organization_id: organizationId,
+    p_claim_token: claimToken,
+    p_expires_at: claimExpiresAt,
+  });
+  if (claim.error) {
+    console.error("[Stripe checkout] checkout claim unavailable", claim.error.code ?? "database_error");
+    return { error: await tr("Billing checkout is temporarily unavailable. Try again shortly.") };
+  }
+  if (claim.data !== true) {
+    return { error: await tr("A checkout is already in progress for this organization. Try again after it completes or expires.") };
+  }
+
+  const releaseClaim = async () => {
+    const released = await claimDb.rpc<boolean>("platform_stripe_release_checkout_claim", {
+      p_organization_id: organizationId,
+      p_claim_token: claimToken,
+    });
+    if (released.error) console.error("[Stripe checkout] could not release checkout claim", released.error.code ?? "database_error");
+  };
+
   let checkoutUrl: string | null;
   try {
+    // Checkout can be retried after a network interruption. Refuse to create
+    // another session if this Stripe customer already has a non-terminal sub.
+    const existingSubscriptions = existingCustomerId
+      ? stripe.subscriptions.list({ customer: existingCustomerId, status: "all", limit: 100 })
+      : existing.stripe_subscription_id
+        ? [await stripe.subscriptions.retrieve(existing.stripe_subscription_id)]
+        : [];
+    for await (const existingStripeSubscription of existingSubscriptions) {
+      if (stripeSubscriptionBlocksCheckout(existingStripeSubscription.status)) {
+        await releaseClaim();
+        return { error: await tr("An active or pending subscription already exists for this organization. Use Manage billing to change it.") };
+      }
+    }
+
     const session = await stripe.checkout.sessions.create({
       mode: "subscription",
+      expires_at: checkoutExpiresAt,
       customer: existingCustomerId,
       customer_email: existingCustomerId ? undefined : guard.userEmail,
       line_items: [{ price: priceId, quantity: 1 }],
       client_reference_id: organizationId,
+      metadata: { organization_id: organizationId, checkout_claim_token: claimToken },
       // Discounts are Stripe's own promotion codes (Dashboard -> Products ->
       // Coupons), typed on the checkout page - Stripe then handles the
       // discount, taxes and renewals. Guidon's own codes (migration 062)
@@ -93,14 +147,32 @@ export async function createCheckoutSession(
         // to - this metadata travels on the subscription object itself, not
         // just this Checkout Session, so every later
         // customer.subscription.updated/deleted event carries it too.
-        metadata: { organization_id: organizationId },
+        metadata: { organization_id: organizationId, checkout_claim_token: claimToken },
       },
       success_url: `${SITE_URL}/organizations/${organizationId}/billing?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${SITE_URL}/organizations/${organizationId}/billing?checkout=cancelled`,
-    });
+    }, { idempotencyKey: `guidon_checkout_${claimToken}` });
     checkoutUrl = session.url;
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "Could not start checkout." };
+    if (!checkoutUrl) {
+      await stripe.checkout.sessions.expire(session.id).catch(() => undefined);
+      await releaseClaim();
+      return { error: await tr("Stripe did not return a checkout URL.") };
+    }
+    const bound = await claimDb.rpc<boolean>("platform_stripe_bind_checkout", {
+      p_organization_id: organizationId,
+      p_claim_token: claimToken,
+      p_checkout_session_id: session.id,
+    });
+    if (bound.error || bound.data !== true) {
+      await stripe.checkout.sessions.expire(session.id).catch(() => undefined);
+      await releaseClaim();
+      console.error("[Stripe checkout] could not bind checkout session", bound.error?.code ?? "claim_lost");
+      return { error: await tr("Could not reserve this checkout. Try again shortly.") };
+    }
+  } catch {
+    await releaseClaim();
+    console.error("[Stripe checkout] session creation or subscription check failed");
+    return { error: await tr("Could not start checkout. Try again or contact support.") };
   }
 
   if (!checkoutUrl) return { error: await tr("Stripe did not return a checkout URL.") };
@@ -133,11 +205,13 @@ export async function createPortalSession(organizationId: string): Promise<{ err
   try {
     const session = await stripe.billingPortal.sessions.create({
       customer: subscription.stripe_customer_id,
+      configuration: STRIPE_PORTAL_CONFIGURATION_ID,
       return_url: `${SITE_URL}/organizations/${organizationId}/billing`,
     });
     portalUrl = session.url;
-  } catch (error) {
-    return { error: error instanceof Error ? error.message : "Could not open the billing portal." };
+  } catch {
+    console.error("[Stripe billing portal] session creation failed");
+    return { error: await tr("Could not open the billing portal. Try again or contact support.") };
   }
 
   redirect(portalUrl);

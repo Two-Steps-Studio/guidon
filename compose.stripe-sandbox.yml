@@ -1,0 +1,24 @@
+# Disposable local PostgreSQL for Stripe test-mode billing.
+# Bound to loopback only; this never shares the production database.
+name: guidon-stripe-sandbox
+services:
+  stripe-sandbox-db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: guidon_sandbox
+      POSTGRES_USER: guidon
+      POSTGRES_PASSWORD: ${STRIPE_SANDBOX_DB_PASSWORD:?Set a local sandbox DB password}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - stripe_sandbox_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U guidon -d guidon_sandbox"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  stripe_sandbox_db:
+    name: guidon_stripe_sandbox_db
+    external: true

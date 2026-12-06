@@ -296,3 +296,14 @@ another member's file and delete their own row - the app then removed the
 other file with the service role. Uploads always create a new path, so normal
 writes are unaffected; existing rows are left as they are. Adds an index on
 `storage_path` in each table for the check. No new policies or grants.
+
+## Prevent duplicate Stripe Checkout sessions (125)
+
+`125_stripe_checkout_claims.sql` adds an expiring, service-role-only claim per
+organization. The billing action reserves a claim before creating a Checkout
+Session and supplies a random Stripe idempotency key. It binds the claim to the
+session, then releases it only when the matching subscription is established
+or the session expires. This serializes concurrent checkout attempts and
+prevents retries from creating duplicate active subscriptions. Apply this
+migration before deploying the billing action and subscribe the existing Stripe
+webhook endpoint to `checkout.session.expired`.

@@ -72,6 +72,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Invoice synchronization failed." }, { status: 503 });
     }
   }
+  if (event.type === "checkout.session.expired") {
+    const sessionId = (event.data.object as { id?: unknown } | null)?.id;
+    if (typeof sessionId !== "string" || !/^cs_(test|live)_[A-Za-z0-9]+$/.test(sessionId)) {
+      return NextResponse.json({ error: "Invalid expired Checkout Session." }, { status: 400 });
+    }
+    const { error } = await createServiceClient().rpc("platform_stripe_release_checkout_session", {
+      p_checkout_session_id: sessionId,
+    });
+    if (error) {
+      console.error("[Stripe checkout webhook] could not release expired checkout claim", event.id);
+      return NextResponse.json({ error: "Checkout claim synchronization failed." }, { status: 503 });
+    }
+    return NextResponse.json({ ok: true });
+  }
   const outcome = await processStripeEvent(event, webhookDeps(stripe));
   return NextResponse.json(outcome.body, { status: outcome.status });
 }
@@ -118,6 +132,13 @@ function webhookDeps(stripe: Stripe): WebhookDeps {
       return (data ?? []).length;
     },
     syncProjectLimit: (organizationId, planId) => syncOrgProjectLimit(supabase, organizationId, planId),
+    async releaseCheckoutClaim(organizationId, claimToken) {
+      const { error } = await supabase.rpc("platform_stripe_release_checkout_claim", {
+        p_organization_id: organizationId,
+        p_claim_token: claimToken,
+      });
+      if (error) throw new Error("Could not release Stripe Checkout claim");
+    },
     log: (message, ...details) => console.error(message, ...details),
     now: () => new Date(),
   };

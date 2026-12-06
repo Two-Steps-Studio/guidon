@@ -45,6 +45,7 @@ yarn-error.log*
 .env*
 !.env.example
 !.env.cloud.example
+!.env.stripe-sandbox.example
 
 # vercel
 .vercel
@@ -83,3 +84,4 @@ plugins/**/*.vsix
 /.open-next/
 /.wrangler/
 .dev.vars
+.stripe-sandbox-catalog.json
