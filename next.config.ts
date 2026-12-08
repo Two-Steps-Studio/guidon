@@ -90,6 +90,22 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // PostHog through this origin (posthog-js api_host "/ingest",
+  // src/lib/analytics-consent.ts): ad blockers drop requests to *.posthog.com,
+  // which lost events and captured errors. The host comes from the build-time
+  // NEXT_PUBLIC_POSTHOG_HOST (e.g. https://eu.i.posthog.com); static bundles
+  // come from its "-assets" twin. src/proxy.ts's matcher skips /ingest.
+  async rewrites() {
+    const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.replace(/\/+$/, "");
+    if (!host) return [];
+    return [
+      { source: "/ingest/static/:path*", destination: `${host.replace(".i.", "-assets.i.")}/static/:path*` },
+      { source: "/ingest/:path*", destination: `${host}/:path*` },
+    ];
+  },
+  // posthog-js calls /ingest/e/ with a trailing slash; a redirect would drop the POST body.
+  skipTrailingSlashRedirect: true,
+
   async redirects() {
     if (SITE_HOST.startsWith("www.")) return [];
     return [{ source: "/:path*", has: [{ type: "host", value: `www.${SITE_HOST}` }], destination: `${SITE_ORIGIN}/:path*`, statusCode: 301 }];

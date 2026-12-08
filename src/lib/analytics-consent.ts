@@ -52,7 +52,9 @@ export function subscribeAnalyticsConsent(onChange: () => void) {
 
 function start() {
   posthog.init(token!, {
-    api_host: host,
+    // Same-origin proxy (next.config.ts rewrites) so ad blockers don't drop events and errors.
+    api_host: "/ingest",
+    ui_host: host?.replace(".i.posthog.com", ".posthog.com"),
     defaults: "2025-05-24",
     capture_exceptions: true,
     // Opting out also deletes PostHog's cookie and local storage.

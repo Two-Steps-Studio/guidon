@@ -349,6 +349,6 @@ export const config = {
      *   (Slack/Discord/Twitter unfurling a shared link) to /auth/login
      *   instead of the image - those bots never carry a session cookie.
      */
-    '/((?!_next/static|_next/image|favicon.ico|monaco-editor/|opengraph-image|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!_next/static|_next/image|favicon.ico|monaco-editor/|opengraph-image|ingest/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 }
