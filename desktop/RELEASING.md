@@ -14,6 +14,8 @@ The manual process further down still works and is kept as the fallback.
 
 ## One-time setup: the signing key
 
+The key was replaced on 2026-12-12 (`guidon-desktop-v2.key`, public key ID 49ECD2B8C1978BA8) before any release was published, so no installed copy trusts the old one.
+
 The updater (`tauri-plugin-updater`) requires every release artifact to be
 signed, and the running app only trusts artifacts signed with the private
 key matching the public key baked into `src-tauri/tauri.conf.json`
@@ -22,12 +24,12 @@ key matching the public key baked into `src-tauri/tauri.conf.json`
 A keypair already exists for this project, generated with:
 
 ```bash
-npm run tauri -- signer generate -w ~/.tauri/guidon-desktop.key
+npm run tauri -- signer generate -w ~/.tauri/guidon-desktop-v2.key
 ```
 
 This produced two files, both **outside** this repository:
 
-- `~/.tauri/guidon-desktop.key` - the **private** key. Keep it secret;
+- `~/.tauri/guidon-desktop-v2.key` - the **private** key. Keep it secret;
   anyone with this file (and its password) can produce updates your users'
   installs will trust. Do not commit it, attach it to an issue/PR, or put
   it anywhere under `desktop/`. Back it up somewhere durable and
@@ -35,7 +37,7 @@ This produced two files, both **outside** this repository:
   etc.) - losing it means you can never ship a trusted update again
   without asking every existing install to reinstall from scratch with a
   new key.
-- `~/.tauri/guidon-desktop.key.pub` - the **public** key, already copied
+- `~/.tauri/guidon-desktop-v2.key.pub` - the **public** key, already copied
   into `src-tauri/tauri.conf.json`'s `plugins.updater.pubkey`. This one is
   fine to have in the repo; it's only useful for verifying signatures, not
   producing them.
@@ -47,7 +49,7 @@ command-line flags (so they don't end up in shell history or process
 listings):
 
 ```bash
-export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/guidon-desktop.key)"
+export TAURI_SIGNING_PRIVATE_KEY="$(cat ~/.tauri/guidon-desktop-v2.key)"
 export TAURI_SIGNING_PRIVATE_KEY_PASSWORD="<the key's password>"
 ```
 
@@ -67,7 +69,7 @@ The workflow signs with the same key as above, from two repository secrets
 (GitHub → repository Settings → Secrets and variables → Actions → New
 repository secret):
 
-- `TAURI_SIGNING_PRIVATE_KEY` - the **contents** of `~/.tauri/guidon-desktop.key`
+- `TAURI_SIGNING_PRIVATE_KEY` - the **contents** of `~/.tauri/guidon-desktop-v2.key`
 - `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` - its password
 
 Without them the workflow stops at its first step with an error saying so.
