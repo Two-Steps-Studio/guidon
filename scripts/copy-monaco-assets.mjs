@@ -30,7 +30,7 @@ async function assetHashes(){
 }
 
 async function main(){
-  if(purify.version!=="3.4.17")throw new Error("Review the patched DOMPurify version before rebuilding Monaco");
+  if(purify.version!=="3.5.1")throw new Error("Review the patched DOMPurify version before rebuilding Monaco");
   const fingerprint=createHash("sha256").update(monaco.version).update(purify.version).update(next.version).update(await readFile(fileURLToPath(import.meta.url))).update(await readFile(path.join(root,"scripts/monaco-css-loader.cjs"))).digest("hex");
   try{const metadata=JSON.parse(await readFile(metadataPath,"utf8"));if(metadata.fingerprint===fingerprint && JSON.stringify(metadata.files)===JSON.stringify(await assetHashes())){console.log(`Monaco assets already built with DOMPurify ${purify.version}`);return;}}catch{}
   if(!destination.startsWith(path.resolve(root,"public")+path.sep))throw new Error("Invalid Monaco build destination");

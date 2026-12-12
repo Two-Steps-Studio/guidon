@@ -98,7 +98,7 @@ export function ImageCropInput({
           setSource(URL.createObjectURL(file));
         }}
       />
-      <div className="flex min-w-0 items-center gap-3 peer-disabled:opacity-50 peer-focus-visible:[&>label]:ring-2 peer-focus-visible:[&>label]:ring-ring">
+      <div className="flex min-w-0 items-center gap-3 peer-focus-visible:[&>label]:ring-2 peer-focus-visible:[&>label]:ring-ring">
         <label htmlFor={inputId} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "cursor-pointer")}>
           {t("choose")}
         </label>
