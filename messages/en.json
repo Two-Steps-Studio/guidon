@@ -229,6 +229,11 @@
     "moduleReview": "Module review",
     "agentBrief": "Agent brief",
     "approvals": "Approvals",
+    "desktopApp": "Guidon Desktop",
+    "desktopTasks": "Tasks window",
+    "desktopPlugins": "Install editor plugins",
+    "desktopSettings": "Desktop settings",
+    "desktopUpdates": "Check for updates",
     "sidebarLabel": "Main navigation"
   },
   "commandPalette": {

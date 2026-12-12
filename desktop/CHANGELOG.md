@@ -5,6 +5,15 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## Unreleased
+
+- **No menu bar.** The "Guidon Desktop" and "Go" menus above the app are
+  gone. Their items now live in a **Guidon Desktop** menu at the bottom of
+  the sidebar (Tasks window, editor plugins, settings, updates) and in the
+  tray menu; Ctrl+Shift+T/D/M still work.
+- **Cleaner plugin installer and settings.** Same look as the web app, in
+  light and dark.
+
 ## 1.0.1
 
 Security update.

@@ -30,6 +30,7 @@ import { ProjectSwitcher } from "@/components/layout/project-switcher";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeSwitcher } from "@/components/layout/theme-switcher";
 import { FeedbackMenuItem } from "@/components/layout/feedback-dialog";
+import { DesktopMenuItem } from "@/components/layout/desktop-menu";
 import { WalkthroughMenuItem } from "@/components/layout/walkthrough-tour";
 import type { SwitchableProject } from "@/lib/data/project-access";
 import type { Theme } from "@/lib/theme";
@@ -503,6 +504,7 @@ export function AppSidebar({
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
+            <DesktopMenuItem />
             <WalkthroughMenuItem />
             <FeedbackMenuItem />
             <SidebarMenuItem className="px-2 group-data-[collapsible=icon]:px-0">
