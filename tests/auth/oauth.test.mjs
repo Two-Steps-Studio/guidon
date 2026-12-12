@@ -12,6 +12,7 @@ import { createHash } from "node:crypto";
 import {
   codeChallengeFor,
   createCodeVerifier,
+  existingOAuthAccount,
   localOAuthProviders,
   normalizeProfile,
   signOAuthState,
@@ -117,6 +118,11 @@ for (const [value, expected] of [
 ]) {
   check(`safeRedirect(${JSON.stringify(value)}) -> ${expected}`, safeRedirect(value) === expected, safeRedirect(value));
 }
+
+// A verified provider email never takes over an account whose address was
+// only typed into self-hosted signup (it has a password, nothing proved it).
+check("verified OAuth email does not link to a password account", "error" in existingOAuthAccount({ id: "u1", has_password: true }));
+check("verified OAuth email signs in to its own provider-created account", existingOAuthAccount({ id: "u2", has_password: false }).userId === "u2");
 
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);

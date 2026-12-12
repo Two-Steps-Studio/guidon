@@ -221,14 +221,20 @@ pub(crate) fn extract_plugin(bytes: &[u8], root: &str, base: &Path) -> Result<us
     for index in 0..archive.len() {
         let entry = archive.by_index(index).map_err(|e| e.to_string())?;
         let Some(path) = entry.enclosed_name() else {
-            return Err(format!("unsafe path in plugin zip: {}", entry.name()));
+            return Err(format!(
+                "unsafe path in plugin zip: {}",
+                entry.name().unwrap_or_default()
+            ));
         };
         if !path.starts_with(&root)
             || path
                 .components()
                 .any(|c| !matches!(c, Component::Normal(_)))
         {
-            return Err(format!("unexpected file in plugin zip: {}", entry.name()));
+            return Err(format!(
+                "unexpected file in plugin zip: {}",
+                entry.name().unwrap_or_default()
+            ));
         }
         if !entry.is_dir() {
             planned.push((index, base.join(path)));
@@ -252,6 +258,10 @@ fn http_client() -> Result<reqwest::Client, String> {
     // reqwest is built without a bundled TLS provider (same arrangement as
     // tauri-plugin-updater, whose rustls/ring this reuses).
     if rustls::crypto::CryptoProvider::get_default().is_none() {
+        // shortcut: ring is deprecated in rustls 0.23.48+ (no post-quantum key
+        // exchange) but is what tauri-plugin-updater uses; move both to
+        // aws-lc-rs when the updater does.
+        #[allow(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()
