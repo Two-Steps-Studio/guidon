@@ -35,6 +35,15 @@ fn validate_server_url(raw: &str) -> Result<Url, String> {
     if parsed.host_str().is_none_or(str::is_empty) {
         return Err("Server URL must include a host".into());
     }
+    if !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("Server URL must not contain a username or password".into());
+    }
+    if parsed.query().is_some() {
+        return Err("Server URL must not contain query parameters".into());
+    }
+    if parsed.fragment().is_some() {
+        return Err("Server URL must not contain a fragment".into());
+    }
     Ok(parsed)
 }
 
