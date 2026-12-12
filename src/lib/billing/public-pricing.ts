@@ -22,3 +22,18 @@ export function publicPlanPrice(
     ? { cents: plan.price_pln_cents, currency: "PLN" }
     : { cents: plan.price_cents, currency: "EUR" };
 }
+
+/**
+ * The plans the public site offers: Free, plus each paid plan that has an
+ * active Stripe price (synced in /admin/billing). Until prices are synced
+ * the site shows Free only, so it never offers a plan nobody can buy.
+ */
+export function offeredPlans<T extends { id: string; price_cents: number | null }>(plans: T[], prices: PublicPlanPrice[]): T[] {
+  return plans.filter((plan) => plan.price_cents === 0 || prices.some((price) => price.plan_id === plan.id));
+}
+
+/** A plan with its monthly Stripe price as `price_cents` (the legacy column may differ from what Checkout charges). */
+export function withMonthlyPrice<T extends { id: string; price_cents: number | null }>(plan: T, prices: PublicPlanPrice[]): T {
+  const monthly = prices.find((price) => price.plan_id === plan.id && price.billing_interval === "month");
+  return monthly && plan.price_cents !== 0 ? { ...plan, price_cents: monthly.amount_cents } : plan;
+}

@@ -441,6 +441,8 @@
     "pricing": {
       "cloudFreeNote": "Guidon Cloud ist kostenlos. Organisationen, die in der Cloud mehr brauchen, können <link>uns kontaktieren</link>.",
       "cloudName": "Guidon Cloud",
+      "paidTitle": "Kostenlos starten. Upgraden, wenn du mehr brauchst.",
+      "paidSubtitle": "Bezahlte Pläne heben die Limits an und starten mit 14 Tagen kostenlos - ohne Karte. Oder betreibe Guidon selbst mit allen Funktionen.",
       "selfHostedBadge": "Empfohlen",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Alle Funktionen, keine Planlimits",
@@ -517,7 +519,7 @@
         },
         {
           "q": "Ist Guidon kostenlos?",
-          "a": "Ja. Guidon Cloud ist kostenlos, mit Limits für Projekte, Mitglieder und Dateispeicher. Self-hosted Guidon ist ebenfalls kostenlos, mit allen Funktionen und ganz ohne Limits. Organisationen, die in der Cloud mehr brauchen, können uns kontaktieren."
+          "a": "Ja. Guidon Cloud hat einen kostenlosen Plan mit Limits für Projekte, Mitglieder und Dateispeicher. Bezahlte Pläne heben diese Limits an und starten mit 14 Tagen kostenlos, ohne Karte; du kannst jederzeit kündigen. Self-hosted Guidon ist ebenfalls kostenlos, mit allen Funktionen und ganz ohne Limits."
         },
         {
           "q": "Können KI-Agenten an meinen Aufgaben arbeiten?",

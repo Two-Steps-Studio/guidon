@@ -327,7 +327,9 @@ export function pricingMarkdown(plans: PricingPlan[], siteUrl: string): string {
   return [
     "# Guidon pricing",
     "",
-    "Guidon Cloud (https://useguidon.com) is free, with the limits below; paid cloud plans are arranged individually for organizations - contact us. Self-hosted Guidon has every feature and no plan limits, under AGPL-3.0.",
+    plans.some((plan) => plan.price_cents !== 0)
+      ? "Guidon Cloud (https://useguidon.com) has a free plan and paid plans with higher limits; a paid plan starts with a 14-day free trial, no card needed. Self-hosted Guidon has every feature and no plan limits, under AGPL-3.0."
+      : "Guidon Cloud (https://useguidon.com) is free, with the limits below; paid cloud plans are arranged individually for organizations - contact us. Self-hosted Guidon has every feature and no plan limits, under AGPL-3.0.",
     "",
     ...(sections.length ? sections : ["Pricing is not available right now - see the homepage.", ""]),
     `Sign up: ${siteUrl}/auth/signup - Self-hosting guide: https://github.com/two-steps-studio/guidon/blob/main/docs/self-hosting.md - Contact: ${siteUrl}/contact`,
