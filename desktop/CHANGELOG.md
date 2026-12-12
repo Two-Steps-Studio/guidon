@@ -5,6 +5,15 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.1
+
+Security update.
+
+- **Safer plugin installs.** The zip library that unpacks plugins is
+  updated (the old version had known flaws in how it reads archives).
+- **Up-to-date network security.** TLS and certificate libraries are on
+  their latest patch versions.
+
 ## 1.0.0
 
 First stable release, for Windows and Linux.
