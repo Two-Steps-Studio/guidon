@@ -1,6 +1,5 @@
 {
   "Could not verify the current subscription. Try again or contact support.": "No se pudo verificar la suscripción actual. Vuelve a intentarlo o contacta con soporte.",
-  "An active subscription already exists for this organization. Use Manage billing to change it.": "Esta organización ya tiene una suscripción activa. Cámbiala en Gestionar facturación.",
   "An active or pending subscription already exists for this organization. Use Manage billing to change it.": "Esta organización ya tiene una suscripción activa o pendiente. Cámbiala en Gestionar facturación.",
   "A checkout is already in progress for this organization. Try again after it completes or expires.": "Ya hay un pago en curso para esta organización. Vuelve a intentarlo cuando termine o caduque.",
   "Billing checkout is temporarily unavailable. Try again shortly.": "El pago no está disponible temporalmente. Vuelve a intentarlo en breve.",
