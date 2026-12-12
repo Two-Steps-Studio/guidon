@@ -48,9 +48,7 @@ async function loadCatalog() {
   }
 }
 
-function renderPlugin(plugin) {
-  const item = document.createElement("li");
-  item.className = "plugin";
+function pluginIcon(plugin) {
   const icon = document.createElement("span");
   icon.className = "plugin-icon";
   icon.setAttribute("aria-hidden", "true");
@@ -65,9 +63,27 @@ function renderPlugin(plugin) {
   } else {
     icon.textContent = plugin.name.charAt(0);
   }
+  return icon;
+}
+
+// The plugin being installed, shown at the top of the folder and done steps.
+function showSelected(el) {
+  const name = document.createElement("strong");
+  name.textContent = selected.plugin.name;
+  const kind = document.createElement("span");
+  kind.className = "hint";
+  kind.textContent = KIND_LABELS[selected.download.kind] ?? selected.download.kind;
+  const text = document.createElement("div");
+  text.append(name, kind);
+  el.replaceChildren(pluginIcon(selected.plugin), text);
+}
+
+function renderPlugin(plugin) {
+  const item = document.createElement("li");
+  item.className = "plugin";
   const body = document.createElement("div");
   body.className = "plugin-body";
-  item.append(icon, body);
+  item.append(pluginIcon(plugin), body);
 
   const header = document.createElement("div");
   header.className = "plugin-header";
@@ -99,7 +115,7 @@ function renderPlugin(plugin) {
 function chooseDownload(plugin, download) {
   selected = { plugin, download };
   folder = null;
-  $("#folder-heading").textContent = `Where should ${plugin.name} (${KIND_LABELS[download.kind] ?? download.kind}) go?`;
+  showSelected($("#folder-plugin"));
   $("#folder-hint").textContent = `Pick your ${download.folder}.`;
   $("#folder-path").textContent = "";
   setStatus($("#folder-status"), "");
@@ -145,7 +161,8 @@ async function install() {
   setStatus($("#folder-status"), "Downloading and installing…");
   try {
     const report = await invoke("install_plugin", { downloadId: selected.download.id, folder });
-    $("#done-summary").textContent = `${report.updated ? "Updated" : "Installed"} ${selected.plugin.name} - ${report.files} files.`;
+    showSelected($("#done-plugin"));
+    $("#done-summary").textContent = `${report.updated ? "Updated" : "Installed"} - ${report.files} files.`;
     $("#done-path").textContent = report.target;
     $("#done-next").textContent = report.next;
     showStep("done");

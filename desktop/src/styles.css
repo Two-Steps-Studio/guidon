@@ -294,6 +294,39 @@ button.primary:hover,
   align-self: flex-start;
 }
 
+.selected-plugin {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.selected-plugin div {
+  display: flex;
+  flex-direction: column;
+}
+
+.done-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-weight: 600;
+  color: var(--success);
+}
+
+.done-summary::before {
+  content: "\2713";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  color: var(--bg);
+  background-color: var(--success);
+}
+
 .path {
   margin: 10px 0 0;
   padding: 8px 10px;
