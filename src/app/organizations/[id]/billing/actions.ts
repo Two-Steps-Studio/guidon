@@ -8,7 +8,7 @@ import { serviceDataClient } from "@/lib/data-client";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { createServiceClient } from "@/lib/supabase-server";
 import { getStripe, isBillingConfigured, STRIPE_PORTAL_CONFIGURATION_ID } from "@/lib/billing/stripe";
-import { checkoutExpiry, stripeSubscriptionBlocksCheckout } from "@/lib/billing/checkout-core";
+import { checkoutExpiry, replaceableCheckout, stripeSubscriptionBlocksCheckout } from "@/lib/billing/checkout-core";
 import { SITE_URL } from "@/lib/site-url";
 import { tr } from "@/lib/i18n/server-errors";
 import { TRIAL_PERIOD_DAYS, canStartTrial, isBillingInterval, type BillingInterval } from "@/lib/billing/billing-core";
@@ -31,6 +31,33 @@ async function requireBillingManager(organizationId: string): Promise<BillingGua
 }
 
 /** Redirects to Stripe Checkout on success - only ever returns on failure. */
+/**
+ * Someone who opened Checkout, went back and picks again (another plan or
+ * period) replaces their unpaid session instead of waiting ~40 minutes for
+ * it to expire (replaceableCheckout says which sessions may be replaced).
+ */
+async function abandonOpenCheckout(
+  stripe: ReturnType<typeof getStripe>,
+  claimDb: ReturnType<typeof serviceDataClient>,
+  organizationId: string,
+): Promise<boolean> {
+  const { data: held } = await claimDb.from<{ checkout_session_id: string | null }>("stripe_checkout_claims")
+    .select("checkout_session_id").eq("organization_id", organizationId).maybeSingle();
+  // No session yet: another request is creating one right now.
+  if (!held?.checkout_session_id) return false;
+  try {
+    const session = await stripe.checkout.sessions.retrieve(held.checkout_session_id);
+    const action = replaceableCheckout(session.status);
+    if (action === "keep") return false;
+    if (action === "expire") await stripe.checkout.sessions.expire(session.id);
+  } catch (error) {
+    console.error("[Stripe checkout] could not replace the open checkout", error instanceof Error ? error.message : error);
+    return false;
+  }
+  const released = await claimDb.rpc<boolean>("platform_stripe_release_checkout_session", { p_checkout_session_id: held.checkout_session_id });
+  return released.data === true;
+}
+
 export async function createCheckoutSession(
   organizationId: string,
   planId: string,
@@ -84,11 +111,15 @@ export async function createCheckoutSession(
   const claimToken = randomUUID();
   const { checkoutExpiresAt, claimExpiresAt } = checkoutExpiry();
   const claimDb = serviceDataClient();
-  const claim = await claimDb.rpc<boolean>("platform_stripe_claim_checkout", {
+  const claimCheckout = () => claimDb.rpc<boolean>("platform_stripe_claim_checkout", {
     p_organization_id: organizationId,
     p_claim_token: claimToken,
     p_expires_at: claimExpiresAt,
   });
+  let claim = await claimCheckout();
+  if (!claim.error && claim.data !== true && await abandonOpenCheckout(stripe, claimDb, organizationId)) {
+    claim = await claimCheckout();
+  }
   if (claim.error) {
     console.error("[Stripe checkout] checkout claim unavailable", claim.error.code ?? "database_error");
     return { error: await tr("Billing checkout is temporarily unavailable. Try again shortly.") };
