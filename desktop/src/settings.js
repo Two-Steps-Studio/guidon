@@ -31,14 +31,22 @@ function setAutostartStatus(message, isError) {
   autostartStatus.classList.toggle("status-error", Boolean(isError));
 }
 
-function isPlausibleUrl(value) {
+function serverUrlError(value) {
   if (!/^https?:\/\//i.test(value)) {
-    return false;
+    return "Enter a URL starting with http:// or https://";
   }
   try {
-    return Boolean(new URL(value).host);
+    const url = new URL(value);
+    if (!url.host) return "Server URL must include a host.";
+    if (url.username || url.password) {
+      return "Remove the username and password from the server URL.";
+    }
+    if (/[?#]/.test(value)) {
+      return "Remove query parameters and fragments from the server URL.";
+    }
+    return null;
   } catch {
-    return false;
+    return "Enter a valid server URL.";
   }
 }
 
@@ -56,8 +64,9 @@ async function handleSubmit(event) {
   event.preventDefault();
   const value = input.value.trim();
 
-  if (!isPlausibleUrl(value)) {
-    setStatus("Enter a URL starting with http:// or https://", true);
+  const validationError = serverUrlError(value);
+  if (validationError) {
+    setStatus(validationError, true);
     return;
   }
 
