@@ -452,6 +452,8 @@
     "pricing": {
       "cloudFreeNote": "Guidon Cloud is free. Organizations that need more in the cloud can <link>contact us</link>.",
       "cloudName": "Guidon Cloud",
+      "paidTitle": "Start free. Upgrade when you need more.",
+      "paidSubtitle": "Paid plans raise the limits and start with a 14-day free trial - no card needed. Or run Guidon yourself with every feature.",
       "selfHostedBadge": "Recommended",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Every feature, no plan limits",
@@ -528,7 +530,7 @@
         },
         {
           "q": "Is Guidon free?",
-          "a": "Yes. Guidon Cloud is free, with limits on projects, members and file storage. Self-hosted Guidon is free too, with every feature and no limits at all. Organizations that need more in the cloud can contact us."
+          "a": "Yes. Guidon Cloud has a free plan with limits on projects, members and file storage. Paid plans raise those limits and start with a 14-day free trial, no card needed; you can cancel any time. Self-hosted Guidon is free too, with every feature and no limits at all."
         },
         {
           "q": "Can AI agents work on my tasks?",

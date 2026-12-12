@@ -452,6 +452,8 @@
     "pricing": {
       "cloudFreeNote": "Guidon Cloud jest darmowy. Organizacje, które potrzebują więcej w chmurze, mogą się <link>z nami skontaktować</link>.",
       "cloudName": "Guidon Cloud",
+      "paidTitle": "Zacznij za darmo. Przejdź wyżej, gdy potrzebujesz więcej.",
+      "paidSubtitle": "Płatne plany podnoszą limity i zaczynają się od 14 dni za darmo - bez karty. Możesz też uruchomić Guidona u siebie ze wszystkimi funkcjami.",
       "selfHostedBadge": "Polecane",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Wszystkie funkcje, bez limitów planu",
@@ -528,7 +530,7 @@
         },
         {
           "q": "Czy Guidon jest darmowy?",
-          "a": "Tak. Guidon Cloud jest darmowy, z limitami projektów, osób i miejsca na pliki. Self-hosted Guidon też jest darmowy, ze wszystkimi funkcjami i bez żadnych limitów. Organizacje, które potrzebują więcej w chmurze, mogą się z nami skontaktować."
+          "a": "Tak. Guidon Cloud ma darmowy plan z limitami projektów, osób i miejsca na pliki. Płatne plany podnoszą te limity i zaczynają się od 14 dni za darmo, bez karty; zrezygnować można w każdej chwili. Self-hosted Guidon też jest darmowy, ze wszystkimi funkcjami i bez żadnych limitów."
         },
         {
           "q": "Czy agenci AI mogą pracować nad moimi zadaniami?",

@@ -85,7 +85,7 @@ function planFeatures(plan: PlanRow, t: PricingTranslator): string[] {
 export function PricingSection({ plans, prices = [], checkoutAvailable = true }: { plans: PlanRow[]; prices?: PublicPlanPrice[]; checkoutAvailable?: boolean }) {
   const t = useTranslations("landing.pricing");
   const [interval, setInterval] = useState<BillingInterval>("month");
-  // Self-hosted first: the page lists only free cloud plans (page.tsx) - no periods to pick.
+  // Paid plans are listed once they have a Stripe price (offeredPlans, page.tsx); until then Free only, no periods to pick.
   const paidShown = plans.some((plan) => plan.price_cents !== 0);
   const periods = () => <div role="group" aria-label={t("intervalLabel")} className="inline-flex max-w-full flex-wrap justify-center gap-1 rounded-xl border border-border bg-background p-1">
     {BILLING_INTERVALS.map(option => <button key={option} type="button" aria-pressed={interval === option}
@@ -99,8 +99,8 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
     <section tabIndex={-1} id="pricing" className={`${styles.landing} ${styles.pricing}`}>
       <div className={styles.container}>
         <div className={styles.pricingHeader}>
-          <h2>{t("title")}</h2>
-          <p className="text-text-secondary">{t("subtitle")}</p>
+          <h2>{t(paidShown ? "paidTitle" : "title")}</h2>
+          <p className="text-text-secondary">{t(paidShown ? "paidSubtitle" : "subtitle")}</p>
           {paidShown ? (
             <>
               {!checkoutAvailable && <p className="text-sm text-text-secondary" role="note">{t("paidSoon")}</p>}
@@ -168,8 +168,9 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
               </Card>
             );
           })}
-          <Card className={`${styles.priceCard} relative flex flex-col border-primary`}>
-            <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">{t("selfHostedBadge")}</Badge>
+          <Card className={`${styles.priceCard} relative flex flex-col ${paidShown ? "border-border" : "border-primary"}`}>
+            {/* Next to paid plans "Most popular" is the one badge; alone, self-hosted is the recommendation. */}
+            {!paidShown && <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">{t("selfHostedBadge")}</Badge>}
             <CardHeader>
               <CardTitle as="h3">{t("selfHostedName")}</CardTitle>
               <div data-price className="font-semibold">{t("free")}</div>

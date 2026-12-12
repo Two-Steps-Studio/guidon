@@ -16,7 +16,7 @@ import { AnimatedFaq } from "@/components/landing/animated-faq";
 import { RevealGroup } from "@/components/landing/reveal-group";
 import { ProductScreen } from "@/components/landing/product-screen";
 import { HeroLaser } from "@/components/landing/hero-laser";
-import type { PublicPlanPrice } from "@/lib/billing/public-pricing";
+import { offeredPlans, withMonthlyPrice, type PublicPlanPrice } from "@/lib/billing/public-pricing";
 import styles from "@/components/landing/landing.module.css";
 import { CtaLink } from "@/components/landing/cta-link";
 
@@ -75,12 +75,12 @@ export default async function Home() {
   // app, not a public marketing page - createServiceClient() is the
   // service-role bypass, safe here because this is read-only public pricing
   // copy, not anything user-scoped.
-  const plans = hasDirectDatabase()
-    ? []
-    : ((await createServiceClient().from("plans").select("*").eq("id", "free")).data as PlanRow[] | null) ?? [];
-
   const prices = hasDirectDatabase() ? [] : ((await createServiceClient()
     .from("plan_prices").select("plan_id, billing_interval, amount_cents").eq("active", true)).data as PublicPlanPrice[] | null) ?? [];
+  // Free, plus the paid plans that have a Stripe price to check out with.
+  const plans = hasDirectDatabase()
+    ? []
+    : offeredPlans(((await createServiceClient().from("plans").select("*").order("sort_order")).data as PlanRow[] | null) ?? [], prices);
 
   const links = [
     {href:"#product", label:d("navProduct")},
@@ -92,7 +92,7 @@ export default async function Home() {
   return (
     <div data-landing className={styles.landing}>
       <HeroLaser />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageJsonLd(SITE_URL, plans, FEATURE_SECTIONS.map(({ key }) => ({ title: t(`features.${key}.title`), description: t(`features.${key}.description`) })), faq)).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homepageJsonLd(SITE_URL, plans.map((plan) => withMonthlyPrice(plan, prices)), FEATURE_SECTIONS.map(({ key }) => ({ title: t(`features.${key}.title`), description: t(`features.${key}.description`) })), faq)).replace(/</g, "\\u003c") }} />
       <a href="#landing-main" className={styles.skip}>{d("skip")}</a>
       <header className={styles.header}>
         <nav className={styles.navigation} aria-label={d("navLabel")}>

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {publicPlanPrice} from '../src/lib/billing/public-pricing.ts';
+import {offeredPlans,publicPlanPrice,withMonthlyPrice} from '../src/lib/billing/public-pricing.ts';
 
 const plan={id:'pro',price_cents:1000,price_pln_cents:4500};
 const prices=[{plan_id:'pro',billing_interval:'year',amount_cents:10000},{plan_id:'pro',billing_interval:'month',amount_cents:1000}];
@@ -21,4 +21,11 @@ test('free and custom plans retain their meaning for all intervals',()=>{
     assert.equal(publicPlanPrice({...plan,price_cents:0},prices,interval,'EUR').cents,0);
     assert.equal(publicPlanPrice({...plan,price_cents:null},prices,interval,'EUR').cents,null);
   }
+});
+test('landing offers Free plus only the paid plans that have a Stripe price',()=>{
+  const plans=[{id:'free',price_cents:0},{...plan},{id:'team',price_cents:3000},{id:'enterprise',price_cents:null}];
+  assert.deepEqual(offeredPlans(plans,[]).map((p)=>p.id),['free']);
+  assert.deepEqual(offeredPlans(plans,prices).map((p)=>p.id),['free','pro']);
+  assert.equal(withMonthlyPrice({...plan,price_cents:999},prices).price_cents,1000);
+  assert.equal(withMonthlyPrice({id:'free',price_cents:0},prices).price_cents,0);
 });
