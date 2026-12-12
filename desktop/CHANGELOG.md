@@ -5,10 +5,11 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
-## Unreleased
+## 1.0.2
 
 - **App logos in the plugin installer.** Each plugin shows the logo of the
-  app it installs into (Unity, Unreal Engine, Godot, Blender, JetBrains).
+  app it installs into (Unity, Unreal Engine, Godot, Blender), and the
+  folder and finish steps show which plugin you're installing.
 - **No menu bar.** The "Guidon Desktop" and "Go" menus above the app are
   gone. Their items now live in a **Guidon Desktop** menu at the bottom of
   the sidebar (Tasks window, editor plugins, settings, updates) and in the
