@@ -4,6 +4,8 @@
 // a folder; the zip URL, checksum and install path come from the server's
 // manifest, which Rust fetched itself.
 
+import { PLUGIN_ICONS } from "./plugin-icons.js";
+
 const invoke = (...args) => window.__TAURI__.core.invoke(...args);
 
 const KIND_LABELS = { plugin: "Board + in-game reports", tasks: "Task board", reports: "In-game reports" };
@@ -52,7 +54,17 @@ function renderPlugin(plugin) {
   const icon = document.createElement("span");
   icon.className = "plugin-icon";
   icon.setAttribute("aria-hidden", "true");
-  icon.textContent = plugin.name.charAt(0);
+  const logo = PLUGIN_ICONS[plugin.id];
+  if (logo) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", logo);
+    svg.append(path);
+    icon.append(svg);
+  } else {
+    icon.textContent = plugin.name.charAt(0);
+  }
   const body = document.createElement("div");
   body.className = "plugin-body";
   item.append(icon, body);

@@ -7,6 +7,8 @@ version being released into the GitHub Release and the updater's
 
 ## Unreleased
 
+- **App logos in the plugin installer.** Each plugin shows the logo of the
+  app it installs into (Unity, Unreal Engine, Godot, Blender, JetBrains).
 - **No menu bar.** The "Guidon Desktop" and "Go" menus above the app are
   gone. Their items now live in a **Guidon Desktop** menu at the bottom of
   the sidebar (Tasks window, editor plugins, settings, updates) and in the
