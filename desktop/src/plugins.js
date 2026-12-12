@@ -49,6 +49,13 @@ async function loadCatalog() {
 function renderPlugin(plugin) {
   const item = document.createElement("li");
   item.className = "plugin";
+  const icon = document.createElement("span");
+  icon.className = "plugin-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = plugin.name.charAt(0);
+  const body = document.createElement("div");
+  body.className = "plugin-body";
+  item.append(icon, body);
 
   const header = document.createElement("div");
   header.className = "plugin-header";
@@ -61,7 +68,7 @@ function renderPlugin(plugin) {
     requires.textContent = plugin.requires;
     header.append(requires);
   }
-  item.append(header);
+  body.append(header);
 
   const actions = document.createElement("div");
   actions.className = "plugin-actions";
@@ -73,14 +80,14 @@ function renderPlugin(plugin) {
     button.addEventListener("click", () => chooseDownload(plugin, download));
     actions.append(button);
   }
-  item.append(actions);
+  body.append(actions);
   return item;
 }
 
 function chooseDownload(plugin, download) {
   selected = { plugin, download };
   folder = null;
-  $("#folder-heading").textContent = `2. Where should ${plugin.name} (${KIND_LABELS[download.kind] ?? download.kind}) go?`;
+  $("#folder-heading").textContent = `Where should ${plugin.name} (${KIND_LABELS[download.kind] ?? download.kind}) go?`;
   $("#folder-hint").textContent = `Pick your ${download.folder}.`;
   $("#folder-path").textContent = "";
   setStatus($("#folder-status"), "");

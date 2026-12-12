@@ -34,8 +34,9 @@ See `RELEASING.md` for how to cut and publish a signed release.
   first.
 - **`settings`** - local, bundled content (`src/index.html` +
   `src/settings.js`, served via `tauri://`, never remote), opened from
-  the native "Guidon Desktop" → "Settings..." menu item (the main
-  window can't open it itself, since it has no API access). Lets you
+  the tray menu or the web app's "Guidon Desktop" sidebar menu (see "App
+  actions" below - the main window can't open it itself, since it has no
+  API access). Lets you
   change the server URL; it's persisted via the Store plugin
   (`src-tauri/src/store.rs`'s `get_server_url`/`save_server_url`
   commands, backed by `tauri-plugin-store`) and read back on the next
@@ -48,8 +49,8 @@ See `RELEASING.md` for how to cut and publish a signed release.
 - **`tasks`** - a small (380×600) window with the web app's compact task
   list (`/mini` on the same server, `src/app/mini` in the web app): pick a
   project, switch between "Mine"/"All", add a task, change a task's
-  column, open the full task dialog. Opened from "Guidon Desktop" →
-  "Tasks Window" (Ctrl+Shift+T while the app is focused) or the tray menu.
+  column, open the full task dialog. Opened from the sidebar's "Guidon
+  Desktop" menu, Ctrl+Shift+T while the app is focused, or the tray menu.
   Stays on top of other windows by default; the tray's "Keep Tasks Window
   on Top" check item toggles that and is remembered in the same config
   store. Remote content like `main`, so it shares `main`'s zero-permission
@@ -74,10 +75,23 @@ button:
   a separate tray-specific asset. Left-clicking the icon itself toggles
   the `main` window's visibility (`show_menu_on_left_click(false)` is
   set so a left click reaches `on_tray_icon_event` instead of popping
-  the menu). Right-clicking shows a menu with two items:
+  the menu). Right-clicking shows the app's menu (there is no menu bar):
   - **Show/Hide Guidon** - same toggle as clicking the icon.
+  - **Tasks Window**, **Keep Tasks Window on Top**, **Install Editor
+    Plugins...**, **Settings...**, **Check for Updates...**
   - **Quit** - the only thing that actually calls `app.exit(0)`; see
     below.
+- **App actions** (`src-tauri/src/menu.rs`) - there is no native menu bar
+  (it looked out of place above the web app). Inside the app the web
+  app's sidebar shows a "Guidon Desktop" menu (`src/components/layout/
+  desktop-menu.tsx`, visible only under `html[data-desktop]`) whose items
+  link to `<server>/_desktop/<action>`; the main and Tasks windows'
+  navigation handler (`windows.rs`) cancels that navigation and runs the
+  action. Only a fixed list is accepted (tasks, plugins, settings,
+  updates, dashboard, my-tasks) and only on the configured server, so a
+  page still can't do anything but open a local window. Shortcuts:
+  Ctrl+Shift+T/D/M (Tasks window, Dashboard, My Tasks), and Alt+←/→,
+  Ctrl+R/F5 outside Windows (WebView2 has them built in).
 - **Close-to-tray** (`src-tauri/src/windows.rs`,
   `create_main_window`) - the `main` window's `CloseRequested` event
   is intercepted: `api.prevent_close()` stops the default "close this
@@ -142,7 +156,7 @@ Windows login, via `tauri-plugin-autostart`
 
 ## Installing editor plugins
 
-"Guidon Desktop" → **Install Editor Plugins...** (also in the tray menu)
+**Install Editor Plugins...** (sidebar "Guidon Desktop" menu or the tray menu)
 opens a local window (`src/plugins.html` + `plugins.js`, Rust side in
 `src-tauri/src/plugins.rs`) that installs the Unity, Unreal, Godot and
 Blender plugins straight into a project:
@@ -188,10 +202,9 @@ every plugin from a running server into temp folders.
 The app can check GitHub Releases for a newer version and offer to install
 it, via `tauri-plugin-updater` (`src-tauri/src/updater.rs`):
 
-- **Trigger** - a "Check for Updates..." item in the native "Guidon
-  Desktop" application menu (`src-tauri/src/menu.rs`, next to
-  "Settings..."), plus one quiet check when the app starts (release
-  builds only). The startup check only shows something when there is an
+- **Trigger** - "Check for Updates..." in the tray menu or the sidebar's
+  "Guidon Desktop" menu (both end in `menu.rs`), plus one quiet check
+  when the app starts (release builds only). The startup check only shows something when there is an
   update - "up to date" and network errors go to the log file. Nothing
   installs silently: an update always waits for a Yes in a native
   confirmation dialog.
@@ -203,7 +216,7 @@ it, via `tauri-plugin-updater` (`src-tauri/src/updater.rs`):
   or a network error) - all three are handled without panicking. Like
   `tray.rs`'s tray icon and `windows.rs`'s window lifecycle, this is called
   straight from Rust rather than exposed as a `#[tauri::command]`, because
-  it's only ever reached from the native menu, never from a window's JS.
+  it's only ever reached as a fixed app action, never from a window's JS.
 - **Capability** - none. `cargo tauri add updater` scaffolded a
   `capabilities/desktop.json` granting the plugin's raw `updater:default`
   permission set to the `main` window by default - the same trap

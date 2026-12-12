@@ -6,7 +6,8 @@
 //   window's "start at login" checkbox.
 // - windows.rs: window lifecycle - creating the main window at the
 //   persisted server URL, and showing/creating the Settings window.
-// - menu.rs: the native application menu and its event handling.
+// - menu.rs: the app's actions (no menu bar): tray, web-app sidebar links
+//   and keyboard shortcuts all end up there.
 // - tray.rs: the system tray icon, its Show/Hide Guidon + Quit menu, and
 //   click-to-toggle behavior. Close-to-tray itself (intercepting the main
 //   window's X button) is window behavior, not tray behavior, so it lives
@@ -99,7 +100,6 @@ pub fn run() {
         ])
         .setup(|app| {
             windows::create_main_window(app.handle())?;
-            menu::setup(app)?;
             tray::setup(app)?;
             Ok(())
         })

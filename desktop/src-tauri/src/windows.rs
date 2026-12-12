@@ -10,6 +10,7 @@ use tauri::{
 };
 use url::Url;
 
+use crate::menu::{desktop_action, run_desktop_action};
 use crate::store::{stored_server_url, stored_tasks_on_top};
 
 pub(crate) const TASKS_WINDOW_LABEL: &str = "tasks";
@@ -90,8 +91,22 @@ fn app_webview<'a>(
 ) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
     let app = app.clone();
     let origin = server.origin();
+    let action_app = app.clone();
+    let action_server = server.clone();
     builder
         .initialization_script(init_script(server, cfg!(debug_assertions)))
+        // <server>/_desktop/<action> (the web app's Guidon Desktop menu and
+        // the shortcuts below): run the app action instead of loading it.
+        // Spawned, so a new window isn't created inside WebView2's own
+        // navigation callback.
+        .on_navigation(move |url| match desktop_action(url, &action_server) {
+            Some(action) => {
+                let app = action_app.clone();
+                tauri::async_runtime::spawn(async move { run_desktop_action(&app, action) });
+                false
+            }
+            None => true,
+        })
         // Ctrl +/-/0 and Ctrl+wheel zoom, as in any desktop app.
         .zoom_hotkeys_enabled(true)
         // target=_blank and window.open: the app's own pages stay in this
@@ -118,7 +133,9 @@ fn app_webview<'a>(
 /// - sends the marketing home page (e.g. after signing out) to the
 ///   dashboard, which itself sends a signed-out person to sign in;
 /// - outside debug builds, keeps the browser's own right-click menu (Back,
-///   Reload, Inspect) for text fields and selected text only.
+///   Reload, Inspect) for text fields and selected text only;
+/// - the shortcuts the old menu bar had (Ctrl+Shift+T/D/M); Back, Forward
+///   and Reload keys outside Windows, where WebView2 has its own.
 pub(crate) fn init_script(server: &Url, debug: bool) -> String {
     let origin = server.origin().ascii_serialization();
     let base = server_page(server, "").path().to_string();
@@ -147,9 +164,21 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
     if (document.documentElement) {{ mark(); observer.disconnect(); }}
   }}).observe(document, {{ childList: true }});
   {context_menu}
+  document.addEventListener("keydown", function (event) {{
+    var key = event.key.toLowerCase(), action = null;
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey) {{
+      action = {{ t: "_desktop/tasks", d: "_desktop/dashboard", m: "_desktop/my-tasks" }}[key];
+      if (action) {{ event.preventDefault(); location.href = base + action; }}
+    }} else if ({nav_keys}) {{
+      if (event.altKey && key === "arrowleft") {{ event.preventDefault(); history.back(); }}
+      else if (event.altKey && key === "arrowright") {{ event.preventDefault(); history.forward(); }}
+      else if (key === "f5" || ((event.ctrlKey || event.metaKey) && key === "r")) {{ event.preventDefault(); location.reload(); }}
+    }}
+  }});
 }})();"#,
         origin = quoted(&origin),
         base = quoted(&base),
+        nav_keys = !cfg!(target_os = "windows"),
     )
 }
 
@@ -235,7 +264,7 @@ pub(crate) fn open_or_focus_settings(app: &AppHandle) {
     if let Err(err) =
         WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html".into()))
             .title("Guidon Desktop Settings")
-            .inner_size(480.0, 340.0)
+            .inner_size(480.0, 430.0)
             .resizable(false)
             .minimizable(false)
             .maximizable(false)

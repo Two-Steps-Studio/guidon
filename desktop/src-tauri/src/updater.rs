@@ -1,6 +1,6 @@
 // Manual "Check for Updates" flow (Task 5 of the desktop plan). Triggered
-// only from the native application menu (menu.rs) - never reachable from
-// the untrusted `main` window's JS, since that window is granted zero
+// from the tray menu or the web app's "Guidon Desktop" menu (a fixed action,
+// menu.rs) - never callable from the untrusted `main` window's JS, since that window is granted zero
 // Tauri API access (see capabilities/default.json) and doesn't even load
 // this app's own bundled JS. Because of that, this module calls the
 // updater and dialog plugins' Rust APIs directly (`UpdaterExt`/`DialogExt`)
@@ -19,8 +19,8 @@
 // rather than repurposed, since nothing in this app needs a capability
 // entry for updater or dialog at all.
 //
-// Two triggers: the "Check for Updates..." menu item, and one quiet check
-// at startup (`quiet = true`, from menu.rs's setup). The quiet one only
+// Two triggers: "Check for Updates..." (tray or web app), and one quiet
+// check at startup (`quiet = true`, from tray.rs's setup). The quiet one only
 // speaks up when there IS an update - "up to date" and network errors are
 // logged, not shown, so starting the app offline doesn't pop an error.
 // Nothing ever installs silently: an update always needs an explicit "Yes"

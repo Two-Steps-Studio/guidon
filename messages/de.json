@@ -229,6 +229,11 @@
     "moduleReview": "Modulprüfung",
     "agentBrief": "Agenten-Briefing",
     "approvals": "Freigaben",
+    "desktopApp": "Guidon Desktop",
+    "desktopTasks": "Aufgabenfenster",
+    "desktopPlugins": "Editor-Plugins installieren",
+    "desktopSettings": "App-Einstellungen",
+    "desktopUpdates": "Nach Updates suchen",
     "sidebarLabel": "Hauptnavigation"
   },
   "commandPalette": {

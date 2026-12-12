@@ -1,124 +1,191 @@
+/* Local windows (Settings, Install Editor Plugins). Colors follow the web
+   app's tokens (src/app/globals.css) so they read as the same product. */
 :root {
-  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 400;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-hover: #f1f5f9;
+  --border: #e2e8f0;
+  --border-hover: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #596a7e;
+  --primary: #1d4fd8;
+  --primary-hover: #1640b0;
+  --primary-text: #ffffff;
+  --primary-soft: #eef3fd;
+  --success: #15803d;
+  --warn: #a15c00;
+  --danger: #c0392b;
+  --radius: 14px;
 
-  color: #0f0f0f;
-  background-color: #f6f6f6;
-
+  color-scheme: light dark;
+  font-family: "Segoe UI Variable", "Segoe UI", Inter, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background-color: var(--bg);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b0d10;
+    --surface: #101317;
+    --surface-hover: #16191f;
+    --border: #23272f;
+    --border-hover: #3d434f;
+    --text: #e7eaf0;
+    --text-muted: #8b93a1;
+    --primary: #4d8dff;
+    --primary-hover: #6ea3ff;
+    --primary-text: #05142e;
+    --primary-soft: #13203a;
+    --success: #6fd68f;
+    --warn: #f0b75e;
+    --danger: #ff8a75;
+  }
+}
+
+html,
 body {
   margin: 0;
+  min-height: 100%;
+  background-color: var(--bg);
+}
+
+/* Buttons and labels aren't selectable text, as in a native app. */
+button,
+label,
+h1,
+h2,
+.subtitle,
+.hint {
+  user-select: none;
 }
 
 .container {
   margin: 0 auto;
-  max-width: 380px;
-  padding: 2em 1.5em;
+  max-width: 400px;
+  padding: 28px 24px;
   display: flex;
   flex-direction: column;
-  text-align: center;
 }
 
 h1 {
-  margin: 0 0 0.25em;
-  font-size: 1.3em;
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
 }
 
 .subtitle {
-  margin: 0 0 1.5em;
-  color: #555;
+  margin: 4px 0 24px;
+  color: var(--text-muted);
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
+  gap: 8px;
 }
 
 label {
-  text-align: left;
-  font-weight: 500;
-  font-size: 0.9em;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .hint {
   margin: 0;
-  text-align: left;
-  font-size: 0.8em;
-  color: #777;
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 .status {
   margin: 0;
   min-height: 1.2em;
-  font-size: 0.85em;
-  text-align: left;
-  color: #2c7a2c;
+  font-size: 0.85rem;
+  color: var(--success);
 }
 
 .status-error {
-  color: #c0392b;
+  color: var(--danger);
+}
+
+.status-warn {
+  color: var(--warn);
 }
 
 input,
 button {
-  border-radius: 8px;
-  border: 1px solid #d8d8d8;
-  padding: 0.6em 0.9em;
-  font-size: 1em;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  padding: 9px 14px;
+  font: inherit;
   font-weight: 500;
-  font-family: inherit;
-  color: #0f0f0f;
-  background-color: #ffffff;
-  transition: border-color 0.25s;
+  color: var(--text);
+  background-color: var(--surface);
+  transition: border-color 0.15s, background-color 0.15s, transform 0.1s;
 }
 
-input:focus,
+input:focus-visible,
 button:focus-visible {
-  outline: none;
-  border-color: #396cd8;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 button {
   cursor: pointer;
-  margin-top: 0.5em;
 }
 
 button:hover {
-  border-color: #396cd8;
+  border-color: var(--border-hover);
+  background-color: var(--surface-hover);
 }
 
 button:active {
-  border-color: #396cd8;
-  background-color: #e8e8e8;
+  transform: scale(0.98);
 }
 
 button:disabled {
   cursor: default;
-  opacity: 0.6;
+  opacity: 0.55;
+  transform: none;
+}
+
+button.primary,
+#save-button {
+  margin-top: 8px;
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-text);
+  font-weight: 600;
+}
+
+button.primary:hover,
+#save-button:hover {
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .autostart-row {
-  margin-top: 1.5em;
+  margin-top: 24px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--surface);
   display: flex;
   align-items: center;
-  gap: 0.6em;
-  text-align: left;
+  gap: 10px;
 }
 
 .autostart-row input[type="checkbox"] {
-  width: 1.1em;
-  height: 1.1em;
+  width: 18px;
+  height: 18px;
   padding: 0;
-  border-radius: 4px;
+  margin: 0;
+  accent-color: var(--primary);
   flex-shrink: 0;
 }
 
@@ -126,51 +193,18 @@ button:disabled {
   font-weight: 400;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color: #f6f6f6;
-    background-color: #2f2f2f;
-  }
-
-  .subtitle,
-  .hint {
-    color: #b5b5b5;
-  }
-
-  input,
-  button {
-    color: #ffffff;
-    background-color: #0f0f0f98;
-    border-color: #444;
-  }
-
-  button:active {
-    background-color: #0f0f0f69;
-  }
-
-  .status {
-    color: #6fd66f;
-  }
-
-  .status-error {
-    color: #ff8a75;
-  }
-}
-
 /* Install Editor Plugins window (plugins.html) */
 .container-wide {
-  max-width: 500px;
-  text-align: left;
-}
-
-.container-wide h1,
-.container-wide .subtitle {
-  text-align: center;
+  max-width: 560px;
 }
 
 .step-title {
-  margin: 0 0 0.5em;
-  font-size: 1em;
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
 }
 
 .plugin-list {
@@ -179,100 +213,131 @@ button:disabled {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6em;
+  gap: 10px;
 }
 
 .plugin {
-  border: 1px solid #d8d8d8;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background-color: var(--surface);
+  transition: border-color 0.15s;
+}
+
+.plugin:hover {
+  border-color: var(--border-hover);
+}
+
+.plugin-icon {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
-  padding: 0.7em 0.9em;
-  background-color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+.plugin-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 .plugin-header {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.5em;
+  gap: 8px;
+}
+
+.plugin-header strong {
+  font-size: 1rem;
 }
 
 .plugin-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5em;
+  gap: 8px;
 }
 
 .plugin-actions button {
-  font-size: 0.9em;
-  padding: 0.4em 0.8em;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 999px;
+}
+
+.plugin-actions button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background-color: var(--primary-soft);
+}
+
+#retry-button,
+#pick-folder-button,
+#another-button {
+  margin-top: 8px;
+  align-self: flex-start;
 }
 
 .path {
-  margin: 0.6em 0 0;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background-color: var(--surface);
+  border: 1px solid var(--border);
   font-family: ui-monospace, Consolas, monospace;
-  font-size: 0.8em;
+  font-size: 0.8rem;
   word-break: break-all;
 }
 
+.path:empty {
+  display: none;
+}
+
 .next {
-  margin: 0.8em 0 0;
-  padding: 0.7em 0.9em;
-  border-radius: 8px;
-  background-color: #eef3fd;
-  font-size: 0.9em;
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background-color: var(--primary-soft);
+  font-size: 0.9rem;
 }
 
-.status-warn {
-  color: #a15c00;
-}
-
-button.primary {
-  background-color: #396cd8;
-  border-color: #396cd8;
-  color: #ffffff;
+.next:empty {
+  display: none;
 }
 
 .link-button {
+  margin-top: 8px;
   border: none;
   background: none;
-  padding: 0.4em 0;
-  color: #396cd8;
-  font-size: 0.85em;
+  padding: 6px 0;
+  color: var(--primary);
+  font-size: 0.85rem;
   align-self: flex-start;
+}
+
+.link-button:hover {
+  background: none;
+  text-decoration: underline;
 }
 
 #step-folder,
 #step-done {
   display: flex;
   flex-direction: column;
+  gap: 6px;
 }
 
 #step-folder[hidden],
 #step-done[hidden] {
   display: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  .plugin {
-    background-color: #0f0f0f98;
-    border-color: #444;
-  }
-
-  .next {
-    background-color: #1d2a44;
-  }
-
-  .status-warn {
-    color: #f0b75e;
-  }
-
-  button.primary {
-    background-color: #396cd8;
-    color: #ffffff;
-  }
-
-  .link-button {
-    background: none;
-    color: #8fb0f5;
-  }
 }
