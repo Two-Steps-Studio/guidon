@@ -227,3 +227,15 @@ export function normalizeProfile(id: LocalOAuthId, user: Json, githubEmails: Jso
       };
   }
 }
+
+export const PASSWORD_ACCOUNT_EXISTS = "An account with this email already signs in with a password. Sign in with your password instead.";
+
+/**
+ * Which existing account a verified provider email signs in to. A password
+ * account is never linked: self-hosted signup doesn't prove the address, so
+ * whoever registered it first would otherwise get the verified owner's
+ * sign-ins (and anything later shared with that address).
+ */
+export function existingOAuthAccount(row: { id: string; has_password: boolean }): { userId: string; created: false } | { error: string } {
+  return row.has_password ? { error: PASSWORD_ACCOUNT_EXISTS } : { userId: row.id, created: false };
+}

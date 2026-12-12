@@ -2,7 +2,7 @@ import "server-only";
 
 import { withServiceRole } from "@/lib/db/session";
 import { isAiAccountEmail } from "@/lib/ai-account-email";
-import { normalizeProfile, type LocalOAuthProvider, type OAuthProfile } from "@/lib/auth/oauth-local-core";
+import { existingOAuthAccount, normalizeProfile, type LocalOAuthProvider, type OAuthProfile } from "@/lib/auth/oauth-local-core";
 
 /**
  * The network half of self-hosted OAuth sign-in (oauth-local-core.ts has the
@@ -103,9 +103,9 @@ export async function fetchProfile(
 export type OAuthAccountResult = { userId: string; created: boolean } | { error: string };
 
 /**
- * The account for a verified email: the existing one (so a password user can
- * also sign in with Google from then on), or a new one without a password.
- * Same rule Supabase applies with "link accounts with the same email" on.
+ * The account for a verified email: an existing one created through a
+ * provider, or a new one without a password (existingOAuthAccount says why
+ * a password account isn't linked).
  */
 export async function findOrCreateOAuthUser(profile: OAuthProfile, providerId: string): Promise<OAuthAccountResult> {
   if (!profile.email || !profile.emailVerified) {
@@ -115,8 +115,8 @@ export async function findOrCreateOAuthUser(profile: OAuthProfile, providerId: s
   if (isAiAccountEmail(profile.email)) return { error: "This email address can't be used to sign in." };
 
   return withServiceRole(async ({ query }) => {
-    const existing = await query("SELECT id FROM auth.users WHERE email = $1", [profile.email]);
-    if (existing.rows.length > 0) return { userId: existing.rows[0].id as string, created: false };
+    const existing = await query("SELECT id, encrypted_password IS NOT NULL AS has_password FROM auth.users WHERE email = $1", [profile.email]);
+    if (existing.rows.length > 0) return existingOAuthAccount(existing.rows[0] as { id: string; has_password: boolean });
 
     const metadata: Record<string, string> = { provider: providerId };
     if (profile.name) metadata.full_name = profile.name.slice(0, 100);
@@ -130,9 +130,9 @@ export async function findOrCreateOAuthUser(profile: OAuthProfile, providerId: s
     );
     if (inserted.rows.length > 0) return { userId: inserted.rows[0].id as string, created: true };
     // Lost a race with a parallel sign-in for the same address.
-    const again = await query("SELECT id FROM auth.users WHERE email = $1", [profile.email]);
+    const again = await query("SELECT id, encrypted_password IS NOT NULL AS has_password FROM auth.users WHERE email = $1", [profile.email]);
     return again.rows.length > 0
-      ? { userId: again.rows[0].id as string, created: false }
+      ? existingOAuthAccount(again.rows[0] as { id: string; has_password: boolean })
       : { error: "Could not create your account. Try again." };
   });
 }

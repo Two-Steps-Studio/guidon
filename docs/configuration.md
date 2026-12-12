@@ -106,8 +106,10 @@ callback URL to register with the provider is
 | `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_NAME` | Any OpenID Connect issuer - Keycloak, Authentik, Entra ID, a Two Steps Studio account (`oidc`); `OIDC_NAME` is the button's label |
 
 Only a **verified** email is accepted. It signs in to the Guidon account
-with that email (so a password user can also use Google from then on), or
-creates one without a password. A provider that doesn't vouch for the
+with that email when that account was created through a provider, or
+creates one without a password. An account that signs in with a password is never
+linked: self-hosted signup doesn't prove the address, so that person keeps
+using the password. A provider that doesn't vouch for the
 address - e.g. an OIDC issuer that sends no `email_verified: true` - can't
 be used to sign in.
 

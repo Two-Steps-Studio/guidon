@@ -28,11 +28,13 @@ serde_json = "1"
 tauri-plugin-store = "2"
 url = "2"
 tauri-plugin-dialog = "2"
-# Plugin installer (src/plugins.rs). Same reqwest/rustls(ring)/zip versions
+# Plugin installer (src/plugins.rs). Same reqwest/rustls(ring) versions
 # tauri-plugin-updater already pulls in, so these add no second TLS stack.
+# zip is newer than the updater's (4.x has parser advisories; the updater
+# only unpacks archives whose signature it has already checked).
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
-zip = { version = "4", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 sha2 = "0.10"
 # Opens links that leave the app in the system browser (windows.rs). Rust
 # only - no JS can reach it, unlike tauri-plugin-opener (see lib.rs).
