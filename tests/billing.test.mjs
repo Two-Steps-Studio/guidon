@@ -16,7 +16,7 @@ import {
   yearlySavingsPercent,
 } from "../src/lib/billing/billing-core.ts";
 import { buildPriceSync, planForProduct, priceSyncWrites } from "../src/lib/billing/price-sync-core.ts";
-import { checkoutExpiry, hasManageableStripeSubscription } from "../src/lib/billing/checkout-core.ts";
+import { checkoutExpiry, hasManageableStripeSubscription, replaceableCheckout } from "../src/lib/billing/checkout-core.ts";
 
 let pass = 0;
 let fail = 0;
@@ -154,6 +154,11 @@ section("price sync writes");
   check("a monthly price no longer in Stripe is switched off and its fallback cleared; inactive rows untouched",
     JSON.stringify(gone.deactivate) === '["price_pm"]' && gone.clearMonthly[0]?.planId === "pro", JSON.stringify(gone));
 }
+
+// Changing your mind in Checkout: an unpaid session is replaced, a paid one never.
+check("open checkout is expired and replaced", replaceableCheckout("open") === "expire");
+check("expired checkout is just released", replaceableCheckout("expired") === "release");
+check("completed (paid) checkout keeps its claim", replaceableCheckout("complete") === "keep" && replaceableCheckout(null) === "keep");
 
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);
