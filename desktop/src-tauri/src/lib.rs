@@ -82,8 +82,11 @@ pub fn run() {
         .plugin(
             tauri_plugin_window_state::Builder::new()
                 .with_state_flags(
+                    // DECORATIONS stays out: a state saved by a pre-1.0.3 build
+                    // would turn the Windows title bar back on above ours.
                     tauri_plugin_window_state::StateFlags::all()
-                        & !tauri_plugin_window_state::StateFlags::VISIBLE,
+                        & !tauri_plugin_window_state::StateFlags::VISIBLE
+                        & !tauri_plugin_window_state::StateFlags::DECORATIONS,
                 )
                 .with_denylist(&["settings", "plugins"])
                 .build(),

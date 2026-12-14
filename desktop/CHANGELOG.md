@@ -14,7 +14,8 @@ version being released into the GitHub Release and the updater's
   window gets a slim version. The same actions are also in the account
   menu at the bottom of the sidebar (**Guidon Desktop**) and in the tray
   menu; Ctrl+Shift+T/D/M still work. (The 1.0.2 notes listed this, but it
-  wasn't in that build.)
+  wasn't in that build.) The Windows title bar no longer comes back above
+  it when a window size saved by an older version is restored.
 
 ## 1.0.2
 
