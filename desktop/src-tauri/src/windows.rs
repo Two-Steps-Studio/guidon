@@ -101,6 +101,12 @@ fn hide_instead_of_close(window: &Window) {
     });
 }
 
+/// A sign-in or sign-up page of the web app (src/app/auth), on any server path.
+pub(crate) fn is_auth_page(url: &Url) -> bool {
+    url.path_segments()
+        .is_some_and(|mut segments| segments.any(|segment| segment == "auth"))
+}
+
 /// The web app's compact task list (src/app/mini) on the given server.
 pub(crate) fn tasks_url(server: &Url) -> Url {
     server_page(server, "mini")
@@ -205,6 +211,8 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
   }}).observe(document, {{ childList: true }});
   {context_menu}
   document.addEventListener("keydown", function (event) {{
+    // Autofill fires keydown with no key; nothing to match then.
+    if (typeof event.key !== "string") return;
     var key = event.key.toLowerCase(), action = null;
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey) {{
       action = {{ t: "_desktop/tasks", d: "_desktop/dashboard", m: "_desktop/my-tasks" }}[key];
@@ -228,6 +236,15 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
 /// sign-in. Closing it hides it, like the main window.
 pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
     if let Some(window) = app.get_window(TASKS_WINDOW_LABEL) {
+        // Closing only hides the window, so one first opened while signed out
+        // would come back on that stale sign-in page after signing in from
+        // the main window. Reload it: signed in, the tasks show; still signed
+        // out, the server sends it back to sign-in.
+        if let Some(page) = app.get_webview(TASKS_WINDOW_LABEL) {
+            if page.url().is_ok_and(|url| is_auth_page(&url)) {
+                let _ = page.navigate(tasks_url(&stored_server_url(app)));
+            }
+        }
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -371,8 +388,17 @@ pub(crate) fn log_app_error(app: &AppHandle, message: &str) {
 
 #[cfg(test)]
 mod tests {
-    use super::{init_script, server_page, tasks_url};
+    use super::{init_script, is_auth_page, server_page, tasks_url};
     use url::Url;
+
+    #[test]
+    fn is_auth_page_matches_sign_in_on_any_path() {
+        let page = |url: &str| is_auth_page(&Url::parse(url).unwrap());
+        assert!(page("https://useguidon.com/auth/login?redirect=%2Fmini"));
+        assert!(page("https://example.com/guidon/auth/signup"));
+        assert!(!page("https://useguidon.com/mini"));
+        assert!(!page("https://useguidon.com/projects/authors/work"));
+    }
 
     #[test]
     fn server_page_keeps_a_sub_path() {
