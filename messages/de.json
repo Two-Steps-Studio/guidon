@@ -295,6 +295,8 @@
     "progress": "{done} von {total} Aufgaben erledigt"
   },
   "landing": {
+    "metaTitle": "Guidon | Projektmanagement mit optionaler KI",
+    "metaDescription": "Plane Aufgaben mit deinem Team in Guidon. Halte Entscheidungen und Projektkontext zusammen und verbinde Claude, ChatGPT, Cursor oder Codex, wenn dir KI helfen soll.",
     "design": {
       "navStart": "Loslegen",
       "taskDetails": "Aufgabendetails",
@@ -504,7 +506,8 @@
       "contact": "Kontakt",
       "cookies": "Cookies",
       "refunds": "Rückerstattung",
-      "download": "Desktop-App"
+      "download": "Desktop-App",
+      "gameDevelopers": "Für Spieleentwickler"
     },
     "selfHost": {
       "title": "Guidon auf dem eigenen Server betreiben",

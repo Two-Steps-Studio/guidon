@@ -136,7 +136,7 @@ export function homepageMarkdown(landing: LandingMessages, siteUrl: string): str
     "",
     `- [Get started](${siteUrl}/auth/signup)`,
     `- [Sign in](${siteUrl}/auth/login)`,
-    `- [Free Cloud plan](${siteUrl}/#pricing)`,
+    `- [Free Cloud plan](${siteUrl}/pricing)`,
     `- [Create an API key yourself](${siteUrl}/developers#authentication)`,
     `- [Try the API and agent sandbox](${siteUrl}/sandbox)`,
     `- [Guide for AI agents (llms.txt)](${siteUrl}/llms.txt)`,
@@ -234,6 +234,7 @@ export const MARKDOWN_TWINS: Readonly<Record<string, string>> = {
   "/contact": "/contact.md",
   "/sandbox": "/sandbox.md",
   "/compare": "/compare.md",
+  "/pricing": "/pricing.md",
   "/auth/login": "/auth/login.md",
   "/auth/signup": "/auth/signup.md",
 };
@@ -256,13 +257,14 @@ export function markdownTwinRoute(
   accept: string | null | undefined,
   mode: string | null
 ): { serve: string | null; canonical: string } | null {
-  const compareMd = /^\/compare\/([a-z0-9-]+)\.md$/.exec(pathname);
-  if (compareMd) return { serve: `/compare/${compareMd[1]}/md`, canonical: `/compare/${compareMd[1]}` };
+  // Comparison (/compare/x) and use-case (/for/x) pages share one twin shape.
+  const slugMd = /^\/(compare|for)\/([a-z0-9-]+)\.md$/.exec(pathname);
+  if (slugMd) return { serve: `/${slugMd[1]}/${slugMd[2]}/md`, canonical: `/${slugMd[1]}/${slugMd[2]}` };
   const twinPage = TWIN_PAGES[pathname];
   if (twinPage) return { serve: null, canonical: twinPage };
 
-  const comparePage = /^\/compare\/([a-z0-9-]+)$/.exec(pathname);
-  const twin = MARKDOWN_TWINS[pathname] ?? (comparePage ? `/compare/${comparePage[1]}/md` : undefined);
+  const slugPage = /^\/(compare|for)\/([a-z0-9-]+)$/.exec(pathname);
+  const twin = MARKDOWN_TWINS[pathname] ?? (slugPage ? `/${slugPage[1]}/${slugPage[2]}/md` : undefined);
   if (!twin || !(prefersMarkdown(accept) || mode === "agent")) return null;
   return { serve: twin, canonical: pathname };
 }

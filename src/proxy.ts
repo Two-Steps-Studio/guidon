@@ -81,6 +81,8 @@ const EXACT_PUBLIC_ROUTES = new Set([
   '/developers/llms.txt',
   '/openapi.json',
   '/pricing.md',
+  // Pricing page (src/app/pricing), the HTML twin of /pricing.md.
+  '/pricing',
   // OAuth 2.1 endpoints MCP clients call without a session (src/app/oauth):
   // each authenticates on its own terms (PKCE code, refresh token) or is
   // open by design (dynamic client registration). /oauth/authorize is not
@@ -136,7 +138,8 @@ const EXACT_PUBLIC_ROUTES = new Set([
 // /widget/ holds the embeddable bug-report widget (public/widget/report.js),
 // loaded by other people's websites with no Guidon session.
 // /.well-known/ holds discovery documents (RFC 9727 API catalog) for agents.
-const PUBLIC_ROUTE_PREFIXES = ['/auth/', '/api/v1/', '/legal/', '/downloads/plugins/', '/widget/', '/.well-known/', '/compare/']
+// /compare/ and /for/ are public marketing pages (src/lib/{compare,use-cases}.ts).
+const PUBLIC_ROUTE_PREFIXES = ['/auth/', '/api/v1/', '/legal/', '/downloads/plugins/', '/widget/', '/.well-known/', '/compare/', '/for/']
 
 /** Signed-in users are bounced away from these. */
 const AUTH_ENTRY_ROUTES = new Set(['/auth/login', '/auth/signup'])

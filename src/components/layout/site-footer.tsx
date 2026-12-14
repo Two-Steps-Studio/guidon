@@ -19,6 +19,8 @@ export async function SiteFooter() {
         { href: "/#product", label: d("navProduct") },
         { href: "/#features", label: d("navFeatures") },
         { href: "/#integrations", label: d("navIntegrations") },
+        { href: "/pricing", label: d("navPricing") },
+        { href: "/for/indie-game-developers", label: t("footer.gameDevelopers") },
         { href: "/start", label: t("getStarted") },
         { href: "/download", label: t("footer.download") },
       ],

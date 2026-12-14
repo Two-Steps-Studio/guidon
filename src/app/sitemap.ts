@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { SITE_URL } from '@/lib/site-url'
 import { legalPublicationReady } from '@/lib/legal'
 import { CHECKED, COMPARISONS } from '@/lib/compare'
+import { USE_CASES, USE_CASES_UPDATED } from '@/lib/use-cases'
 
 // Dates of meaningful edits to the published content. Update the affected
 // routes (including document twins) when their content changes. Never use
@@ -12,13 +13,7 @@ const contentDates: Partial<Record<string, string>> = {
   '/contact': '2026-11-08',
   '/sandbox': '2026-11-08',
   '/developers': '2026-11-08',
-  '/developers.md': '2026-10-28',
-  '/developers/llms.txt': '2026-10-28',
-  '/openapi.json': '2026-11-08',
-  '/auth.md': '2026-10-25',
-  '/auth/llms.txt': '2026-10-25',
-  '/pricing.md': '2026-11-06',
-  '/llms.txt': '2026-10-28',
+  '/pricing': '2026-12-14',
   '/brand': '2026-11-08',
   '/download': '2026-11-22',
 }
@@ -80,31 +75,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ]
 
-  // These are public, canonical developer resources. Listing them explicitly
-  // helps crawlers find the API and agent setup without relying on llms.txt
-  // support; the site-wide agent guide also links to the machine-readable files.
-  for (const path of [
-    '/openapi.json',
-    '/auth.md',
-    '/auth/llms.txt',
-    '/developers.md',
-    '/developers/llms.txt',
-    '/pricing.md',
-    '/llms.txt',
-    '/brand',
-    '/.well-known/agent-skills/index.json',
-    '/.well-known/ard.json',
-  ]) {
-    routes.push({
-      url: `${baseUrl}${path}`,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    })
-  }
+  // HTML pages only. Agent files (llms.txt, openapi.json, *.md twins,
+  // .well-known documents) are announced by llms.txt, the Link headers and
+  // /.well-known/ard.json; search engines don't index them as pages.
+  routes.push(
+    { url: `${baseUrl}/pricing`, changeFrequency: 'weekly', priority: 0.8 },
+    { url: `${baseUrl}/brand`, changeFrequency: 'monthly', priority: 0.3 },
+  )
 
   // Comparisons (src/lib/compare.ts): the index, then one page per tool.
   for (const path of ['/compare', ...COMPARISONS.map((c) => `/compare/${c.slug}`)]) {
     routes.push({ url: `${baseUrl}${path}`, lastModified: CHECKED, changeFrequency: 'monthly', priority: 0.5 })
+  }
+
+  // "Guidon for X" pages (src/lib/use-cases.ts).
+  for (const c of USE_CASES) {
+    routes.push({ url: `${baseUrl}/for/${c.slug}`, lastModified: USE_CASES_UPDATED, changeFrequency: 'monthly', priority: 0.7 })
   }
 
   if (legalPublicationReady) routes.push({ url: `${baseUrl}/legal/cookies`, changeFrequency: 'yearly', priority: 0.2 })
