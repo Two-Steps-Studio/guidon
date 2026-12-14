@@ -13,7 +13,9 @@ import {
   Monitor,
   Moon,
   RefreshCw,
+  Scale,
   Settings,
+  ShieldCheck,
   Sparkles,
   Sun,
   User,
@@ -70,6 +72,7 @@ export function AccountMenu({ user, currentTheme }: AccountMenuProps) {
   const tProfile = useTranslations("profile");
   const tTour = useTranslations("walkthrough");
   const tFeedback = useTranslations("feedback");
+  const tLegal = useTranslations("landing.footer");
   const locale = useLocale();
   const { isMobile } = useSidebar();
   const [, startTransition] = useTransition();
@@ -167,6 +170,18 @@ export function AccountMenu({ user, currentTheme }: AccountMenuProps) {
           <DropdownMenuItem onSelect={() => setFeedbackOpen(true)}>
             <MessageSquarePlus />
             {tFeedback("sendFeedback")}
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/legal/terms">
+              <Scale />
+              {tLegal("terms")}
+            </Link>
+          </DropdownMenuItem>
+          <DropdownMenuItem asChild>
+            <Link href="/legal/privacy">
+              <ShieldCheck />
+              {tLegal("privacy")}
+            </Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {/* /auth/logout (auth/logout/logout-client.tsx) signs the user out on visit. */}
