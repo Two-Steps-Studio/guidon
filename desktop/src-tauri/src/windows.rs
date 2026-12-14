@@ -5,13 +5,16 @@ use std::io::Write;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use tauri::webview::NewWindowResponse;
+use tauri::window::WindowBuilder;
 use tauri::{
-    AppHandle, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent, Wry,
+    AppHandle, LogicalPosition, LogicalSize, Manager, WebviewBuilder, WebviewUrl,
+    WebviewWindowBuilder, Window, WindowEvent, Wry,
 };
 use url::Url;
 
 use crate::menu::{desktop_action, run_desktop_action};
 use crate::store::{stored_server_url, stored_tasks_on_top};
+use crate::titlebar::{keep_layout, show_page_title, titlebar_label, TITLEBAR_HEIGHT};
 
 pub(crate) const TASKS_WINDOW_LABEL: &str = "tasks";
 pub(crate) const PLUGINS_WINDOW_LABEL: &str = "plugins";
@@ -27,14 +30,13 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     let server = stored_server_url(app);
     // An app opens on its work, not on the marketing home page.
     let main_url = server_page(&server, "dashboard");
-    let builder = WebviewWindowBuilder::new(app, "main", WebviewUrl::External(main_url));
-    let window = app_webview(builder, app, "main", &server)
+    let window = WindowBuilder::new(app, "main")
         .title("Guidon Desktop")
         // First-run size; afterwards tauri-plugin-window-state restores
         // whatever the user left it at (lib.rs).
         .inner_size(1280.0, 800.0)
-        .min_inner_size(640.0, 480.0)
-        .build()?;
+        .min_inner_size(640.0, 480.0);
+    let window = app_window(window, app, "main", main_url, &server)?;
 
     // Close-to-tray (Task 3): clicking the window's X button would
     // otherwise quit the whole app (Tauri's default), which defeats the
@@ -52,7 +54,44 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
     Ok(())
 }
 
-fn hide_instead_of_close(window: &WebviewWindow) {
+/// An undecorated window with Guidon Desktop's own title bar on top
+/// (titlebar.rs) and the remote web app at `url` below it.
+fn app_window(
+    builder: WindowBuilder<'_, Wry, AppHandle>,
+    app: &AppHandle,
+    label: &'static str,
+    url: Url,
+    server: &Url,
+) -> tauri::Result<Window> {
+    let window = builder.decorations(false).build()?;
+    let size = window
+        .inner_size()?
+        .to_logical::<f64>(window.scale_factor()?);
+    window.add_child(
+        WebviewBuilder::new(
+            titlebar_label(label),
+            WebviewUrl::App(format!("titlebar.html?window={label}").into()),
+        ),
+        LogicalPosition::new(0.0, 0.0),
+        LogicalSize::new(size.width, TITLEBAR_HEIGHT),
+    )?;
+    let page = window.add_child(
+        app_webview(
+            WebviewBuilder::new(label, WebviewUrl::External(url)),
+            app,
+            label,
+            server,
+        ),
+        LogicalPosition::new(0.0, TITLEBAR_HEIGHT),
+        LogicalSize::new(size.width, (size.height - TITLEBAR_HEIGHT).max(0.0)),
+    )?;
+    // Typing (and the app's shortcuts) go to the page, not the title bar.
+    let _ = page.set_focus();
+    keep_layout(&window);
+    Ok(window)
+}
+
+fn hide_instead_of_close(window: &Window) {
     let window_for_event = window.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::CloseRequested { api, .. } = event {
@@ -83,12 +122,12 @@ pub(crate) fn server_page(server: &Url, page: &str) -> Url {
 /// What makes the remote web app behave like an app in these windows. The
 /// windows still get zero Tauri API access: the script below is plain page
 /// JavaScript and the new-window handler runs in Rust.
-fn app_webview<'a>(
-    builder: WebviewWindowBuilder<'a, Wry, AppHandle>,
+fn app_webview(
+    builder: WebviewBuilder<Wry>,
     app: &AppHandle,
     label: &'static str,
     server: &Url,
-) -> WebviewWindowBuilder<'a, Wry, AppHandle> {
+) -> WebviewBuilder<Wry> {
     let app = app.clone();
     let origin = server.origin();
     let action_app = app.clone();
@@ -109,13 +148,14 @@ fn app_webview<'a>(
         })
         // Ctrl +/-/0 and Ctrl+wheel zoom, as in any desktop app.
         .zoom_hotkeys_enabled(true)
+        .on_document_title_changed(|page, title| show_page_title(&page, title))
         // target=_blank and window.open: the app's own pages stay in this
         // window, anything else opens in the system browser - never a
         // second, browser-like window inside the app.
         .on_new_window(move |url, _features| {
             if url.origin() == origin {
-                if let Some(window) = app.get_webview_window(label) {
-                    let _ = window.navigate(url);
+                if let Some(page) = app.get_webview(label) {
+                    let _ = page.navigate(url);
                 }
             } else if matches!(url.scheme(), "http" | "https") {
                 if let Err(err) = open::that_detached(url.as_str()) {
@@ -187,7 +227,7 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
 /// capabilities/default.json) - and the same browser session, so no extra
 /// sign-in. Closing it hides it, like the main window.
 pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window(TASKS_WINDOW_LABEL) {
+    if let Some(window) = app.get_window(TASKS_WINDOW_LABEL) {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -195,18 +235,18 @@ pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
     }
 
     let server = stored_server_url(app);
-    let builder = WebviewWindowBuilder::new(
-        app,
-        TASKS_WINDOW_LABEL,
-        WebviewUrl::External(tasks_url(&server)),
-    );
-    match app_webview(builder, app, TASKS_WINDOW_LABEL, &server)
+    let builder = WindowBuilder::new(app, TASKS_WINDOW_LABEL)
         .title("Guidon Tasks")
         .inner_size(380.0, 600.0)
         .min_inner_size(300.0, 360.0)
-        .always_on_top(stored_tasks_on_top(app))
-        .build()
-    {
+        .always_on_top(stored_tasks_on_top(app));
+    match app_window(
+        builder,
+        app,
+        TASKS_WINDOW_LABEL,
+        tasks_url(&server),
+        &server,
+    ) {
         Ok(window) => hide_instead_of_close(&window),
         Err(err) => log_app_error(app, &format!("failed to open tasks window: {err}")),
     }
@@ -214,7 +254,7 @@ pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
 
 pub(crate) fn set_tasks_on_top(app: &AppHandle, on_top: bool) {
     crate::store::save_tasks_on_top(app, on_top);
-    if let Some(window) = app.get_webview_window(TASKS_WINDOW_LABEL) {
+    if let Some(window) = app.get_window(TASKS_WINDOW_LABEL) {
         let _ = window.set_always_on_top(on_top);
     }
 }
@@ -222,7 +262,7 @@ pub(crate) fn set_tasks_on_top(app: &AppHandle, on_top: bool) {
 /// Bring the main window to the front - used when a second launch is
 /// redirected here by the single-instance plugin (lib.rs).
 pub(crate) fn show_main_window(app: &AppHandle) {
-    if let Some(window) = app.get_webview_window("main") {
+    if let Some(window) = app.get_window("main") {
         let _ = window.unminimize();
         let _ = window.show();
         let _ = window.set_focus();
@@ -234,7 +274,7 @@ pub(crate) fn show_main_window(app: &AppHandle) {
 /// destroyed by close-to-tray above, so this is a plain show/hide flip, not
 /// a re-create.
 pub(crate) fn toggle_main_window(app: &AppHandle) {
-    let Some(window) = app.get_webview_window("main") else {
+    let Some(window) = app.get_window("main") else {
         return;
     };
     // is_visible() stays true even while minimized on Windows, so a plain

@@ -6,8 +6,11 @@
 //   window's "start at login" checkbox.
 // - windows.rs: window lifecycle - creating the main window at the
 //   persisted server URL, and showing/creating the Settings window.
-// - menu.rs: the app's actions (no menu bar): tray, web-app sidebar links
-//   and keyboard shortcuts all end up there.
+// - menu.rs: the app's actions: the title bar menus, tray, web-app sidebar
+//   links and keyboard shortcuts all end up there.
+// - titlebar.rs: the app's own title bar (no Windows title bar) - a local
+//   webview on top of the main and Tasks windows, with the menus and the
+//   window buttons.
 // - tray.rs: the system tray icon, its Show/Hide Guidon + Quit menu, and
 //   click-to-toggle behavior. Close-to-tray itself (intercepting the main
 //   window's X button) is window behavior, not tray behavior, so it lives
@@ -53,6 +56,7 @@ mod autostart;
 mod menu;
 mod plugins;
 mod store;
+mod titlebar;
 mod tray;
 mod updater;
 mod windows;
@@ -62,6 +66,7 @@ use plugins::{
     check_plugin_folder, install_plugin, pick_plugin_folder, plugin_catalog, PluginState,
 };
 use store::{get_server_url, save_server_url};
+use titlebar::{titlebar_menu, titlebar_nav};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -96,8 +101,11 @@ pub fn run() {
             plugin_catalog,
             pick_plugin_folder,
             check_plugin_folder,
-            install_plugin
+            install_plugin,
+            titlebar_menu,
+            titlebar_nav
         ])
+        .on_menu_event(|app, event| titlebar::on_menu_event(app, event.id().as_ref()))
         .setup(|app| {
             windows::create_main_window(app.handle())?;
             tray::setup(app)?;

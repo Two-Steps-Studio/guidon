@@ -10,10 +10,12 @@ version being released into the GitHub Release and the updater's
 - **App logos in the plugin installer.** Each plugin shows the logo of the
   app it installs into (Unity, Unreal Engine, Godot, Blender), and the
   folder and finish steps show which plugin you're installing.
-- **No menu bar.** The "Guidon Desktop" and "Go" menus above the app are
-  gone. Their items now live in a **Guidon Desktop** menu at the bottom of
-  the sidebar (Tasks window, editor plugins, settings, updates) and in the
-  tray menu; Ctrl+Shift+T/D/M still work.
+- **Guidon's own title bar.** The Windows title bar and the menu bar
+  under it are replaced by one bar in the app's colors: the **Guidon
+  Desktop** and **Go** menus, Back/Forward/Reload, the page title, and
+  minimize/maximize/close (close still hides to the tray). The Tasks
+  window gets a slim version. The same actions are also in the sidebar's
+  **Guidon Desktop** menu and the tray menu; Ctrl+Shift+T/D/M still work.
 - **Cleaner plugin installer and settings.** Same look as the web app, in
   light and dark.
 

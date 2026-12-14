@@ -11,7 +11,8 @@ fn main() {
     // Settings window's capability only (capabilities/settings.json) and
     // never to the untrusted `main` window. The four plugin_* commands
     // (src/plugins.rs) are granted only to the local Plugins window
-    // (capabilities/plugins.json).
+    // (capabilities/plugins.json); titlebar_menu/titlebar_nav (src/titlebar.rs)
+    // only to the local title bars (capabilities/titlebar.json).
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "get_server_url",
@@ -22,6 +23,8 @@ fn main() {
             "pick_plugin_folder",
             "check_plugin_folder",
             "install_plugin",
+            "titlebar_menu",
+            "titlebar_nav",
         ]),
     ))
     .expect("failed to run tauri-build");

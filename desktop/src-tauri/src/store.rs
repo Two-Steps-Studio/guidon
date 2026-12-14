@@ -96,11 +96,11 @@ pub(crate) fn save_server_url(app: AppHandle, url: String) -> Result<(), String>
     store.set(SERVER_URL_KEY, parsed.as_str());
     store.save().map_err(|e| e.to_string())?;
 
-    if let Some(tasks) = app.get_webview_window(crate::windows::TASKS_WINDOW_LABEL) {
+    if let Some(tasks) = app.get_webview(crate::windows::TASKS_WINDOW_LABEL) {
         let _ = tasks.navigate(crate::windows::tasks_url(&parsed));
     }
 
-    match app.get_webview_window("main") {
+    match app.get_webview("main") {
         Some(main) => main.navigate(parsed).map_err(|e| e.to_string()),
         None => Err("main window is not available".into()),
     }

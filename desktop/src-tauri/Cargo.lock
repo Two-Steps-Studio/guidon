@@ -790,6 +790,7 @@ dependencies = [
 name = "desktop"
 version = "1.0.2"
 dependencies = [
+ "gtk",
  "open",
  "reqwest",
  "rustls",
