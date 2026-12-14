@@ -22,7 +22,9 @@ tauri-build = { version = "2", features = [] }
 # from tauri.conf.json (the tray icon is built entirely in Rust, see
 # src/tray.rs, not declared in config) - without it, `tauri::tray::*`
 # doesn't exist to import at all. Don't remove this thinking it's unused.
-tauri = { version = "2", features = ["tray-icon"] }
+# "unstable" enables windows with more than one webview: the main and Tasks
+# windows hold the app's own title bar and the web app (src/titlebar.rs).
+tauri = { version = "2", features = ["tray-icon", "unstable"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tauri-plugin-store = "2"
@@ -57,3 +59,7 @@ tauri-plugin-updater = "2"
 tauri-plugin-single-instance = "2"
 # Remembers window size/position across launches (not visibility - see lib.rs).
 tauri-plugin-window-state = "2"
+
+# The title bar's height on Linux (src/titlebar.rs) - the version tauri uses.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-titlebar-nav"
+description = "Enables the titlebar_nav command without any pre-configured scope."
+commands.allow = ["titlebar_nav"]
+
+[[permission]]
+identifier = "deny-titlebar-nav"
+description = "Denies the titlebar_nav command without any pre-configured scope."
+commands.deny = ["titlebar_nav"]

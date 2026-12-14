@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "titlebar",
+  "description": "The app's own title bar (src/titlebar.html, local bundled content served via tauri://, never remote) on top of the main and Tasks windows - see src/titlebar.rs. It may move, size and close its own window, listen for its resize and page-title events, and call titlebar_menu (the app/Go menus, whose items are fixed actions in menu.rs) and titlebar_nav (Back/Forward/Reload of its own window's page). Granted by webview label only: the remote web app webviews in the same windows ('main', 'tasks') must keep zero access (capabilities/default.json).",
+  "webviews": ["main-titlebar", "tasks-titlebar"],
+  "permissions": [
+    "core:window:allow-minimize",
+    "core:window:allow-toggle-maximize",
+    "core:window:allow-internal-toggle-maximize",
+    "core:window:allow-close",
+    "core:window:allow-is-maximized",
+    "core:window:allow-start-dragging",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-titlebar-menu",
+    "allow-titlebar-nav"
+  ]
+}

@@ -81,8 +81,16 @@ button:
     Plugins...**, **Settings...**, **Check for Updates...**
   - **Quit** - the only thing that actually calls `app.exit(0)`; see
     below.
-- **App actions** (`src-tauri/src/menu.rs`) - there is no native menu bar
-  (it looked out of place above the web app). Inside the app the web
+- **Title bar** (`src-tauri/src/titlebar.rs`, `src/titlebar.{html,js,css}`)
+  - the main and Tasks windows are undecorated (no Windows title bar) and
+  hold two webviews: a local title bar on top (menus, Back/Forward/Reload,
+  page title, window buttons; capabilities/titlebar.json grants it only
+  window move/size/close and two commands) and the remote web app below,
+  still with zero API access. Needs tauri's `unstable` feature
+  (multi-webview windows). The menus are native popups whose items run
+  the same app actions as below.
+- **App actions** (`src-tauri/src/menu.rs`) - from the title bar menus,
+  the tray menu and inside the app: the web
   app's sidebar shows a "Guidon Desktop" menu (`src/components/layout/
   desktop-menu.tsx`, visible only under `html[data-desktop]`) whose items
   link to `<server>/_desktop/<action>`; the main and Tasks windows'

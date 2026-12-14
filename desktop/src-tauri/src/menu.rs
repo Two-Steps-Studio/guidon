@@ -1,6 +1,6 @@
 // The app's own actions (Tasks window, plugins, Settings, update check,
-// Dashboard/My Tasks). There is no native menu bar - it looked out of
-// place above the web app - so they are reached from:
+// Dashboard/My Tasks), reached from:
+// - the app's own title bar menus (titlebar.rs);
 // - the tray menu (tray.rs);
 // - the web app's "Guidon Desktop" sidebar menu, which links to
 //   <server>/_desktop/<action>; the main window's navigation handler
@@ -62,8 +62,8 @@ pub(crate) fn run_desktop_action(app: &AppHandle, action: &str) {
 /// Show a page of the web app in the main window.
 fn open_in_main(app: &AppHandle, page: &str) {
     let url = server_page(&stored_server_url(app), page);
-    if let Some(window) = app.get_webview_window("main") {
-        let _ = window.navigate(url);
+    if let Some(page) = app.get_webview("main") {
+        let _ = page.navigate(url);
     }
     show_main_window(app);
 }

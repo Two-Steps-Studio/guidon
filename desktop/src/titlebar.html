@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Guidon Desktop</title>
+    <link rel="stylesheet" href="titlebar.css" />
+  </head>
+
+  <!-- Guidon Desktop's own title bar (src-tauri/src/titlebar.rs): a local
+       webview on top of the main and Tasks windows. ?window=<label>. -->
+  <body>
+    <header class="bar" data-tauri-drag-region>
+      <img class="logo" src="app-icon.png" alt="" data-tauri-drag-region />
+      <nav class="menus" aria-label="App menu">
+        <button type="button" data-menu="app" aria-haspopup="menu">Guidon Desktop</button>
+        <button type="button" data-menu="go" aria-haspopup="menu">Go</button>
+      </nav>
+      <div class="page-nav">
+        <button type="button" class="icon" data-nav="back" aria-label="Back" title="Back (Alt+Left)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        </button>
+        <button type="button" class="icon" data-nav="forward" aria-label="Forward" title="Forward (Alt+Right)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+        </button>
+        <button type="button" class="icon" data-nav="reload" aria-label="Reload" title="Reload (F5)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.5-3.6M13 2.5V5h-2.5" /></svg>
+        </button>
+      </div>
+      <span class="title" id="title" data-tauri-drag-region></span>
+      <div class="controls">
+        <button type="button" id="minimize" aria-label="Minimize" title="Minimize">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10" /></svg>
+        </button>
+        <button type="button" id="maximize" aria-label="Maximize" title="Maximize">
+          <svg class="when-normal" viewBox="0 0 10 10" aria-hidden="true"><rect x="0.5" y="0.5" width="9" height="9" /></svg>
+          <svg class="when-maximized" viewBox="0 0 10 10" aria-hidden="true"><path d="M2.5 2.5V.5h7v7h-2M.5 2.5h7v7h-7z" /></svg>
+        </button>
+        <button type="button" id="close" class="close" aria-label="Close" title="Close">
+          <svg viewBox="0 0 10 10" aria-hidden="true"><path d="m0 0 10 10M10 0 0 10" /></svg>
+        </button>
+      </div>
+    </header>
+
+    <script type="module" src="titlebar.js"></script>
+  </body>
+</html>
