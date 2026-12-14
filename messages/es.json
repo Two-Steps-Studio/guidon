@@ -295,6 +295,8 @@
     "progress": "{done} de {total} tareas hechas"
   },
   "landing": {
+    "metaTitle": "Guidon | Gestión de proyectos con IA opcional",
+    "metaDescription": "Planifica tareas con tu equipo en Guidon. Mantén juntas las decisiones y el contexto del proyecto, y conecta Claude, ChatGPT, Cursor o Codex cuando quieras ayuda de la IA.",
     "design": {
       "navStart": "Empezar",
       "taskDetails": "Detalle de tarea",
@@ -504,7 +506,8 @@
       "contact": "Contacto",
       "cookies": "Cookies",
       "refunds": "Reembolsos",
-      "download": "App de escritorio"
+      "download": "App de escritorio",
+      "gameDevelopers": "Para desarrolladores de juegos"
     },
     "selfHost": {
       "title": "Ejecuta Guidon en tu propio servidor",

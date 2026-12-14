@@ -295,6 +295,8 @@
     "progress": "{done} of {total} tasks done"
   },
   "landing": {
+    "metaTitle": "Guidon | Project management with optional AI",
+    "metaDescription": "Plan tasks with your team in Guidon. Keep decisions and project context together, and connect Claude, ChatGPT, Cursor or Codex when you want AI to help.",
     "design": {
       "navStart": "Start free",
       "taskDetails": "Task details",
@@ -515,7 +517,8 @@
       "contact": "Contact",
       "cookies": "Cookies",
       "refunds": "Refunds",
-      "download": "Desktop app"
+      "download": "Desktop app",
+      "gameDevelopers": "For game developers"
     },
     "selfHost": {
       "title": "Run Guidon on your own server",

@@ -61,7 +61,9 @@ export interface FeatureItem {
 /**
  * Homepage: who (Organization), the site (WebSite), the product with the
  * prices the pricing section shows and the feature sections it lists
- * (ItemList + featureList), and the API.
+ * (ItemList + featureList), and the API. The product is one
+ * SoftwareApplication node: extra Product/Service copies of it drew rich-result
+ * warnings (Product wants reviews) and told search engines nothing new.
  */
 export interface FaqItem {
   q: string;
@@ -76,7 +78,7 @@ export function homepageJsonLd(siteUrl: string, plans: PricedPlan[], features: F
       name: plan.name,
       price: ((plan.price_cents ?? 0) / 100).toFixed(2),
       priceCurrency: "EUR",
-      url: `${siteUrl}/#pricing`,
+      url: `${siteUrl}/pricing`,
       ...(plan.price_cents ? { priceSpecification: { "@type": "UnitPriceSpecification", price: ((plan.price_cents ?? 0) / 100).toFixed(2), priceCurrency: "EUR", unitCode: "MON" } } : {}),
     }));
   return {
@@ -118,30 +120,6 @@ export function homepageJsonLd(siteUrl: string, plans: PricedPlan[], features: F
         codeRepository: GITHUB_REPO_URL,
         sameAs: [...SAME_AS],
         ...(features.length ? { featureList: features.map((feature) => feature.title) } : {}),
-        ...(offers.length ? { offers } : { offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", category: "Freemium" } }),
-      },
-      {
-        "@type": "Product",
-        "@id": `${siteUrl}/#product`,
-        name: "Guidon Project Management",
-        description: DESCRIPTION,
-        category: "Project management software",
-        url: siteUrl,
-        brand: { "@id": `${siteUrl}/#organization` },
-        mainEntityOfPage: { "@id": `${siteUrl}/#webpage` },
-        isRelatedTo: { "@id": `${siteUrl}/#software` },
-        ...(offers.length ? { offers } : { offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", category: "Freemium" } }),
-      },
-      {
-        "@type": "Service",
-        "@id": `${siteUrl}/#service`,
-        name: "Guidon Cloud project management",
-        serviceType: "Project management software",
-        description: DESCRIPTION,
-        url: siteUrl,
-        provider: { "@id": `${siteUrl}/#organization` },
-        brand: { "@id": `${siteUrl}/#organization` },
-        isRelatedTo: { "@id": `${siteUrl}/#software` },
         ...(offers.length ? { offers } : { offers: { "@type": "Offer", price: "0", priceCurrency: "EUR", category: "Freemium" } }),
       },
       ...(faq.length

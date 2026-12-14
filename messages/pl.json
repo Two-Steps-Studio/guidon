@@ -295,6 +295,8 @@
     "progress": "{done} z {total} zadań ukończonych"
   },
   "landing": {
+    "metaTitle": "Guidon | Zarządzanie projektami z opcjonalnym AI",
+    "metaDescription": "Planuj zadania z zespołem w Guidon. Trzymaj decyzje i kontekst projektu razem, a gdy chcesz pomocy AI, podłącz Claude, ChatGPT, Cursor lub Codex.",
     "design": {
       "navStart": "Zacznij",
       "taskDetails": "Szczegóły zadania",
@@ -515,7 +517,8 @@
       "contact": "Kontakt",
       "cookies": "Pliki cookie",
       "refunds": "Zwroty",
-      "download": "Aplikacja na komputer"
+      "download": "Aplikacja na komputer",
+      "gameDevelopers": "Dla twórców gier"
     },
     "selfHost": {
       "title": "Postaw Guidona na własnym serwerze",

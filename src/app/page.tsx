@@ -5,8 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { ArrowRight, Bot, Check, CheckSquare, Code2, Cpu, FileText, BookOpen, Brain, GitBranch, Github, Globe, MessageSquare, Users, type LucideIcon } from "lucide-react";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { isBillingConfigured } from "@/lib/billing/stripe";
-import { createServiceClient } from "@/lib/supabase-server";
-import { PricingSection, type PlanRow } from "./pricing-section";
+import { PricingSection } from "./pricing-section";
 import { SELF_HOSTING_DOCS_URL } from "@/lib/project-links";
 import { homepageJsonLd, type FaqItem } from "@/lib/structured-data";
 import { SITE_URL } from "@/lib/site-url";
@@ -16,7 +15,8 @@ import { AnimatedFaq } from "@/components/landing/animated-faq";
 import { RevealGroup } from "@/components/landing/reveal-group";
 import { ProductScreen } from "@/components/landing/product-screen";
 import { HeroLaser } from "@/components/landing/hero-laser";
-import { offeredPlans, withMonthlyPrice, type PublicPlanPrice } from "@/lib/billing/public-pricing";
+import { withMonthlyPrice } from "@/lib/billing/public-pricing";
+import { loadPublicPlans } from "@/lib/billing/load-public-plans";
 import styles from "@/components/landing/landing.module.css";
 import { CtaLink } from "@/components/landing/cta-link";
 
@@ -55,32 +55,25 @@ export const revalidate = 3600;
 
 // The Markdown twin agents get at the same URL (src/proxy.ts) is also
 // advertised in the head, for clients that look for it there.
-export const metadata: Metadata = {
-  alternates: { canonical: "/", types: { "text/markdown": "/index.md" } },
-  openGraph: publicOpenGraph("/"),
-};
+export async function generateMetadata(): Promise<Metadata> {
+  // Title and description in the visitor's language, like the page itself.
+  const t = await getTranslations("landing");
+  return {
+    title: { absolute: t("metaTitle") },
+    description: t("metaDescription"),
+    alternates: { canonical: "/", types: { "text/markdown": "/index.md" } },
+    openGraph: publicOpenGraph("/"),
+  };
+}
 
 export default async function Home() {
   const t = await getTranslations("landing");
   const d = await getTranslations("landing.design");
   // Plain text on purpose: the same answers go into the FAQPage JSON-LD.
   const faq = t.raw("faq.items") as FaqItem[];
-  // Self-hosted installs have no billing concept at all (mirrors
-  // organizations/[id]/billing/page.tsx) - Guidon Cloud pricing has no
-  // meaning on someone's own deployment, so the section is skipped rather
-  // than showing SaaS prices that don't apply.
-  //
-  // plans has no `anon` grant (015_subscriptions.sql restricts it to
-  // `authenticated`) since it's normally read from inside the authenticated
-  // app, not a public marketing page - createServiceClient() is the
-  // service-role bypass, safe here because this is read-only public pricing
-  // copy, not anything user-scoped.
-  const prices = hasDirectDatabase() ? [] : ((await createServiceClient()
-    .from("plan_prices").select("plan_id, billing_interval, amount_cents").eq("active", true)).data as PublicPlanPrice[] | null) ?? [];
-  // Free, plus the paid plans that have a Stripe price to check out with.
-  const plans = hasDirectDatabase()
-    ? []
-    : offeredPlans(((await createServiceClient().from("plans").select("*").order("sort_order")).data as PlanRow[] | null) ?? [], prices);
+  // Self-hosted installs have no billing, so no plans and no pricing section -
+  // Guidon Cloud prices don't apply to someone's own deployment.
+  const { plans, prices } = await loadPublicPlans();
 
   const links = [
     {href:"#product", label:d("navProduct")},

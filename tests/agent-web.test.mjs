@@ -81,6 +81,8 @@ const PUBLIC_SECTIONS = new Set([
   "developers.md",
   "openapi.json",
   "pricing.md",
+  "pricing",
+  "for",
   ".well-known",
   "start",
   "about",

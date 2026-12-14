@@ -14,9 +14,10 @@ function slug(children: React.ReactNode): string {
 /**
  * A public page whose whole content is one Markdown source - the same text
  * its Markdown twin (/<page>.md) serves to agents, so the two can't drift.
- * h2s get ids, so sections can be linked to.
+ * h2s get ids, so sections can be linked to. `children` (full width) go
+ * after it, for a page that adds live UI under its text.
  */
-export function MarkdownPage({ markdown }: { markdown: string }) {
+export function MarkdownPage({ markdown, children }: { markdown: string; children?: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background/75">
       <header className="border-b border-border">
@@ -48,6 +49,7 @@ export function MarkdownPage({ markdown }: { markdown: string }) {
           {markdown}
         </ReactMarkdown>
       </main>
+      {children}
 
       <SiteFooter />
     </div>
