@@ -5,17 +5,22 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.3
+
+- **Guidon's own title bar.** The Windows title bar and the menu bar
+  under it are replaced by one bar in the app's colors: the **Guidon
+  Desktop** and **Go** menus, Back/Forward/Reload, the page title, and
+  minimize/maximize/close (close still hides to the tray). The Tasks
+  window gets a slim version. The same actions are also in the account
+  menu at the bottom of the sidebar (**Guidon Desktop**) and in the tray
+  menu; Ctrl+Shift+T/D/M still work. (The 1.0.2 notes listed this, but it
+  wasn't in that build.)
+
 ## 1.0.2
 
 - **App logos in the plugin installer.** Each plugin shows the logo of the
   app it installs into (Unity, Unreal Engine, Godot, Blender), and the
   folder and finish steps show which plugin you're installing.
-- **Guidon's own title bar.** The Windows title bar and the menu bar
-  under it are replaced by one bar in the app's colors: the **Guidon
-  Desktop** and **Go** menus, Back/Forward/Reload, the page title, and
-  minimize/maximize/close (close still hides to the tray). The Tasks
-  window gets a slim version. The same actions are also in the sidebar's
-  **Guidon Desktop** menu and the tray menu; Ctrl+Shift+T/D/M still work.
 - **Cleaner plugin installer and settings.** Same look as the web app, in
   light and dark.
 
