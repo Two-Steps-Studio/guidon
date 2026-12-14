@@ -3,6 +3,7 @@
 // Same values as lib/project-links.ts (test:agent-web checks they match).
 const GITHUB_REPO_URL = "https://github.com/two-steps-studio/guidon";
 const GITHUB_ORG_URL = "https://github.com/Two-Steps-Studio";
+const X_URL = "https://x.com/useGuidon";
 const SUPPORT_EMAIL = "support@useguidon.com";
 
 /**
@@ -15,9 +16,10 @@ const SUPPORT_EMAIL = "support@useguidon.com";
 export const DESCRIPTION =
   "A project board for teams: plan, assign and finish tasks together, with the decisions and history behind each one kept next to it. Optional AI: connect Claude, ChatGPT, Cursor, Codex or any MCP app, plus a REST API, webhooks and GitHub, and it works from the same tasks under your review.";
 
-/** Profiles that are the same entity, for disambiguation - add LinkedIn/X/Wikidata here once they exist. */
+/** Profiles that are the same entity, for disambiguation - add LinkedIn/Wikidata here once they exist. */
 export const SAME_AS: readonly string[] = [
   GITHUB_REPO_URL,
+  X_URL,
   "https://www.npmjs.com/package/@two_steps_studio/guidon-sdk",
   "https://pypi.org/project/guidon-sdk/",
 ];
@@ -42,7 +44,7 @@ export function organizationNode(siteUrl: string) {
       },
     ],
     address: { "@type": "PostalAddress", addressCountry: "PL" },
-    sameAs: [GITHUB_ORG_URL],
+    sameAs: [GITHUB_ORG_URL, X_URL],
   };
 }
 
