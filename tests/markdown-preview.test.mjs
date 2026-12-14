@@ -34,4 +34,11 @@ assert.match(rich, /<input[^>]*type="checkbox"[^>]*checked/);
 assert.equal((rich.match(/<pre[^>]*overflow-x-auto/g) ?? []).length, 2, "Every fenced block scrolls inside its own box, with or without a language");
 assert.match(rich, /<code class="[^"]*rounded bg-muted[^"]*">inline<\/code>/);
 
-console.log("pass task description markdown: no raw HTML or script URLs, safe external links, lists/checklists/code blocks");
+// The board card's plain-text preview drops tables and --- rules (an in-game report's metadata).
+const { descriptionPreview } = await createJiti(import.meta.url, { jsx: true, alias: { "@": new URL("../src", import.meta.url).pathname } }).import("../src/components/work/task-card.tsx");
+assert.deepEqual(
+  descriptionPreview("Fell through the floor.\n\n---\nReported from the game by Tester 14.\n\n| Field | Value |\n|---|---|\n| build | 0.8.3 |\n\n- [x] repro").map((l) => l.text),
+  ["Fell through the floor.", "Reported from the game by Tester 14.", "☑ repro"],
+);
+
+console.log("pass task description markdown: no raw HTML or script URLs, safe external links, lists/checklists/code blocks; card preview without tables/rules");
