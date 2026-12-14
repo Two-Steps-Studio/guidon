@@ -53,6 +53,9 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
+  // iOS turns digit runs (counts, ids, dates) into tel: links before React
+  // hydrates, so the server HTML stops matching - React error #418 on /admin.
+  formatDetection: { telephone: false, email: false, address: false },
   keywords: [
     "project management",
     "context-first project management",
