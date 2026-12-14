@@ -211,6 +211,8 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
   }}).observe(document, {{ childList: true }});
   {context_menu}
   document.addEventListener("keydown", function (event) {{
+    // Autofill fires keydown with no key; nothing to match then.
+    if (typeof event.key !== "string") return;
     var key = event.key.toLowerCase(), action = null;
     if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey) {{
       action = {{ t: "_desktop/tasks", d: "_desktop/dashboard", m: "_desktop/my-tasks" }}[key];

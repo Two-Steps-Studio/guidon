@@ -10,6 +10,8 @@ version being released into the GitHub Release and the updater's
 - **The Tasks window no longer stays on the sign-in page.** A Tasks
   window first opened while signed out kept showing sign-in after you
   signed in from the main window; it now reloads when you open it again.
+- **No error when the browser fills in a saved password.** Autofill
+  sends a key press without a key, which the app's shortcuts didn't expect.
 
 ## 1.0.3
 
