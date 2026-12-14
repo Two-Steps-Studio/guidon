@@ -148,7 +148,7 @@ export function Companion() {
       {tChat("title")}
     </Button>
   );
-  // Beside the sidebar, never on top of it.
+  // Beside the sidebar, never on top of it; smaller on short screens, where it would cover the bottom of a board column.
   const left = isMobile ? "1rem" : state === "collapsed" ? "calc(var(--sidebar-width-icon) + 1rem)" : "calc(var(--sidebar-width) + 1rem)";
 
   return (
@@ -204,7 +204,7 @@ export function Companion() {
           onClick={toggle}
           aria-expanded={open}
           aria-label={hasNews ? t("buttonNews") : t("button")}
-          className="relative size-14 rounded-full transition-transform duration-100 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className="relative size-10 rounded-full [@media(min-height:800px)]:size-14 transition-transform duration-100 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
         >
           <Gido mood={mood} className={cn("size-full drop-shadow-sm", cheering && !sleeping && "gido-cheer")} />
           {hasNews && <span aria-hidden className="absolute right-1 top-1 size-3 rounded-full border-2 border-background bg-primary" />}

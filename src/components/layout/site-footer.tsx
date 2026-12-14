@@ -8,7 +8,7 @@ import { comparison } from "@/lib/compare";
 // The most-searched rivals; every comparison is on /compare.
 const FOOTER_COMPARISONS = ["plane", "linear", "jira", "notion", "trello", "codecks"];
 
-/** The one footer of every page - the landing page, public pages and the app. */
+/** The footer of the landing page and public pages (not the signed-in app, where it sat under every screen). */
 export async function SiteFooter() {
   const t = await getTranslations("landing");
   const d = await getTranslations("landing.design");

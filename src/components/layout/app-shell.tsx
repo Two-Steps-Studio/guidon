@@ -7,7 +7,6 @@ import { AppSidebar, type AppSidebarProps } from "@/components/layout/app-sideba
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { NotificationsBell } from "@/components/layout/notifications-bell";
-import { SiteFooter } from "@/components/layout/site-footer";
 import { SIDEBAR_GROUPS_COOKIE, parseCollapsedGroups } from "@/lib/sidebar-groups";
 import { DEFAULT_THEME, THEME_COOKIE, isSupportedTheme } from "@/lib/theme";
 import { hasDirectDatabase } from "@/lib/db/pool";
@@ -83,7 +82,6 @@ export async function AppShell({ children, ...sidebarProps }: AppShellProps) {
           <NotificationsBell />
         </header>
         {children}
-        <SiteFooter />
         <KeyboardShortcuts />
         {/* Przewodnik po aplikacji: automatycznie raz na konto (nowa
             rejestracja też), z opcją „pomiń i nie pokazuj ponownie". */}

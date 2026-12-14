@@ -108,6 +108,11 @@ export function descriptionPreview(description: string | null | undefined): { te
     prose = [];
   };
   for (const raw of description.replace(/```[\s\S]*?```/g, "\n").split("\n")) {
+    // Tables (e.g. an in-game report's metadata) and --- rules read as noise on a card.
+    if (/^\s*\|/.test(raw) || /^\s*[-=*_]{3,}\s*$/.test(raw)) {
+      flush();
+      continue;
+    }
     const item = raw.match(/^\s*(?:[-*+]|\d+[.)])\s+(\[[ xX]\]\s+)?(.*)$/);
     const text = (item ? item[2] : raw)
       .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
