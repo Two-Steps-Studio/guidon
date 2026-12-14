@@ -52,7 +52,7 @@ export async function lighthouseReportCoverage({page,origin,fixture,client,stora
     assert.equal((await page.request.get(origin+"/api/task-cover?path=../private.png")).status(),400);
     const proxy=await anonymous.get(origin+"/_next/image?"+new URLSearchParams({url,w:"640",q:"75"}));
     assert.notEqual(proxy.status(),200,"Private previews cannot enter the public image optimizer");
-    const avatarImage=page.locator('[data-sidebar="sidebar"] a[href="/profile"] img');await avatarImage.waitFor();
+    const avatarImage=page.locator('[data-sidebar="sidebar"] [data-tour="walkthrough"] img');await avatarImage.waitFor();
     const avatarSource=await avatarImage.getAttribute("src");assert.equal(avatarSource,avatar,"Signed local storage retains its working URL without relaxing Next's query restrictions");
     assert.equal((await anonymous.get(origin+avatarSource)).status(),200);
     await login(foreign);assert.equal((await page.request.get(origin+url)).status(),404,"Another signed-in user cannot read a cached preview");

@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
-import { AlertCircle, Loader2, MessageSquarePlus, Star } from "lucide-react";
+import { AlertCircle, Loader2, Star } from "lucide-react";
 import { toast } from "sonner";
 import {
   Dialog,
@@ -14,31 +14,31 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 import { submitFeedback } from "@/app/feedback/actions";
 import { Label } from "@/components/ui/label";
 import { FEEDBACK_MAX_LENGTH, isFeedbackRating } from "@/lib/feedback";
 
 
 /**
- * "Send feedback" entry in the sidebar's profile footer, next to Log out -
- * available from every page, same reasoning as the profile link itself.
- * Self-contained (owns its own dialog/form/submit state), same shape as
- * LanguageSwitcher right below it in app-sidebar.tsx.
+ * The "Send feedback" dialog, opened from the sidebar's account menu
+ * (account-menu.tsx) - available from every page. Its form clears when it
+ * closes.
  */
-export function FeedbackMenuItem() {
+export function FeedbackDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useTranslations("feedback");
   const messageId = useId();
-  const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [rating, setRating] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const reset = () => {
-    setMessage("");
-    setRating(null);
-    setError(null);
+  const setOpen = (next: boolean) => {
+    if (!next) {
+      setMessage("");
+      setRating(null);
+      setError(null);
+    }
+    onOpenChange(next);
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -67,20 +67,6 @@ export function FeedbackMenuItem() {
 
   return (
     <>
-      <SidebarMenuItem>
-        <SidebarMenuButton
-          type="button"
-          tooltip={t("sendFeedback")}
-          onClick={() => {
-            reset();
-            setOpen(true);
-          }}
-        >
-          <MessageSquarePlus />
-          <span>{t("sendFeedback")}</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>

@@ -27,8 +27,8 @@ export async function boardLayoutCoverage({page,origin,fixture,client,browserNam
     const board=page.getByRole("list",{name:"Task board",exact:true});await board.waitFor();
     const sidebar=page.locator('[data-sidebar="sidebar"]');
     assert.equal(await sidebar.getByRole("link",{name:pinned.title,exact:true}).count(),0,"Pinned tasks must not reappear in the sidebar");
-    const targets=["/dashboard","/my-tasks","/projects",`/projects/${owner.projectId}/work`,"/profile"];
-    const positions=()=>sidebar.locator("a").evaluateAll((links,targets)=>Object.fromEntries(links.filter(link=>targets.includes(link.getAttribute("href"))).map(link=>{const rect=link.getBoundingClientRect();return [link.getAttribute("href"),rect.top+rect.height/2];})),targets);
+    const targets=["/dashboard","/my-tasks","/projects",`/projects/${owner.projectId}/work`,"account"];
+    const positions=()=>sidebar.locator('a, [data-tour="walkthrough"]').evaluateAll((links,targets)=>Object.fromEntries(links.filter(link=>targets.includes(link.getAttribute("href")??"account")).map(link=>{const rect=link.getBoundingClientRect();return [link.getAttribute("href")??"account",rect.top+rect.height/2];})),targets);
     const expanded=await positions();assert.equal(Object.keys(expanded).length,targets.length);
     const toggle=page.getByRole("button",{name:"Toggle sidebar (Ctrl+B)",exact:true});
     await toggle.click();
@@ -36,11 +36,16 @@ export async function boardLayoutCoverage({page,origin,fixture,client,browserNam
     await collapsed.evaluate(async node=>{node.getBoundingClientRect();await Promise.all(node.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>{})));});
     const compact=await positions();
     for(const target of targets)assert.ok(Math.abs(expanded[target]-compact[target])<=1.5,`Sidebar row ${target} jumps vertically on collapse: ${expanded[target]} -> ${compact[target]}`);
-    for(const [name,item] of [["Switch project",owner.projectName],["Theme","System"],["Language","English"]]){
-      await sidebar.getByRole("button",{name:`${name}: ${item}`,exact:true}).click();
-      await page.getByRole("menuitem",{name:item,exact:true}).waitFor();
-      await page.keyboard.press("Escape");
+    await sidebar.getByRole("button",{name:`Switch project: ${owner.projectName}`,exact:true}).click();
+    await page.getByRole("menuitem",{name:owner.projectName,exact:true}).waitFor();
+    await page.keyboard.press("Escape");
+    // Theme and language live in the account menu's submenus.
+    await sidebar.locator('[data-tour="walkthrough"]').click();
+    for(const [name,item] of [["Theme","System"],["Language","English"]]){
+      await page.getByRole("menuitem",{name,exact:true}).click();
+      await page.getByRole("menuitemradio",{name:item,exact:true}).waitFor();
     }
+    await page.keyboard.press("Escape");
     await page.screenshot({path:path.join(artifacts,`${browserName}-collapsed-sidebar.png`)});
     await toggle.click();await collapsed.waitFor({state:"hidden"});
     await sidebar.evaluate(async node=>{node.getBoundingClientRect();await Promise.all(node.getAnimations({subtree:true}).map(animation=>animation.finished.catch(()=>{})));});

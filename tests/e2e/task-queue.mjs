@@ -77,7 +77,7 @@ export async function taskQueueCoverage({ page, origin, fixture, client, browser
     assert.equal(await pinnedProject.locator("img").getAttribute("src"), "/brand/social/profile-avatar.png");
     await page.getByRole("button", { name: "Toggle sidebar (Ctrl+B)", exact: true }).click();
     await page.locator('[data-collapsible="icon"]').waitFor();
-    const profile = sidebar.locator('a[href="/profile"]');
+    const profile = sidebar.locator('[data-tour="walkthrough"]');
     const centered = await profile.evaluate(node => {
       const outer = node.getBoundingClientRect();
       const avatar = node.querySelector('[data-slot="avatar"]')?.getBoundingClientRect();
