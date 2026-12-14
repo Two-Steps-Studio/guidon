@@ -20,9 +20,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SidebarMenuButton, SidebarMenuItem, useSidebar } from "@/components/ui/sidebar";
+import { useSidebar } from "@/components/ui/sidebar";
 import { Gido } from "@/components/companion/gido";
 import { cn } from "@/lib/utils";
 
@@ -453,17 +452,4 @@ function initialRun(userId: string, pathname: string): { id: number; state: Tour
   // there: it never moves a new account off the page it landed on.
   const start = startFor(pathname);
   return isWalkthroughSeen(userId) || start < 0 ? null : { id: 0, state: { ...FIRST_STEP, start } };
-}
-
-/** Ręczne uruchomienie: wpis „Przewodnik" w stopce sidebara (wzór: FeedbackMenuItem). */
-export function WalkthroughMenuItem() {
-  const t = useTranslations("walkthrough");
-  return (
-    <SidebarMenuItem>
-      <SidebarMenuButton type="button" tooltip={t("launcher")} onClick={startWalkthrough} data-tour="walkthrough">
-        <Sparkles className="size-4 shrink-0" />
-        <span>{t("launcher")}</span>
-      </SidebarMenuButton>
-    </SidebarMenuItem>
-  );
 }

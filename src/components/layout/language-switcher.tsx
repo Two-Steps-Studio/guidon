@@ -7,7 +7,7 @@ import { SelectMenu, SIDEBAR_SELECT_CLASS_NAME } from "@/components/ui/select-me
 import { Languages } from "lucide-react";
 import { SUPPORTED_LOCALES } from "@/i18n/locales";
 
-const LOCALE_LABELS: Record<string, string> = {
+export const LOCALE_LABELS: Record<string, string> = {
   en: "English",
   pl: "Polski",
   de: "Deutsch",

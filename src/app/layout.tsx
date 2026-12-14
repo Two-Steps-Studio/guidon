@@ -108,7 +108,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // "system" (the default) sets no data-theme attribute at all, so
   // globals.css's `@media (prefers-color-scheme: dark)` block picks
   // light/dark exactly as it always has. An explicit light/dark choice
-  // (theme-switcher.tsx) sets data-theme, which globals.css's
+  // (the account menu, account-menu.tsx) sets data-theme, which globals.css's
   // `:root[data-theme="dark"]`/`:root:not([data-theme="light"])` rules
   // already know how to override - reading the cookie here and setting the
   // attribute server-side (rather than a client-side effect) means the

@@ -17,7 +17,8 @@ export async function feedbackCoverage({page,context,origin,fixture,client,brows
   await page.locator("header [data-beta-badge]").waitFor();
   await page.setViewportSize({width:375,height:812});
   await page.getByRole("button",{name:"Toggle sidebar (Ctrl+B)",exact:true}).click();
-  await page.getByRole("button",{name:"Send feedback",exact:true}).click();
+  await page.locator('[data-sidebar="sidebar"] [data-tour="walkthrough"]').click();
+  await page.getByRole("menuitem",{name:"Send feedback",exact:true}).click();
   const dialog=page.getByRole("dialog",{name:"Send feedback",exact:true});
   await dialog.waitFor();
   assert.equal(await dialog.getByRole("radio").count(),5);

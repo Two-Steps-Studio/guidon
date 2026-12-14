@@ -1,6 +1,5 @@
 "use client";
 
-import { initialsFor } from "@/lib/people";
 import type { AdminPage } from "@/lib/admin/permissions";
 import { isModuleVisible } from "@/lib/work/project-modules";
 import Link from "next/link";
@@ -27,11 +26,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { GuidonMark } from "@/components/layout/guidon-mark";
 import { ProjectSwitcher } from "@/components/layout/project-switcher";
-import { LanguageSwitcher } from "@/components/layout/language-switcher";
-import { ThemeSwitcher } from "@/components/layout/theme-switcher";
-import { FeedbackMenuItem } from "@/components/layout/feedback-dialog";
-import { DesktopMenuItem } from "@/components/layout/desktop-menu";
-import { WalkthroughMenuItem } from "@/components/layout/walkthrough-tour";
+import { AccountMenu } from "@/components/layout/account-menu";
 import type { SwitchableProject } from "@/lib/data/project-access";
 import type { Theme } from "@/lib/theme";
 import type { ProjectModuleLink } from "@/lib/data/project-module-navigation";
@@ -54,8 +49,6 @@ import {
   ShieldCheck,
   Plug,
   ScrollText,
-  User,
-  LogOut,
   MessageSquarePlus,
   Ticket,
   CreditCard,
@@ -454,34 +447,6 @@ export function AppSidebar({
       {user && (
         <SidebarFooter>
           <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                size="lg"
-                tooltip={user.full_name || user.email}
-                // Collapsed, the same 32 px square as the icons around it, not a 48 px tall one;
-                // my-2 keeps the row 48 px so it doesn't jump on collapse (e2e board-layout).
-                className="group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:!h-8 group-data-[collapsible=icon]:my-2"
-              >
-                <Link href="/profile">
-                  <Avatar className="size-6 shrink-0">
-                    <AvatarImage src={user.avatar_url || undefined} />
-                    <AvatarFallback className="text-[10px] font-medium">
-                      {initialsFor(user)}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-                    <span className="truncate text-sm font-medium">
-                      {user.full_name || t("user")}
-                    </span>
-                    <span className="truncate text-xs text-muted-foreground">
-                      {user.email}
-                    </span>
-                  </div>
-                  <User className="ml-auto h-4 w-4 text-muted-foreground group-data-[collapsible=icon]:hidden" />
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
             {showUpgrade && (
               <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip={t("upgradePlan")} isActive={isGlobalActive("/upgrade")}>
@@ -492,27 +457,7 @@ export function AppSidebar({
                 </SidebarMenuButton>
               </SidebarMenuItem>
             )}
-            <SidebarMenuItem>
-              {/* /auth/logout (auth/logout/logout-client.tsx) already signs
-                  the user out on visit - nothing anywhere in the UI linked
-                  to it, so there was no way to log out short of typing the
-                  URL by hand. */}
-              <SidebarMenuButton asChild tooltip={t("logOut")}>
-                <Link href="/auth/logout">
-                  <LogOut />
-                  <span>{t("logOut")}</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <DesktopMenuItem />
-            <WalkthroughMenuItem />
-            <FeedbackMenuItem />
-            <SidebarMenuItem className="px-2 group-data-[collapsible=icon]:px-0">
-              <ThemeSwitcher currentTheme={currentTheme} />
-            </SidebarMenuItem>
-            <SidebarMenuItem className="px-2 group-data-[collapsible=icon]:px-0">
-              <LanguageSwitcher />
-            </SidebarMenuItem>
+            <AccountMenu user={user} currentTheme={currentTheme} />
           </SidebarMenu>
         </SidebarFooter>
       )}
