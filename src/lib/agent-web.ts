@@ -20,6 +20,7 @@ export const SIGNED_IN_SECTIONS: ReadonlySet<string> = new Set([
   "admin",
   "api",
   "dashboard",
+  "desktop",
   "discord",
   "invite",
   "mini",

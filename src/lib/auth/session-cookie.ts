@@ -26,8 +26,11 @@ import "server-only";
 export const SESSION_COOKIE_NAME = "guidon-session";
 
 /** 30 days. Self-hosted installs have no refresh-token dance (yet) - a
- * session is a flat expiry, and expiring means signing in again. */
-const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+ * session is a flat expiry, and expiring means signing in again. Guidon
+ * Desktop's local server keeps a year, like any desktop app: a person linked
+ * to the cloud has no local password, so an expiry while offline would lock
+ * them out of their own copies (docs/desktop-offline.md). */
+const SESSION_TTL_SECONDS = (process.env.GUIDON_DESKTOP_LOCAL === "1" ? 365 : 30) * 24 * 60 * 60;
 
 type SessionPayload = {
   sub: string; // user id (uuid)

@@ -17,6 +17,8 @@ export async function register(): Promise<void> {
   // Keep the OTLP provider separate from the application's existing loggers.
   if (process.env.NEXT_RUNTIME === "nodejs") {
     await import("@/lib/posthog-logs");
+    // Guidon Desktop's local server keeps its copies of cloud projects fresh.
+    if (process.env.GUIDON_DESKTOP_LOCAL === "1") (await import("@/lib/desktop-sync/desktop")).startDesktopSync();
   }
 }
 

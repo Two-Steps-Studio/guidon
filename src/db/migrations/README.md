@@ -307,3 +307,14 @@ or the session expires. This serializes concurrent checkout attempts and
 prevents retries from creating duplicate active subscriptions. Apply this
 migration before deploying the billing action and subscribe the existing Stripe
 webhook endpoint to `checkout.session.expired`.
+
+## Guidon Desktop sign-in (126)
+
+`126_desktop_login.sql` adds `mobile_auth_codes.client` (`mobile` by default,
+or `desktop`). Guidon Desktop's local server signs in to a cloud or self-hosted
+Guidon through `/auth/desktop-login`, which issues the same one-time PKCE code
+as the mobile app's page but marks it `desktop`. Trading it at
+`POST /api/v1/auth/mobile/token` gives a "Guidon Desktop" key, which has the
+human-client scopes the desktop needs to sync a project. Only the mobile app's
+key may delete the account. No new grants; the table stays service-role only.
+

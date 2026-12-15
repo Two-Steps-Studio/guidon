@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Cloud,
   ChevronsUpDown,
   Download,
   Languages,
@@ -152,6 +153,13 @@ export function AccountMenu({ user, currentTheme }: AccountMenuProps) {
               {t("desktopApp")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="min-w-52">
+              {/* Only on Guidon Desktop's local server (html[data-desktop-local], windows.rs). */}
+              <DropdownMenuItem asChild className="hidden [html[data-desktop-local]_&]:flex">
+                <Link href="/desktop/cloud">
+                  <Cloud />
+                  {t("desktopCloud")}
+                </Link>
+              </DropdownMenuItem>
               {DESKTOP_ACTIONS.map(({ action, labelKey, icon: Icon }) => (
                 <DropdownMenuItem key={action} asChild>
                   <a href={`/_desktop/${action}`}>

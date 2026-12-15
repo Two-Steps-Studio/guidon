@@ -156,6 +156,13 @@
       "allow": "Permitir",
       "invalidTitle": "Solicitud no válida",
       "invalidDescription": "Esta página la abre la app móvil de Guidon, no se visita directamente. Si la app te trajo aquí, vuelve a iniciar sesión desde la app."
+    },
+    "desktopLogin": {
+      "title": "Conectar Guidon Desktop",
+      "description": "Guidon Desktop en este ordenador quiere guardar una copia de tus proyectos como <b>{email}</b> para que puedas trabajar sin conexión: leer tus proyectos y tareas, editarlos, cambiar su estado y comentar. Los cambios que hagas sin conexión se envían aquí cuando vuelvas a estar en línea.",
+      "allow": "Permitir",
+      "invalidTitle": "Solicitud no válida",
+      "invalidDescription": "Esta página la abre Guidon Desktop, no se visita directamente. Si la app te ha enviado aquí, vuelve a empezar la conexión desde la app."
     }
   },
   "errors": {
@@ -230,6 +237,7 @@
     "agentBrief": "Resumen para agentes",
     "approvals": "Aprobaciones",
     "desktopApp": "Guidon Desktop",
+    "desktopCloud": "Proyectos en la nube",
     "desktopTasks": "Ventana de tareas",
     "desktopPlugins": "Instalar plugins de editor",
     "desktopSettings": "Ajustes de la app",
@@ -3291,5 +3299,28 @@
         "body": "Busca una nueva versión al iniciar y pregunta antes de instalar. Funciona con Guidon Cloud o con tu propio servidor."
       }
     ]
+  },
+  "desktopCloud": {
+    "title": "Proyectos en la nube",
+    "subtitle": "Guarda una copia de tus proyectos de Guidon Cloud en este ordenador para abrirlos sin internet. Las copias se actualizan cada pocos minutos mientras estás en línea.",
+    "connect": "Conectar con Guidon Cloud",
+    "reconnect": "Iniciar sesión de nuevo",
+    "notConnected": "Sin conexión con Guidon Cloud ({server}).",
+    "connectedAs": "Conectado como {email}",
+    "needsLogin": "Guidon Cloud cerró la sesión de este ordenador. Inicia sesión de nuevo para mantener las copias al día.",
+    "syncNow": "Sincronizar ahora",
+    "keep": "Guardar en este ordenador",
+    "remove": "Quitar de este ordenador",
+    "lastSync": "Al día a las {time}",
+    "waiting": "Esperando la primera copia",
+    "lastError": "La última sincronización falló: {message}",
+    "noProjects": "Aún no tienes proyectos en Guidon Cloud.",
+    "offline": "Guidon Cloud no responde ahora mismo. Los proyectos que guardas aquí siguen funcionando.",
+    "errors": {
+      "link_expired": "El inicio de sesión tardó demasiado o se abrió dos veces. Inténtalo de nuevo.",
+      "link_failed": "Guidon Cloud no aceptó el inicio de sesión. Inténtalo de nuevo.",
+      "offline": "No se pudo conectar con Guidon Cloud. Revisa tu conexión e inténtalo de nuevo."
+    },
+    "signInWithCloud": "Inicia sesión con tu cuenta de Guidon Cloud"
   }
 }

@@ -60,8 +60,8 @@ pub(crate) fn stored_server_url(app: &AppHandle) -> Url {
         .unwrap_or_else(|| Url::parse(DEFAULT_SERVER_URL).expect("default URL is valid"))
 }
 
-/// Off by default: until sync to the cloud exists (docs/desktop-offline.md),
-/// local mode is a separate set of projects the person opts into.
+/// Off by default: local mode is opt-in, and copies only the cloud projects
+/// the person picks (docs/desktop-offline.md).
 pub(crate) fn stored_local_mode(app: &AppHandle) -> bool {
     app.store(STORE_FILE)
         .ok()

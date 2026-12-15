@@ -156,6 +156,13 @@
       "allow": "Allow",
       "invalidTitle": "Invalid request",
       "invalidDescription": "This page is opened by the Guidon mobile app, not visited directly. If the app sent you here, start signing in again from the app."
+    },
+    "desktopLogin": {
+      "title": "Connect Guidon Desktop",
+      "description": "Guidon Desktop on this computer wants to keep a copy of your projects as <b>{email}</b>, so you can work offline: read your projects and tasks, edit them, change their status and comment. Changes you make offline are sent here when you're back online.",
+      "allow": "Allow",
+      "invalidTitle": "Invalid request",
+      "invalidDescription": "This page is opened by Guidon Desktop, not visited directly. If the app sent you here, start connecting again from the app."
     }
   },
   "errors": {
@@ -230,6 +237,7 @@
     "agentBrief": "Agent brief",
     "approvals": "Approvals",
     "desktopApp": "Guidon Desktop",
+    "desktopCloud": "Cloud projects",
     "desktopTasks": "Tasks window",
     "desktopPlugins": "Install editor plugins",
     "desktopSettings": "Desktop settings",
@@ -3336,5 +3344,28 @@
         "body": "Checks for a new version on start and asks before installing. Works with Guidon Cloud or your own server."
       }
     ]
+  },
+  "desktopCloud": {
+    "title": "Cloud projects",
+    "subtitle": "Keep a copy of your Guidon Cloud projects on this computer, so they open without internet. Copies refresh every few minutes while you are online.",
+    "connect": "Connect to Guidon Cloud",
+    "reconnect": "Sign in again",
+    "notConnected": "Not connected to Guidon Cloud ({server}).",
+    "connectedAs": "Connected as {email}",
+    "needsLogin": "Guidon Cloud signed this computer out. Sign in again to keep copies up to date.",
+    "syncNow": "Sync now",
+    "keep": "Keep on this computer",
+    "remove": "Remove from this computer",
+    "lastSync": "Up to date as of {time}",
+    "waiting": "Waiting for the first copy",
+    "lastError": "Last sync failed: {message}",
+    "noProjects": "You have no projects in Guidon Cloud yet.",
+    "offline": "Guidon Cloud is not reachable right now. Projects you keep here still work.",
+    "errors": {
+      "link_expired": "The sign-in took too long or was opened twice. Try again.",
+      "link_failed": "Guidon Cloud did not accept the sign-in. Try again.",
+      "offline": "Could not reach Guidon Cloud. Check your connection and try again."
+    },
+    "signInWithCloud": "Sign in with your Guidon Cloud account"
   }
 }

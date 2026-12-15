@@ -77,6 +77,11 @@ pub(crate) fn start(app: &AppHandle) -> Result<Url, String> {
     command
         .arg(&script)
         .env("GUIDON_DATA_DIR", &data)
+        // The server Settings name: where cloud projects are copied from.
+        .env(
+            "GUIDON_SYNC_SERVER",
+            crate::store::stored_server_url(app).as_str(),
+        )
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(log);

@@ -1,6 +1,10 @@
 # Guidon Desktop offline (local-first with cloud sync)
 
-Status: phase 1 (local runtime) built; phases 2-4 to come.
+Status: phases 1 (local runtime) and 2 (cloud link + pull) built; phases 3-4 to come.
+
+**Release note:** ship phase 2 to Desktop users only together with phase 3. Until
+push exists, a task created or edited locally in a kept cloud project is replaced
+or removed by the next pull.
 
 Goal: Guidon Desktop works fully without a connection for everything that can work
 offline, still works against the cloud when online, and pushes changes made offline
@@ -61,13 +65,22 @@ server, and the release workflow merges `tauri.local-server.conf.json` to ship i
 ### 2. Identity
 
 - **Local only:** first launch creates a local account, works forever offline.
-- **Linked to the cloud:** the user signs in once while online through the existing
-  mobile PKCE flow (`src/lib/auth/mobile-login-core.ts`). The local profile is
-  created with the **same user id** as the cloud account, so every synced row's
-  `created_by`/assignee ids mean the same thing on both sides and RLS policies
-  apply unchanged locally.
-- A local-only account can be linked later: its projects are uploaded as new
-  cloud projects on the first sync.
+- **Linked to the cloud** (built): "Connect to Guidon Cloud" on `/desktop/cloud`,
+  or "Sign in with your Guidon Cloud account" on the local login page, runs the
+  mobile PKCE flow extended for Desktop: the local server (`src/app/auth/cloud`)
+  sends the window to the cloud's `/auth/desktop-login`, which hands a one-time
+  code back to `http://127.0.0.1:<port>/auth/cloud/callback` only
+  (`desktopCallback`). The code becomes a human key named "Guidon Desktop"
+  (migration 126 records which app asked). OAuth tokens are not used: they are
+  agent-tier, and `agentGate` would refuse them on human-only routes.
+- The local account takes the **same user id** as the cloud account, so copied
+  rows (assignee, author, membership) mean the same person and RLS applies
+  unchanged. A local account made before linking keeps its projects: the cloud
+  identity joins its organizations and projects with the same roles.
+- The linked person has no local password, so the local server's session lasts a
+  year instead of 30 days (`session-cookie.ts`); online, the cloud sign-in works
+  again at any time. shortcut: a local password for the linked account would
+  remove the yearly expiry; add it if anyone stays offline that long.
 
 ### 3. Sync
 
@@ -76,12 +89,22 @@ the user chose to keep offline. Every primary key is already a client-generatabl
 UUID and task references (`guidon#xxxx`) are id prefixes, so rows created offline
 need no renumbering.
 
-**Pull (cloud -> desktop).** A new migration adds `sync_changes`
-(`id bigserial`, `project_id`, `table_name`, `row_id`, `op`, `changed_at`), fed by
-`AFTER` triggers on the synced tables. `GET /api/v1/sync/changes?project_id=&since=`
-returns the current rows (read through `withUser`, so RLS decides what comes back)
-plus tombstones for deletes, with a cursor. The first sync of a project is a
-snapshot.
+**Pull (cloud -> desktop)** (built, no cloud migration).
+`GET /api/v1/sync/projects/<id>?since=` (`src/lib/desktop-sync/sync-source.ts`)
+reads one project through the caller's RLS: tables with an `updated_at` or
+`created_at` send rows changed since `since` plus every key (so deletes show up
+as missing keys); small tables (project, members, columns, priorities, labels)
+are sent whole. The desktop asks with its last `now` minus 10 minutes of overlap
+and takes a full copy once a day. It validates the payload
+(`src/lib/desktop-sync/sync-tables.ts`) and applies it in one transaction with
+`session_replication_role = replica` (`apply.ts`), which skips local triggers
+and foreign keys, and will keep pulled writes out of the push outbox. A 404
+means the project is gone or no longer shared: the local copy is removed. The
+local server pulls every 5 minutes (`desktop.ts`, started from
+`instrumentation.ts`); its bookkeeping lives in the desktop-only schema
+`guidon_desktop` (`src/db/desktop`, run by `launch.mjs` after the migrations).
+Covered: organizations, their members, projects, project members, board
+columns, priorities, label presets, tasks and subtasks, comments, attempts.
 
 **Push (desktop -> cloud).** Local triggers on the same tables write a local-only
 `sync_outbox` (mutation id, table, row id, changed fields, base `revision`,
@@ -116,8 +139,8 @@ at it.
 1. **Local runtime.** Sidecar + launcher + Tauri wiring + installer changes in
    `desktop-release.yml`. Result: Desktop works fully offline as a local-only Guidon.
    Online-only features are gated.
-2. **Cloud link + pull.** PKCE sign-in from Desktop, `sync_changes` migration and
-   endpoint, snapshot + incremental pull of chosen projects (read-only replica).
+2. **Cloud link + pull** (built). PKCE sign-in from Desktop, sync endpoint,
+   full + incremental pull of the projects chosen on `/desktop/cloud`.
 3. **Push + conflicts** for tasks, subtasks, comments, labels, columns.
 4. **Everything else:** decisions, knowledge, roadmap, memory, whiteboard,
    then file attachments (metadata first, blobs uploaded in the background).
