@@ -1,8 +1,8 @@
 import "server-only";
 
 import type { DataClient } from "@/lib/data-client";
-import { PUSH_TABLES, planUpdate, type Mutation, type PushResult } from "./push-core";
-import type { Row } from "./sync-tables";
+import { PUSH_TABLES, planUpdate, stampedFields, type Mutation, type PushResult } from "./push-core";
+import { PARENT_SCOPES, SYNC_TABLES, type Row } from "./sync-tables";
 
 /**
  * The cloud end of a Guidon Desktop push (push-core.ts): each mutation is
@@ -30,24 +30,24 @@ function rejected(m: Mutation, message: string): PushResult {
   return { table: m.table, id: m.id, status: "rejected", message };
 }
 
-/** Whether a task-scoped row's task is in the project, as this person sees it. */
-async function taskInProject(db: DataClient, projectId: string, taskId: unknown): Promise<boolean> {
-  if (typeof taskId !== "string") return false;
-  const { data } = await db.from("tasks").select("id").eq("id", taskId).eq("project_id", projectId).maybeSingle();
+const SCOPES = new Map(SYNC_TABLES.map((table) => [table.name, table.scope]));
+
+/** Whether the row is in the project, as this person sees it: its own project_id, or its task's or board's. */
+async function inProject(db: DataClient, projectId: string, table: string, row: Row): Promise<boolean> {
+  const scope = SCOPES.get(table);
+  if (scope === "project") return row.project_id === projectId;
+  if (scope !== "task" && scope !== "board") return false;
+  const parent = PARENT_SCOPES[scope];
+  const id = row[parent.column];
+  if (typeof id !== "string") return false;
+  const { data } = await db.from(parent.table).select("id").eq("id", id).eq("project_id", projectId).maybeSingle();
   return Boolean(data);
 }
 
-async function inProject(db: DataClient, projectId: string, table: string, row: Row): Promise<boolean> {
-  return table === "tasks" ? row.project_id === projectId : taskInProject(db, projectId, row.task_id);
-}
-
-/** Tasks are also matched by project, so a write can only land where the check above looked. */
+/** Rows with their own project_id are also matched by it, so a write can only land where the check above looked. */
 function scoped<Q extends { eq(column: string, value: unknown): Q }>(query: Q, table: string, projectId: string): Q {
-  return table === "tasks" ? query.eq("project_id", projectId) : query;
+  return SCOPES.get(table) === "project" ? query.eq("project_id", projectId) : query;
 }
-
-/** Who made a row is whoever sends it: tasks' RLS doesn't check `created_by`, so it is never taken from the desktop. */
-const AUTHOR_COLUMN: Record<string, string> = { tasks: "created_by", task_comments: "author_id", task_attempts: "created_by" };
 
 async function applyOne(db: DataClient, userId: string, projectId: string, m: Mutation): Promise<PushResult> {
   const { data: cloud, error: readError } = await db.from(m.table).select("*").eq("id", m.id).maybeSingle();
@@ -64,7 +64,7 @@ async function applyOne(db: DataClient, userId: string, projectId: string, m: Mu
   const fields = m.fields ?? {};
   if (m.op === "insert" && !cloud) {
     if (!(await inProject(db, projectId, m.table, fields))) return rejected(m, "The row belongs to another project.");
-    const { error } = await db.from(m.table).insert({ ...fields, [AUTHOR_COLUMN[m.table]]: userId }).select("id");
+    const { error } = await db.from(m.table).insert(stampedFields(m.table, "insert", fields, userId)).select("id");
     return error ? rejected(m, error.message) : { table: m.table, id: m.id, status: "ok" };
   }
   if (!cloud) return { table: m.table, id: m.id, status: "deleted" };
@@ -75,7 +75,7 @@ async function applyOne(db: DataClient, userId: string, projectId: string, m: Mu
       ? { write: Object.fromEntries(PUSH_TABLES[m.table].update.filter((f) => f in fields).map((f) => [f, fields[f]])), conflicts: [] }
       : planUpdate(m, cloud as Row);
   if (Object.keys(write).length) {
-    const { data, error } = await scoped(db.from(m.table).update(write).eq("id", m.id), m.table, projectId).select("id");
+    const { data, error } = await scoped(db.from(m.table).update(stampedFields(m.table, "update", write, userId)).eq("id", m.id), m.table, projectId).select("id");
     if (error) return rejected(m, error.message);
     if (!data.length) return rejected(m, "You can't edit this.");
   }

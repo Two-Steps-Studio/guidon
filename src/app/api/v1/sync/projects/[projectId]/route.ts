@@ -4,13 +4,14 @@ import { apiDataClient } from "@/lib/api/api-data-client";
 import { isValidUuid, invalidIdResponse } from "@/lib/api/validate-id";
 import { apiRoute } from "@/lib/api/api-route";
 import { readProjectForSync } from "@/lib/desktop-sync/sync-source";
-import { PROJECT_GONE } from "@/lib/desktop-sync/sync-tables";
+import { PROJECT_GONE, tablesFor } from "@/lib/desktop-sync/sync-tables";
 
 /**
  * One project's rows for Guidon Desktop's offline copy
  * (docs/desktop-offline.md, lib/desktop-sync/sync-tables.ts): everything, or
  * with `?since=<ISO time>` only what changed since, plus every key so deletions
- * show. Read as the token's user, so RLS decides what comes back; a project
+ * show. `?tables=` names the tables the desktop can apply (an older one, not
+ * naming any, gets only those it knows). Read as the token's user, so RLS decides what comes back; a project
  * they can't see is 404, which tells the desktop to drop its copy.
  *
  * `tasks:read` (the tasks and their comments) and `project:read` (the rest).
@@ -24,12 +25,18 @@ async function handleGET(request: NextRequest, { params }: { params: Promise<{ p
     return NextResponse.json({ error: "This API key does not have the 'project:read' scope." }, { status: 403 });
   }
 
-  const since = new URL(request.url).searchParams.get("since");
+  const search = new URL(request.url).searchParams;
+  const since = search.get("since");
   if (since !== null && !Number.isFinite(Date.parse(since))) {
     return NextResponse.json({ error: "`since` must be an ISO time from a previous answer's `now`." }, { status: 400 });
   }
 
-  const payload = await readProjectForSync(apiDataClient(guard.userId), projectId, since && new Date(since).toISOString());
+  const payload = await readProjectForSync(
+    apiDataClient(guard.userId),
+    projectId,
+    since && new Date(since).toISOString(),
+    tablesFor(search.get("tables"))
+  );
   if (!payload) return NextResponse.json({ error: PROJECT_GONE }, { status: 404 });
   return NextResponse.json(payload);
 }

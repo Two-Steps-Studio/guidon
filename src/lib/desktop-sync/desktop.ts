@@ -2,7 +2,7 @@ import "server-only";
 
 import { getPool } from "@/lib/db/pool";
 import { applySyncPayload, forgetSyncedProject, type Query } from "./apply";
-import { PROJECT_GONE, payloadError, sinceFor, type SyncPayload } from "./sync-tables";
+import { PROJECT_GONE, SYNC_TABLE_NAMES, payloadError, sinceFor, type SyncPayload } from "./sync-tables";
 import { pendingKeys, readOutbox, settleOutbox } from "./outbox";
 import { MAX_MUTATIONS, type Mutation, type PushResult } from "./push-core";
 
@@ -37,6 +37,8 @@ export interface SyncedProject {
   project_id: string;
   last_now: string | null;
   last_full: string | null;
+  /** The tables the last full copy had: a desktop that learned new ones takes a full copy again. */
+  full_tables: string | null;
   last_attempt: string | null;
   last_error: string | null;
 }
@@ -51,7 +53,7 @@ export async function getCloudAccount(): Promise<CloudAccount | null> {
 
 export async function listSyncedProjects(): Promise<SyncedProject[]> {
   return query<SyncedProject>(
-    "SELECT project_id, last_now::text, last_full::text, last_attempt::text, last_error FROM guidon_desktop.synced_projects ORDER BY project_id"
+    "SELECT project_id, last_now::text, last_full::text, full_tables, last_attempt::text, last_error FROM guidon_desktop.synced_projects ORDER BY project_id"
   );
 }
 
@@ -248,10 +250,11 @@ export async function pullProject(account: CloudAccount, project: SyncedProject)
     return pushError;
   }
   // Any other push error: the pull is still safe (edits waiting here are left alone), and the error stays shown.
-  const since = sinceFor(project.last_now, project.last_full);
+  const since = project.full_tables === SYNC_TABLE_NAMES ? sinceFor(project.last_now, project.last_full) : null;
+  const search = new URLSearchParams({ tables: SYNC_TABLE_NAMES, ...(since ? { since } : {}) });
   let response: Response;
   try {
-    response = await cloudFetch(account, `/api/v1/sync/projects/${project.project_id}${since ? `?since=${encodeURIComponent(since)}` : ""}`);
+    response = await cloudFetch(account, `/api/v1/sync/projects/${project.project_id}?${search}`);
   } catch {
     const error = "offline";
     await recordAttempt(project.project_id, error);
@@ -279,9 +282,10 @@ export async function pullProject(account: CloudAccount, project: SyncedProject)
     await applySyncPayload(run, payload, await pendingKeys(run, project.project_id));
     await run(
       `UPDATE guidon_desktop.synced_projects
-          SET last_now = $2, last_full = CASE WHEN $3 THEN last_full ELSE $2 END, last_attempt = now(), last_error = $4
+          SET last_now = $2, last_full = CASE WHEN $3 THEN last_full ELSE $2 END,
+              full_tables = CASE WHEN $3 THEN full_tables ELSE $5 END, last_attempt = now(), last_error = $4
         WHERE project_id = $1`,
-      [project.project_id, payload.now, payload.incremental, pushError]
+      [project.project_id, payload.now, payload.incremental, pushError, SYNC_TABLE_NAMES]
     );
   });
   return pushError;

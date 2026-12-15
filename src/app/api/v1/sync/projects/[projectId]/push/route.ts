@@ -6,8 +6,9 @@ import { apiRoute } from "@/lib/api/api-route";
 import { mutationsError, type Mutation } from "@/lib/desktop-sync/push-core";
 import { applyMutations } from "@/lib/desktop-sync/push-target";
 
-/** The scope each table's mutations need, on top of `tasks:write`. */
+/** The scope each table's mutations need, on top of `tasks:write`: the modules' API wants `project:write`. */
 const TABLE_SCOPES: Record<string, string> = { task_comments: "comments:write", task_attempts: "attempts:write" };
+const scopeFor = (table: string) => TABLE_SCOPES[table] ?? (table === "tasks" ? null : "project:write");
 
 /**
  * Guidon Desktop sending edits it made offline to a kept project
@@ -27,7 +28,7 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
   if (invalid) return NextResponse.json({ error: invalid }, { status: 400 });
   const mutations = body!.mutations as Mutation[];
 
-  const missing = mutations.map((m) => TABLE_SCOPES[m.table]).find((scope) => scope && !guard.scopes.includes(scope));
+  const missing = mutations.map((m) => scopeFor(m.table)).find((scope) => scope && !guard.scopes.includes(scope));
   if (missing) return NextResponse.json({ error: `This API key does not have the '${missing}' scope.` }, { status: 403 });
 
   return NextResponse.json({ results: await applyMutations(apiDataClient(guard.userId), guard.userId, projectId, mutations) });

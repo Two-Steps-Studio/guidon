@@ -318,3 +318,11 @@ as the mobile app's page but marks it `desktop`. Trading it at
 human-client scopes the desktop needs to sync a project. Only the mobile app's
 key may delete the account. No new grants; the table stays service-role only.
 
+
+## Whiteboard rows keep `updated_at` current (127)
+
+`127_whiteboard_updated_at.sql` adds the usual `BEFORE UPDATE` trigger
+(`private.update_updated_at_column()`) to `whiteboards`, `whiteboard_elements`
+and `whiteboard_edges`, which had none, so a moved or edited note kept its
+first `updated_at`. Guidon Desktop's project copy (`lib/desktop-sync`) reads
+changed rows by `updated_at`. No new policies or grants.

@@ -1,7 +1,8 @@
 # Guidon Desktop offline (local-first with cloud sync)
 
 Status: phases 1-3 built (local runtime, cloud link + pull, push + conflicts);
-phase 4 to come.
+phase 4 built for the text modules (decisions, knowledge, memory, roadmap,
+technology, whiteboard); file attachments to come.
 
 Goal: Guidon Desktop works fully without a connection for everything that can work
 offline, still works against the cloud when online, and pushes changes made offline
@@ -86,7 +87,7 @@ the user chose to keep offline. Every primary key is already a client-generatabl
 UUID and task references (`guidon#xxxx`) are id prefixes, so rows created offline
 need no renumbering.
 
-**Pull (cloud -> desktop)** (built, no cloud migration).
+**Pull (cloud -> desktop)** (built; migration 127 gives whiteboard rows a current `updated_at`).
 `GET /api/v1/sync/projects/<id>?since=` (`src/lib/desktop-sync/sync-source.ts`)
 reads one project through the caller's RLS: tables with an `updated_at` or
 `created_at` send rows changed since `since` plus every key (so deletes show up
@@ -101,16 +102,20 @@ local server pulls every 5 minutes (`desktop.ts`, started from
 `instrumentation.ts`); its bookkeeping lives in the desktop-only schema
 `guidon_desktop` (`src/db/desktop`, run by `launch.mjs` after the migrations).
 Covered: organizations, their members, projects, project members, board
-columns, priorities, label presets, tasks and subtasks, comments, attempts.
+columns, priorities, label presets, tasks and subtasks, comments, attempts,
+knowledge sources, decisions, memory, roadmap phases, technologies, whiteboards
+with their notes and arrows, and the context links between all of these.
 
-**Push (desktop -> cloud)** (built). Local triggers on tasks, comments and
-attempts (`src/db/desktop/002_outbox.sql`) record each edit to a kept project in
+**Push (desktop -> cloud)** (built). Local triggers on every pushed table
+(`PUSH_TABLES` in `push-core.ts`) (`src/db/desktop/002_outbox.sql`) record each edit to a kept project in
 `guidon_desktop.outbox`: one entry per row, with the row as the cloud last had
 it (`base`). Pulled writes skip the triggers (replica mode). Before each pull
 the local server sends the outbox to
 `POST /api/v1/sync/projects/<id>/push` (`push-core.ts`, `outbox.ts`), and the
 cloud writes each change as the signed-in person (`push-target.ts`), so RLS and
-the tables' checks decide. A pull never overwrites or drops a row whose edit is
+the tables' checks decide. Who made a row (`created_by`, `made_by`, `author`)
+and who verified a memory are always the sender, never what the desktop says.
+Module rows need the key's `project:write` scope, as in the modules' API. A pull never overwrites or drops a row whose edit is
 still waiting. shortcut: pushed edits are written directly, not through the
 task actions, so they leave no activity entry, notification or webhook.
 
@@ -142,8 +147,9 @@ at it.
 3. **Push + conflicts** (built) for tasks, subtasks (with their labels), comments
    and attempts. Board columns, priorities and label sets stay as the cloud has
    them.
-4. **Everything else:** decisions, knowledge, roadmap, memory, whiteboard,
-   then file attachments (metadata first, blobs uploaded in the background).
+4. **Everything else** (built for decisions, knowledge, roadmap, memory,
+   technology, whiteboard and context links). Still to come: file attachments
+   (metadata first, blobs uploaded in the background).
 
 Each phase ships on its own and is useful on its own.
 

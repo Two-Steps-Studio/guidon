@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { DataClient } from "@/lib/data-client";
-import { SYNC_TABLES, keyOf, type Row, type SyncPayload, type SyncTable, type SyncTablePayload } from "./sync-tables";
+import { PARENT_SCOPES, keyOf, type Row, type SyncPayload, type SyncTable, type SyncTablePayload } from "./sync-tables";
 
 /**
  * The cloud end of Guidon Desktop's offline copy: one project's rows as the
@@ -43,7 +43,12 @@ function chunks<T>(items: T[]): T[][] {
 }
 
 /** null when the user can't see the project (or it doesn't exist). */
-export async function readProjectForSync(db: DataClient, projectId: string, since: string | null): Promise<SyncPayload | null> {
+export async function readProjectForSync(
+  db: DataClient,
+  projectId: string,
+  since: string | null,
+  syncTables: readonly SyncTable[]
+): Promise<SyncPayload | null> {
   // Taken before reading: anything changed while reading is re-read next time.
   const now = new Date().toISOString();
   const { data: project, error } = await db
@@ -55,12 +60,15 @@ export async function readProjectForSync(db: DataClient, projectId: string, sinc
   if (!project) return null;
 
   const tables: Record<string, SyncTablePayload> = {};
-  let taskIds: string[] = [];
-  for (const table of SYNC_TABLES) {
+  /** Keys of the tables a child scope hangs off, as they are read. */
+  const parentKeys: Record<string, string[]> = {};
+  for (const table of syncTables) {
     const changedOnly = since !== null && table.changed !== null;
     const read = async (columns: string, extra: Filter = (q) => q): Promise<Row[]> => {
-      if (table.scope === "task") {
-        const parts = await Promise.all(chunks(taskIds).map((ids) => readAll(db, table, columns, (q) => extra(q.in("task_id", ids)))));
+      if (table.scope === "task" || table.scope === "board") {
+        const parent = PARENT_SCOPES[table.scope];
+        const ids = parentKeys[parent.table] ?? [];
+        const parts = await Promise.all(chunks(ids).map((chunk) => readAll(db, table, columns, (q) => extra(q.in(parent.column, chunk)))));
         return parts.flat();
       }
       const [column, value] =
@@ -77,7 +85,7 @@ export async function readProjectForSync(db: DataClient, projectId: string, sinc
       payload.keys = changedOnly ? (await read(table.key.join(", "))).map((row) => keyOf(table, row)) : rows.map((row) => keyOf(table, row));
     }
     tables[table.name] = payload;
-    if (table.name === "tasks") taskIds = payload.keys ?? [];
+    parentKeys[table.name] = payload.keys ?? [];
   }
 
   // Who the rows mention: members' names for assignees, authors and lists.

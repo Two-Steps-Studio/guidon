@@ -8,7 +8,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { test } from "node:test";
 import { applySyncPayload, forgetSyncedProject } from "../../src/lib/desktop-sync/apply.ts";
-import { SYNC_TABLES, keyOf, payloadError } from "../../src/lib/desktop-sync/sync-tables.ts";
+import { SYNC_TABLES, SYNC_TABLE_NAMES, keyOf, payloadError, tablesFor } from "../../src/lib/desktop-sync/sync-tables.ts";
 import { mutationsError, sameValue } from "../../src/lib/desktop-sync/push-core.ts";
 import { pendingKeys, readOutbox, settleOutbox } from "../../src/lib/desktop-sync/outbox.ts";
 import { applyMutations } from "../../src/lib/desktop-sync/push-target.ts";
@@ -54,19 +54,20 @@ async function payloadFor(since = null) {
   return as(cloud, OWNER, async () => {
     const now = (await cloud.query("SELECT now()::text AS now")).rows[0].now;
     const tables = {};
-    let taskIds = [];
+    const parentKeys = {};
     for (const table of SYNC_TABLES) {
       const where = {
         organization: table.name === "organizations" ? "id = $1" : "organization_id = $1",
         project: table.name === "projects" ? "id = $1" : "project_id = $1",
         task: "task_id = ANY($1::uuid[])",
+        board: "board_id = ANY($1::uuid[])",
       }[table.scope];
-      const param = table.scope === "organization" ? ORG : table.scope === "project" ? PROJECT : taskIds;
+      const param = table.scope === "organization" ? ORG : table.scope === "project" ? PROJECT : parentKeys[table.scope === "task" ? "tasks" : "whiteboards"];
       const all = (await cloud.query(`SELECT to_jsonb(t) AS row FROM public.${table.name} t WHERE ${where}`, [param])).rows.map((r) => r.row);
       const changedOnly = since && table.changed;
       const rows = changedOnly ? all.filter((row) => Date.parse(row[table.changed]) >= Date.parse(since)) : all;
       tables[table.name] = table.changed ? { rows, keys: all.map((row) => keyOf(table, row)) } : { rows };
-      if (table.name === "tasks") taskIds = tables.tasks.keys;
+      parentKeys[table.name] = tables[table.name].keys;
     }
     const profiles = (await cloud.query("SELECT id, email, full_name, avatar_url FROM public.profiles WHERE id = ANY($1::uuid[])", [[OWNER, MATE]])).rows;
     return JSON.parse(JSON.stringify({ now, incremental: Boolean(since), project_id: PROJECT, organization_id: ORG, tables, profiles }));
@@ -277,11 +278,99 @@ await test("an edit made while a push is on its way stays queued, from what was 
   assert.equal((await rows(cloud, "SELECT title FROM public.tasks WHERE id=$1", [taskA]))[0].title, "Second");
 });
 
+// The other modules: knowledge, decisions, memory, roadmap, stack, whiteboard and the links between them.
+const [sourceK, decisionK, memoryK, phaseK, techK, boardK] = [
+  "a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1", "a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2", "a3a3a3a3-a3a3-4a3a-8a3a-a3a3a3a3a3a3",
+  "a4a4a4a4-a4a4-4a4a-8a4a-a4a4a4a4a4a4", "a5a5a5a5-a5a5-4a5a-8a5a-a5a5a5a5a5a5", "a6a6a6a6-a6a6-4a6a-8a6a-a6a6a6a6a6a6",
+];
+const [noteA, noteB, edgeK, noteC, decisionL, relationL] = [
+  "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1", "b2b2b2b2-b2b2-4b2b-8b2b-b2b2b2b2b2b2", "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3",
+  "b4b4b4b4-b4b4-4b4b-8b4b-b4b4b4b4b4b4", "b5b5b5b5-b5b5-4b5b-8b5b-b5b5b5b5b5b5", "b6b6b6b6-b6b6-4b6b-8b6b-b6b6b6b6b6b6",
+];
+const MODULE_TABLES = ["context_sources", "context_decisions", "project_memory", "roadmap_phases", "technologies", "whiteboards", "whiteboard_elements", "whiteboard_edges", "context_relations"];
+const counts = async (db) => Object.fromEntries(await Promise.all(MODULE_TABLES.map(async (t) => [t, (await rows(db, `SELECT count(*)::int AS n FROM public.${t}`))[0].n])));
+
+await test("the other modules travel too, and a moved whiteboard note is caught by an incremental pull", async () => {
+  await as(cloud, OWNER, async () => {
+    await cloud.query("INSERT INTO public.context_sources(id,project_id,source_type,title,content,author) VALUES ($1,$2,'document','Combat doc','Parry window 6 frames',$3)", [sourceK, PROJECT, OWNER]);
+    await cloud.query("INSERT INTO public.context_decisions(id,project_id,title,made_by) VALUES ($1,$2,'Use Godot 4',$3)", [decisionK, PROJECT, OWNER]);
+    await cloud.query("INSERT INTO public.project_memory(id,project_id,content,memory_type,source_id,created_by) VALUES ($1,$2,'Players skip the tutorial','fact',$3,$4)", [memoryK, PROJECT, sourceK, OWNER]);
+    await cloud.query("INSERT INTO public.roadmap_phases(id,project_id,name,created_by) VALUES ($1,$2,'Vertical slice',$3)", [phaseK, PROJECT, OWNER]);
+    await cloud.query("INSERT INTO public.technologies(id,project_id,name) VALUES ($1,$2,'Godot')", [techK, PROJECT]);
+    await cloud.query("INSERT INTO public.whiteboards(id,project_id,name) VALUES ($1,$2,'Ideas')", [boardK, PROJECT]);
+    await cloud.query("INSERT INTO public.whiteboard_elements(id,board_id,type) VALUES ($1,$3,'sticky'),($2,$3,'sticky')", [noteA, noteB, boardK]);
+    await cloud.query("INSERT INTO public.whiteboard_edges(id,project_id,board_id,source_id,target_id) VALUES ($1,$2,$3,$4,$5)", [edgeK, PROJECT, boardK, noteA, noteB]);
+    await cloud.query("INSERT INTO public.context_relations(source_type,source_id,target_type,target_id,relation_type,created_by) VALUES ('task',$1,'decision',$2,'decided_by',$3)", [taskA, decisionK, OWNER]);
+  });
+  await apply(await payloadFor());
+  assert.deepEqual(await counts(desktop), await counts(cloud));
+  assert.equal((await rows(desktop, "SELECT count(*)::int AS n FROM guidon_desktop.outbox"))[0].n, 0, "a pull records nothing");
+
+  const before = (await rows(cloud, "SELECT now()::text AS now"))[0].now;
+  await as(cloud, OWNER, () => cloud.query("UPDATE public.whiteboard_elements SET x=420 WHERE id=$1", [noteA]));
+  const payload = await payloadFor(before);
+  assert.deepEqual(payload.tables.whiteboard_elements.rows.map((row) => row.id), [noteA], "migration 127 bumps updated_at");
+  await apply(payload);
+  assert.equal((await rows(desktop, "SELECT x FROM public.whiteboard_elements WHERE id=$1", [noteA]))[0].x, 420);
+
+  const foreign = structuredClone(payload);
+  foreign.tables.whiteboard_elements.rows[0].board_id = "88888888-8888-4888-8888-888888888888";
+  assert.match(payloadError(foreign, PROJECT), /board outside the project/);
+});
+
+await test("module edits made offline reach the cloud, with the sender as author and verifier", async () => {
+  await as(desktop, OWNER, async () => {
+    // A forged author: the cloud must not take it.
+    await desktop.query("INSERT INTO public.context_decisions(id,project_id,title,made_by) VALUES ($1,$2,'Ship on Steam first',$3)", [decisionL, PROJECT, MATE]);
+    await desktop.query("UPDATE public.project_memory SET verified=true, verified_by=$2, verified_at=now() WHERE id=$1", [memoryK, MATE]);
+    await desktop.query("UPDATE public.roadmap_phases SET status='in_progress' WHERE id=$1", [phaseK]);
+    await desktop.query("UPDATE public.whiteboard_elements SET y=99 WHERE id=$1", [noteB]);
+    await desktop.query("INSERT INTO public.whiteboard_elements(id,board_id,type) VALUES ($1,$2,'sticky')", [noteC, boardK]);
+    await desktop.query("DELETE FROM public.whiteboard_edges WHERE id=$1", [edgeK]);
+    await desktop.query("INSERT INTO public.context_relations(id,source_type,source_id,target_type,target_id,relation_type,created_by) VALUES ($1,'task',$2,'decision',$3,'decided_by',$4)", [relationL, taskA, decisionL, OWNER]);
+  });
+  const results = await push();
+  assert.deepEqual(results.map((r) => `${r.table}:${r.status}`), [
+    "context_decisions:ok", "project_memory:ok", "roadmap_phases:ok", "whiteboard_elements:ok", "whiteboard_elements:ok", "whiteboard_edges:ok", "context_relations:ok",
+  ]);
+  assert.equal((await rows(cloud, "SELECT made_by FROM public.context_decisions WHERE id=$1", [decisionL]))[0].made_by, OWNER);
+  assert.deepEqual(await rows(cloud, "SELECT verified, verified_by FROM public.project_memory WHERE id=$1", [memoryK]), [{ verified: true, verified_by: OWNER }]);
+  assert.equal((await rows(cloud, "SELECT status FROM public.roadmap_phases WHERE id=$1", [phaseK]))[0].status, "in_progress");
+  assert.deepEqual(await rows(cloud, "SELECT id, y FROM public.whiteboard_elements WHERE id = ANY($1::uuid[]) ORDER BY id", [[noteB, noteC]]), [{ id: noteB, y: 99 }, { id: noteC, y: 0 }]);
+  assert.equal((await rows(cloud, "SELECT count(*)::int AS n FROM public.whiteboard_edges WHERE id=$1", [edgeK]))[0].n, 0);
+  assert.deepEqual(await rows(cloud, "SELECT project_id, created_by FROM public.context_relations WHERE id=$1", [relationL]), [{ project_id: PROJECT, created_by: OWNER }]);
+  assert.equal((await rows(desktop, "SELECT count(*)::int AS n FROM guidon_desktop.outbox"))[0].n, 0);
+});
+
+await test("a note on another project's board is refused", async () => {
+  const otherProject = "c1c1c1c1-c1c1-4c1c-8c1c-c1c1c1c1c1c1";
+  const otherBoard = "c2c2c2c2-c2c2-4c2c-8c2c-c2c2c2c2c2c2";
+  await as(cloud, OWNER, async () => {
+    await cloud.query("INSERT INTO public.projects(id,organization_id,name) VALUES ($1,$2,'Other')", [otherProject, ORG]);
+    await cloud.query("INSERT INTO public.whiteboards(id,project_id) VALUES ($1,$2)", [otherBoard, otherProject]);
+  });
+  const id = "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3";
+  const [result] = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, [{ table: "whiteboard_elements", id, op: "insert", at: new Date().toISOString(), fields: { id, board_id: otherBoard, type: "sticky" } }]);
+  assert.equal(result.status, "rejected");
+  assert.equal((await rows(cloud, "SELECT count(*)::int AS n FROM public.whiteboard_elements WHERE id=$1", [id]))[0].n, 0);
+});
+
+test("a desktop that names no tables gets only those Guidon Desktop 1.0.6 can apply", () => {
+  const old = tablesFor(null).map((table) => table.name);
+  assert.equal(old.length, 10);
+  assert.ok(!old.includes("context_decisions") && old.includes("task_attempts"));
+  assert.deepEqual(tablesFor(SYNC_TABLE_NAMES), SYNC_TABLES);
+  assert.deepEqual(tablesFor("tasks,secrets").map((table) => table.name), ["tasks"]);
+});
+
 test("pushed mutations are checked: known tables and columns only", () => {
   const at = new Date().toISOString();
   assert.match(mutationsError([{ table: "profiles", id: taskA, op: "update", at, fields: {} }]), /unknown table/);
   assert.match(mutationsError([{ table: "tasks", id: taskA, op: "update", at, fields: { project_id: PROJECT }, base: {} }]), /project_id can't be sent/);
   assert.match(mutationsError([{ table: "tasks", id: taskA, op: "insert", at, fields: { id: taskC } }]), /id differs/);
+  assert.match(mutationsError([{ table: "project_memory", id: taskA, op: "update", at, fields: { verified_by: OWNER }, base: {} }]), /verified_by can't be sent/);
+  // Desktops up to 1.0.6 send the author; it is accepted and replaced.
+  assert.equal(mutationsError([{ table: "tasks", id: taskA, op: "insert", at, fields: { id: taskA, created_by: MATE } }]), null);
   assert.match(mutationsError(Array(101).fill({})), /At most/);
   assert.ok(sameValue("2026-12-15T20:00:00+00:00", "2026-12-15T20:00:00.000Z") && !sameValue("a", "b") && sameValue(3, "3"));
 });
@@ -290,7 +379,7 @@ await test("forgetting a project removes its copy but keeps the organization", a
   await desktop.exec("BEGIN; SET LOCAL session_replication_role = replica");
   await forgetSyncedProject((text, params) => desktop.query(text, params), PROJECT, ORG);
   await desktop.exec("COMMIT");
-  for (const table of ["projects", "tasks", "task_comments", "project_board_columns"]) {
+  for (const table of ["projects", "tasks", "task_comments", "project_board_columns", ...MODULE_TABLES]) {
     assert.equal((await rows(desktop, `SELECT count(*)::int AS n FROM public.${table}`))[0].n, 0, table);
   }
   assert.equal((await rows(desktop, "SELECT count(*)::int AS n FROM public.organizations WHERE id=$1", [ORG]))[0].n, 1);
