@@ -18,6 +18,9 @@ const form = document.querySelector("#settings-form");
 const input = document.querySelector("#server-url");
 const status = document.querySelector("#status");
 const saveButton = document.querySelector("#save-button");
+const localRow = document.querySelector("#local-row");
+const localHint = document.querySelector("#local-hint");
+const localCheckbox = document.querySelector("#local-checkbox");
 const autostartCheckbox = document.querySelector("#autostart-checkbox");
 const autostartStatus = document.querySelector("#autostart-status");
 
@@ -60,6 +63,19 @@ async function loadCurrentUrl() {
   }
 }
 
+// Only builds that carry the local server (src-tauri/src/local.rs) show
+// the choice; the URL is still kept for switching back.
+async function loadLocalMode() {
+  try {
+    const invoke = window.__TAURI__.core.invoke;
+    const mode = await invoke("get_local_mode");
+    localRow.hidden = localHint.hidden = !mode.available;
+    localCheckbox.checked = mode.enabled;
+  } catch (err) {
+    console.error("failed to read the local mode", err);
+  }
+}
+
 async function handleSubmit(event) {
   event.preventDefault();
   const value = input.value.trim();
@@ -74,7 +90,7 @@ async function handleSubmit(event) {
   setStatus("Saving…", false);
   try {
     const invoke = window.__TAURI__.core.invoke;
-    await invoke("save_server_url", { url: value });
+    await invoke("save_server_url", { url: value, local: localCheckbox.checked });
     setStatus("Saved. The main window is reloading at the new URL.", false);
   } catch (err) {
     setStatus(
@@ -138,6 +154,7 @@ async function handleAutostartToggle() {
 window.addEventListener("DOMContentLoaded", () => {
   form.addEventListener("submit", handleSubmit);
   loadCurrentUrl();
+  loadLocalMode();
 
   // Listener attached only after the real state has loaded (see
   // loadAutostartState's own comment) - the checkbox starts disabled in

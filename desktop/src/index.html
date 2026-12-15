@@ -15,6 +15,16 @@
       </p>
 
       <form id="settings-form">
+        <div id="local-row" class="autostart-row" hidden>
+          <input type="checkbox" id="local-checkbox" />
+          <label for="local-checkbox"
+            >Run Guidon on this computer (works offline)</label
+          >
+        </div>
+        <p id="local-hint" class="hint" hidden>
+          Your projects are stored on this computer, separate from the
+          server below. Switching restarts the app.
+        </p>
         <label for="server-url">Server URL</label>
         <input
           id="server-url"

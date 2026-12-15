@@ -7,6 +7,11 @@ version being released into the GitHub Release and the updater's
 
 ## 1.0.4
 
+- **Guidon on your computer, offline.** Settings has a new choice, **Run
+  Guidon on this computer**: the whole app then runs inside Desktop with
+  its own database, no connection needed. Those projects are separate
+  from your Guidon Cloud account for now - syncing them is coming next.
+  AI, GitHub and other connected features need a server.
 - **The Tasks window no longer stays on the sign-in page.** A Tasks
   window first opened while signed out kept showing sign-in after you
   signed in from the main window; it now reloads when you open it again.

@@ -13,7 +13,7 @@ use tauri::{
 use url::Url;
 
 use crate::menu::{desktop_action, run_desktop_action};
-use crate::store::{stored_server_url, stored_tasks_on_top};
+use crate::store::{active_server_url, stored_tasks_on_top};
 use crate::titlebar::{keep_layout, show_page_title, titlebar_label, TITLEBAR_HEIGHT};
 
 pub(crate) const TASKS_WINDOW_LABEL: &str = "tasks";
@@ -27,7 +27,7 @@ pub(crate) const PLUGINS_WINDOW_LABEL: &str = "plugins";
 /// The main window shows untrusted remote content and is granted ZERO
 /// Tauri API access - see capabilities/default.json's own comment.
 pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
-    let server = stored_server_url(app);
+    let server = active_server_url(app);
     // An app opens on its work, not on the marketing home page.
     let main_url = server_page(&server, "dashboard");
     let window = WindowBuilder::new(app, "main")
@@ -242,7 +242,7 @@ pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
         // out, the server sends it back to sign-in.
         if let Some(page) = app.get_webview(TASKS_WINDOW_LABEL) {
             if page.url().is_ok_and(|url| is_auth_page(&url)) {
-                let _ = page.navigate(tasks_url(&stored_server_url(app)));
+                let _ = page.navigate(tasks_url(&active_server_url(app)));
             }
         }
         let _ = window.unminimize();
@@ -251,7 +251,7 @@ pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
         return;
     }
 
-    let server = stored_server_url(app);
+    let server = active_server_url(app);
     let builder = WindowBuilder::new(app, TASKS_WINDOW_LABEL)
         .title("Guidon Tasks")
         .inner_size(380.0, 600.0)
@@ -321,7 +321,7 @@ pub(crate) fn open_or_focus_settings(app: &AppHandle) {
     if let Err(err) =
         WebviewWindowBuilder::new(app, "settings", WebviewUrl::App("index.html".into()))
             .title("Guidon Desktop Settings")
-            .inner_size(480.0, 430.0)
+            .inner_size(480.0, 520.0)
             .resizable(false)
             .minimizable(false)
             .maximizable(false)

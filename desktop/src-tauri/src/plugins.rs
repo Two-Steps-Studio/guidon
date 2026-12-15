@@ -31,7 +31,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
 use url::Url;
 
-use crate::store::stored_server_url;
+use crate::store::active_server_url;
 
 /// Largest plugin zip this will download - today's are well under 1 MB.
 const MAX_ZIP_BYTES: u64 = 50 * 1024 * 1024;
@@ -330,7 +330,7 @@ pub(crate) async fn plugin_catalog(
     app: AppHandle,
     state: State<'_, PluginState>,
 ) -> Result<CatalogView, String> {
-    let server = stored_server_url(&app);
+    let server = active_server_url(&app);
     let bytes = fetch_bytes(plugin_file_url(&server, "manifest.json"), 1024 * 1024).await?;
     let manifest: Manifest = serde_json::from_slice(&bytes).map_err(|_| {
         "This server doesn't offer plugin installs yet - update it to the latest Guidon."

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-get-local-mode"
+description = "Enables the get_local_mode command without any pre-configured scope."
+commands.allow = ["get_local_mode"]
+
+[[permission]]
+identifier = "deny-get-local-mode"
+description = "Denies the get_local_mode command without any pre-configured scope."
+commands.deny = ["get_local_mode"]

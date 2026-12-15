@@ -12,6 +12,8 @@ const DEFAULT_SERVER_URL: &str = "https://useguidon.com";
 const STORE_FILE: &str = "config.json";
 /// Key the chosen server URL is persisted under inside that store.
 const SERVER_URL_KEY: &str = "server_url";
+/// Whether the app runs on the local server (local.rs) instead of `server_url`.
+const LOCAL_MODE_KEY: &str = "local_mode";
 /// Whether the small Tasks window (windows.rs) stays above other windows.
 const TASKS_ON_TOP_KEY: &str = "tasks_window_on_top";
 
@@ -58,6 +60,24 @@ pub(crate) fn stored_server_url(app: &AppHandle) -> Url {
         .unwrap_or_else(|| Url::parse(DEFAULT_SERVER_URL).expect("default URL is valid"))
 }
 
+/// Off by default: until sync to the cloud exists (docs/desktop-offline.md),
+/// local mode is a separate set of projects the person opts into.
+pub(crate) fn stored_local_mode(app: &AppHandle) -> bool {
+    app.store(STORE_FILE)
+        .ok()
+        .and_then(|store| store.get(LOCAL_MODE_KEY))
+        .and_then(|value| value.as_bool())
+        .unwrap_or(false)
+}
+
+/// The server the app windows show: the local server while it runs,
+/// otherwise the stored server URL.
+pub(crate) fn active_server_url(app: &AppHandle) -> Url {
+    crate::local::running_url()
+        .cloned()
+        .unwrap_or_else(|| stored_server_url(app))
+}
+
 /// Defaults to on: the Tasks window is meant to sit beside the editor/engine.
 pub(crate) fn stored_tasks_on_top(app: &AppHandle) -> bool {
     app.store(STORE_FILE)
@@ -84,17 +104,48 @@ pub(crate) fn get_server_url(app: AppHandle) -> String {
     stored_server_url(&app).to_string()
 }
 
-/// Persist a new server URL and reload the main window at it. This is the
+#[derive(serde::Serialize)]
+pub(crate) struct LocalMode {
+    /// This build carries the local server.
+    available: bool,
+    enabled: bool,
+}
+
+/// For the Settings page's "On this computer" choice.
+#[tauri::command]
+pub(crate) fn get_local_mode(app: AppHandle) -> LocalMode {
+    LocalMode {
+        available: crate::local::available(&app),
+        enabled: stored_local_mode(&app),
+    }
+}
+
+/// Persist a new server URL (and whether to use the local server instead)
+/// and reload the main window at it. Switching between the local server and
+/// a remote one restarts the app, which starts or skips the local server. This is the
 /// only way the Settings window can affect the main window - it cannot
 /// reach it directly since the JS window API doesn't expose cross-window
 /// navigation, only Rust's `WebviewWindow::navigate` does.
 #[tauri::command]
-pub(crate) fn save_server_url(app: AppHandle, url: String) -> Result<(), String> {
+pub(crate) fn save_server_url(app: AppHandle, url: String, local: bool) -> Result<(), String> {
     let parsed = validate_server_url(&url)?;
+    if local && !crate::local::available(&app) {
+        return Err("This build of Guidon Desktop has no local server.".into());
+    }
 
     let store = app.store(STORE_FILE).map_err(|e| e.to_string())?;
+    let mode_changed = local != stored_local_mode(&app);
     store.set(SERVER_URL_KEY, parsed.as_str());
+    store.set(LOCAL_MODE_KEY, local);
     store.save().map_err(|e| e.to_string())?;
+
+    if mode_changed {
+        crate::local::stop();
+        app.restart();
+    }
+    if local {
+        return Ok(());
+    }
 
     if let Some(tasks) = app.get_webview(crate::windows::TASKS_WINDOW_LABEL) {
         let _ = tasks.navigate(crate::windows::tasks_url(&parsed));

@@ -53,6 +53,7 @@
 // comment explains the same linkage from its side. updater.rs doesn't add
 // a command, so build.rs is unchanged by Task 5.
 mod autostart;
+mod local;
 mod menu;
 mod plugins;
 mod store;
@@ -65,7 +66,7 @@ use autostart::{get_autostart_enabled, set_autostart_enabled};
 use plugins::{
     check_plugin_folder, install_plugin, pick_plugin_folder, plugin_catalog, PluginState,
 };
-use store::{get_server_url, save_server_url};
+use store::{get_local_mode, get_server_url, save_server_url};
 use titlebar::{titlebar_menu, titlebar_nav};
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -99,6 +100,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             get_server_url,
             save_server_url,
+            get_local_mode,
             get_autostart_enabled,
             set_autostart_enabled,
             plugin_catalog,
@@ -110,10 +112,42 @@ pub fn run() {
         ])
         .on_menu_event(|app, event| titlebar::on_menu_event(app, event.id().as_ref()))
         .setup(|app| {
-            windows::create_main_window(app.handle())?;
             tray::setup(app)?;
+            if store::stored_local_mode(app.handle()) && local::available(app.handle()) {
+                // Starting takes seconds (migrations on an update): off the
+                // main thread, with the window opening once the server answers.
+                let app = app.handle().clone();
+                std::thread::spawn(move || {
+                    if let Err(err) = local::start(&app) {
+                        windows::log_app_error(&app, &format!("local server: {err}"));
+                        local_server_failed(&app, &err);
+                    }
+                    if let Err(err) = windows::create_main_window(&app) {
+                        windows::log_app_error(&app, &format!("failed to open main window: {err}"));
+                    }
+                });
+            } else {
+                windows::create_main_window(app.handle())?;
+            }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while building tauri application")
+        .run(|_app, event| {
+            if let tauri::RunEvent::Exit = event {
+                local::stop();
+            }
+        });
+}
+
+/// The main window then opens on the stored server URL instead; say why.
+fn local_server_failed(app: &tauri::AppHandle, err: &str) {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
+    app.dialog()
+        .message(format!(
+            "Guidon couldn't start on this computer ({err}). It opens your server instead - change this in Settings."
+        ))
+        .title("Guidon Desktop")
+        .kind(MessageDialogKind::Error)
+        .show(|_| {});
 }
