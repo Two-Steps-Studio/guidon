@@ -9,7 +9,7 @@ import { PGlite } from "@electric-sql/pglite";
 import { test } from "node:test";
 import { applySyncPayload, forgetSyncedProject } from "../../src/lib/desktop-sync/apply.ts";
 import { SYNC_TABLES, SYNC_TABLE_NAMES, keyOf, payloadError, tablesFor } from "../../src/lib/desktop-sync/sync-tables.ts";
-import { mutationsError, sameValue } from "../../src/lib/desktop-sync/push-core.ts";
+import { FILE_TABLES, mutationsError, sameValue } from "../../src/lib/desktop-sync/push-core.ts";
 import { pendingKeys, readOutbox, settleOutbox } from "../../src/lib/desktop-sync/outbox.ts";
 import { applyMutations } from "../../src/lib/desktop-sync/push-target.ts";
 
@@ -120,12 +120,16 @@ function cloudClient(user) {
   return { from };
 }
 
+/** Stored files the cloud was asked to remove (files-target.ts removeStoredFile). */
+const removed = [];
+const removeStored = async (table, path) => void removed.push(`${table}:${path}`);
+
 /** One push the way desktop.ts does it: outbox -> cloud -> outbox. */
 async function push(user = OWNER) {
   const batch = await readOutbox(local, PROJECT, 100);
   const mutations = batch.mutations.filter(Boolean);
   assert.equal(mutationsError(mutations), null);
-  const results = await applyMutations(cloudClient(user), user, PROJECT, mutations);
+  const results = await applyMutations(cloudClient(user), user, PROJECT, mutations, removeStored);
   await desktop.exec("BEGIN");
   await settleOutbox(local, PROJECT, batch, results);
   await desktop.exec("COMMIT");
@@ -236,7 +240,7 @@ await test("a push writes them to the cloud as the person, then the outbox is em
   assert.equal((await rows(cloud, "SELECT content FROM public.task_comments WHERE id=$1", [commentC]))[0].content, "Done offline");
   assert.equal((await rows(desktop, "SELECT count(*)::int AS n FROM guidon_desktop.outbox"))[0].n, 0);
   // Sending the same insert again (a lost answer) changes nothing and fails nothing.
-  const again = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, [{ table: "tasks", id: taskC, op: "insert", at: new Date().toISOString(), fields: { id: taskC, project_id: PROJECT, title: "Written on a train" } }]);
+  const again = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, [{ table: "tasks", id: taskC, op: "insert", at: new Date().toISOString(), fields: { id: taskC, project_id: PROJECT, title: "Written on a train" } }], removeStored);
   assert.equal(again[0].status, "ok");
 });
 
@@ -257,7 +261,7 @@ await test("an edit to a row deleted in the cloud, and a refused write, are list
   await as(desktop, OWNER, () => desktop.query("UPDATE public.tasks SET title='Train, edited' WHERE id=$1", [taskC]));
   assert.deepEqual((await push()).map((r) => r.status), ["deleted"]);
   const stranger = "66666666-6666-4666-8666-666666666666";
-  const [refused] = await applyMutations(cloudClient(stranger), stranger, PROJECT, [{ table: "tasks", id: taskA, op: "update", at: new Date().toISOString(), fields: { title: "Hijacked" }, base: { title: "Boss fight, offline" } }]);
+  const [refused] = await applyMutations(cloudClient(stranger), stranger, PROJECT, [{ table: "tasks", id: taskA, op: "update", at: new Date().toISOString(), fields: { title: "Hijacked" }, base: { title: "Boss fight, offline" } }], removeStored);
   // RLS hides the task from a stranger, so to them it doesn't exist.
   assert.notEqual(refused.status, "ok");
   assert.equal((await rows(cloud, "SELECT title FROM public.tasks WHERE id=$1", [taskA]))[0].title, "Boss fight, offline");
@@ -268,7 +272,7 @@ await test("an edit to a row deleted in the cloud, and a refused write, are list
 await test("an edit made while a push is on its way stays queued, from what was sent", async () => {
   await as(desktop, OWNER, () => desktop.query("UPDATE public.tasks SET title='First' WHERE id=$1", [taskA]));
   const batch = await readOutbox(local, PROJECT, 100);
-  const results = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, batch.mutations.filter(Boolean));
+  const results = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, batch.mutations.filter(Boolean), removeStored);
   await as(desktop, OWNER, () => desktop.query("UPDATE public.tasks SET title='Second' WHERE id=$1", [taskA]));
   await desktop.exec("BEGIN");
   await settleOutbox(local, PROJECT, batch, results);
@@ -350,9 +354,41 @@ await test("a note on another project's board is refused", async () => {
     await cloud.query("INSERT INTO public.whiteboards(id,project_id) VALUES ($1,$2)", [otherBoard, otherProject]);
   });
   const id = "c3c3c3c3-c3c3-4c3c-8c3c-c3c3c3c3c3c3";
-  const [result] = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, [{ table: "whiteboard_elements", id, op: "insert", at: new Date().toISOString(), fields: { id, board_id: otherBoard, type: "sticky" } }]);
+  const [result] = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, [{ table: "whiteboard_elements", id, op: "insert", at: new Date().toISOString(), fields: { id, board_id: otherBoard, type: "sticky" } }], removeStored);
   assert.equal(result.status, "rejected");
   assert.equal((await rows(cloud, "SELECT count(*)::int AS n FROM public.whiteboard_elements WHERE id=$1", [id]))[0].n, 0);
+});
+
+// Files: their rows travel like the rest; bytes go through /files (not testable here: they need storage).
+const [attachmentF, fileF, referenceF] = ["d1d1d1d1-d1d1-4d1d-8d1d-d1d1d1d1d1d1", "d2d2d2d2-d2d2-4d2d-8d2d-d2d2d2d2d2d2", "d3d3d3d3-d3d3-4d3d-8d3d-d3d3d3d3d3d3"];
+const referencePath = `projects/${PROJECT}/references/${OWNER}/1.png`;
+
+await test("file rows are pulled; deleting one here removes the cloud's row and its stored file", async () => {
+  await as(cloud, OWNER, async () => {
+    await cloud.query("INSERT INTO public.task_attachments(id,task_id,name,storage_path,uploaded_by) VALUES ($1,$2,'boss.png',$3,$4)", [attachmentF, taskA, `projects/${PROJECT}/tasks/${taskA}/${OWNER}/1.png`, OWNER]);
+    await cloud.query("INSERT INTO public.project_files(id,project_id,name,storage_path,uploaded_by) VALUES ($1,$2,'gdd.pdf',$3,$4)", [fileF, PROJECT, `projects/${PROJECT}/document/${OWNER}/1.pdf`, OWNER]);
+    await cloud.query("INSERT INTO public.project_references(id,project_id,name,storage_path,mime_type,uploaded_by) VALUES ($1,$2,'mood.png',$3,'image/png',$4)", [referenceF, PROJECT, referencePath, OWNER]);
+  });
+  await apply(await payloadFor());
+  for (const table of Object.keys(FILE_TABLES)) {
+    assert.equal((await rows(desktop, `SELECT count(*)::int AS n FROM public.${table}`))[0].n, 1, table);
+  }
+  await as(desktop, OWNER, () => desktop.query("DELETE FROM public.project_files WHERE id=$1", [fileF]));
+  assert.deepEqual((await push()).map((r) => `${r.table}:${r.status}`), ["project_files:ok"]);
+  assert.equal((await rows(cloud, "SELECT count(*)::int AS n FROM public.project_files WHERE id=$1", [fileF]))[0].n, 0);
+  assert.deepEqual(removed, [`project_files:projects/${PROJECT}/document/${OWNER}/1.pdf`], "the path comes from the deleted cloud row");
+});
+
+await test("a reference's edit is cleaned like the web app's: tags normalized, only web links", async () => {
+  await as(desktop, OWNER, () => desktop.query("UPDATE public.project_references SET caption='  Night palette ', tags=ARRAY['Dark',' dark ','UI'] WHERE id=$1", [referenceF]));
+  assert.deepEqual((await push()).map((r) => r.status), ["ok"]);
+  assert.deepEqual(await rows(cloud, "SELECT caption, tags FROM public.project_references WHERE id=$1", [referenceF]), [{ caption: "Night palette", tags: ["dark", "ui"] }]);
+  const at = new Date().toISOString();
+  const [refused] = await applyMutations(cloudClient(OWNER), OWNER, PROJECT, [{ table: "project_references", id: referenceF, op: "update", at, fields: { source_url: "javascript:alert(1)" }, base: { source_url: null } }], removeStored);
+  assert.equal(refused.status, "rejected");
+  assert.equal((await rows(cloud, "SELECT source_url FROM public.project_references WHERE id=$1", [referenceF]))[0].source_url, null);
+  // A new file never comes as a row: the cloud stores it and picks its path (/files).
+  assert.match(mutationsError([{ table: "task_attachments", id: attachmentF, op: "insert", at, fields: { id: attachmentF, storage_path: referencePath } }]), /can't be sent/);
 });
 
 test("a desktop that names no tables gets only those Guidon Desktop 1.0.6 can apply", () => {
@@ -379,7 +415,7 @@ await test("forgetting a project removes its copy but keeps the organization", a
   await desktop.exec("BEGIN; SET LOCAL session_replication_role = replica");
   await forgetSyncedProject((text, params) => desktop.query(text, params), PROJECT, ORG);
   await desktop.exec("COMMIT");
-  for (const table of ["projects", "tasks", "task_comments", "project_board_columns", ...MODULE_TABLES]) {
+  for (const table of ["projects", "tasks", "task_comments", "project_board_columns", ...MODULE_TABLES, ...Object.keys(FILE_TABLES)]) {
     assert.equal((await rows(desktop, `SELECT count(*)::int AS n FROM public.${table}`))[0].n, 0, table);
   }
   assert.equal((await rows(desktop, "SELECT count(*)::int AS n FROM public.organizations WHERE id=$1", [ORG]))[0].n, 1);

@@ -12,6 +12,7 @@ import {
   uploadProjectReference as uploadStoredReference,
 } from "@/lib/storage/storage";
 import { STORAGE_BUCKETS } from "@/lib/storage/storage-constants";
+import { normalizeTags, normalizeUrl } from "@/lib/work/reference-fields";
 import { getOrgPlanLimits, isStorageLimitReached } from "@/lib/limits";
 import { tr } from "@/lib/i18n/server-errors";
 
@@ -42,24 +43,6 @@ async function withUrl(row: Row): Promise<ProjectReference> {
     url = null;
   }
   return { ...rest, tags: rest.tags ?? [], url };
-}
-
-/** Tags are free-form but normalized: trimmed, lowercased, de-duplicated, at most 12 of 40 chars. */
-function normalizeTags(tags: string[]): string[] {
-  const clean = tags.map((tag) => tag.trim().toLowerCase().slice(0, 40)).filter(Boolean);
-  return Array.from(new Set(clean)).slice(0, 12);
-}
-
-function normalizeUrl(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  if (!trimmed) return null;
-  try {
-    const url = new URL(trimmed);
-    // Rendered as a link - only web URLs, never javascript: or data:.
-    return url.protocol === "http:" || url.protocol === "https:" ? url.toString() : null;
-  } catch {
-    return null;
-  }
 }
 
 export async function loadReferences(
