@@ -1,0 +1,11 @@
+{
+  "name": "guidon-desktop-local-server",
+  "private": true,
+  "description": "Runtime dependencies the local Guidon server in Guidon Desktop adds to the Next standalone build (see launch.mjs, bundle.mjs).",
+  "type": "module",
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@electric-sql/pglite-socket": "0.3.4",
+    "pg": "^8.23.0"
+  }
+}

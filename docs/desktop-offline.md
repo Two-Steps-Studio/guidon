@@ -1,6 +1,6 @@
 # Guidon Desktop offline (local-first with cloud sync)
 
-Status: design, prototype validated (2026-12-15). Nothing here ships yet.
+Status: phase 1 (local runtime) built; phases 2-4 to come.
 
 Goal: Guidon Desktop works fully without a connection for everything that can work
 offline, still works against the cloud when online, and pushes changes made offline
@@ -36,18 +36,27 @@ Findings to carry into the real build:
 
 ### 1. Local runtime (desktop)
 
-Tauri starts a sidecar: a bundled Node binary running a small launcher
-(`desktop/local-server/launch.mjs`) that
+Tauri (`desktop/src-tauri/src/local.rs`) starts a sidecar: a bundled Node binary
+(`guidon-node`) running a small launcher (`desktop/local-server/launch.mjs`) that
 
-1. opens PGlite in the app data directory and serves it on a random localhost port,
+1. opens PGlite in the app data directory (`local/db`) and serves it on a free
+   localhost port,
 2. runs `scripts/migrate.mjs` against it (fast no-op when current),
-3. starts `.next/standalone/server.js` with `DATABASE_URL` pointing at it, local
-   storage (`STORAGE_PATH` in app data), local auth, a per-install `AUTH_SECRET`
-   kept in the OS keychain, and `GUIDON_DESKTOP_LOCAL=1`.
+3. starts `.next/standalone/server.js` on `127.0.0.1:47803` (another free port if
+   that one is taken) with `DATABASE_URL` pointing at it, local storage
+   (`local/storage`), local auth, a per-install `AUTH_SECRET` (`local/auth-secret`,
+   created on first run, next to the data it protects) and `GUIDON_DESKTOP_LOCAL=1`,
+4. prints `GUIDON_LOCAL_READY <url>` once `/api/health` answers, and closes the
+   database and exits when its stdin closes (Desktop quitting or crashing).
 
-The webview loads `http://127.0.0.1:<port>`. The existing "server URL" setting stays:
-a user can still point Desktop at the cloud or a self-hosted server and skip the
-local runtime entirely.
+A fresh install is ready in about 4 seconds. The webview loads that URL. With
+`GUIDON_DESKTOP_LOCAL` set, `src/proxy.ts` refuses any request whose `Host` isn't
+`APP_URL`'s, so a web page that rebinds its domain to 127.0.0.1 gets nothing.
+
+Settings has "Run Guidon on this computer" (only in builds that carry the server);
+switching restarts the app. Off by default until sync exists, so an existing user
+doesn't suddenly see an empty Guidon. `desktop/local-server/bundle.mjs` assembles the
+server, and the release workflow merges `tauri.local-server.conf.json` to ship it.
 
 ### 2. Identity
 
@@ -117,8 +126,9 @@ Each phase ships on its own and is useful on its own.
 
 ## Costs and risks
 
-- Installer grows by roughly the Node runtime plus the standalone build (tens of MB
-  compressed). Measure in phase 1; trim with `outputFileTracingExcludes`.
+- Installer grows by about 85 MB compressed (Node ~120 MB and the server ~160 MB
+  uncompressed, of which the module editor's Monaco is 47 MB). Source maps and
+  sharp builds for other platforms are already pruned.
 - PGlite is single-threaded: fine for one person's projects, not a server. Keep
   heavy queries (search, reports) measured on a large seeded project.
 - Two copies of the schema must stay compatible; the sync protocol version is the

@@ -261,6 +261,13 @@ export async function proxy(request: NextRequest) {
 }
 
 async function route(request: NextRequest) {
+  // Guidon Desktop's local server (desktop/local-server/launch.mjs) listens on
+  // 127.0.0.1, which any web page can reach by rebinding its own domain to
+  // that address - but it still sends its own Host, so only APP_URL's passes.
+  if (process.env.GUIDON_DESKTOP_LOCAL && request.headers.get('host') !== new URL(process.env.APP_URL ?? 'http://127.0.0.1').host) {
+    return new NextResponse('Forbidden', { status: 403 })
+  }
+
   const early = agentResponse(request)
   if (early) return early
 

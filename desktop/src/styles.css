@@ -380,3 +380,9 @@ button.primary:hover,
 #step-done[hidden] {
   display: none;
 }
+
+/* Only builds with the local server show the choice (settings.js). */
+#local-row[hidden],
+#local-hint[hidden] {
+  display: none;
+}

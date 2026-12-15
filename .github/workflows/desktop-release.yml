@@ -87,7 +87,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: desktop/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            desktop/package-lock.json
+            desktop/local-server/package-lock.json
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -98,6 +101,20 @@ jobs:
       - name: Install Tauri CLI
         working-directory: desktop
         run: npm ci
+
+      # The local Guidon server Desktop can run offline (docs/desktop-offline.md):
+      # the web app's standalone build, its embedded database and this
+      # runner's Node, assembled by bundle.mjs and added to the installer by
+      # tauri.local-server.conf.json. Built without NEXT_PUBLIC_* analytics or
+      # error-reporting keys, so the offline app reports nothing anywhere.
+      - name: Build the local Guidon server
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm ci --prefix desktop/local-server
+          node desktop/local-server/bundle.mjs
 
       - uses: tauri-apps/tauri-action@v0
         env:
@@ -113,6 +130,6 @@ jobs:
           prerelease: false
           # Updater artifacts (.sig + latest.json) only for releases - a plain
           # `tauri build` stays keyless for contributors (RELEASING.md).
-          args: --config '{"bundle":{"createUpdaterArtifacts":true}}'
+          args: --config src-tauri/tauri.local-server.conf.json --config '{"bundle":{"createUpdaterArtifacts":true}}'
           includeUpdaterJson: true
           updaterJsonPreferNsis: true

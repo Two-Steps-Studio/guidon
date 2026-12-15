@@ -14,7 +14,7 @@ use tauri::menu::MenuItem;
 use tauri::{AppHandle, Manager, Wry};
 use url::Url;
 
-use crate::store::stored_server_url;
+use crate::store::active_server_url;
 use crate::updater::check_for_updates;
 use crate::windows::{
     open_or_focus_plugins, open_or_focus_settings, open_or_focus_tasks, server_page,
@@ -61,7 +61,7 @@ pub(crate) fn run_desktop_action(app: &AppHandle, action: &str) {
 
 /// Show a page of the web app in the main window.
 fn open_in_main(app: &AppHandle, page: &str) {
-    let url = server_page(&stored_server_url(app), page);
+    let url = server_page(&active_server_url(app), page);
     if let Some(page) = app.get_webview("main") {
         let _ = page.navigate(url);
     }

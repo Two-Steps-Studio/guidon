@@ -17,6 +17,7 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             "get_server_url",
             "save_server_url",
+            "get_local_mode",
             "get_autostart_enabled",
             "set_autostart_enabled",
             "plugin_catalog",

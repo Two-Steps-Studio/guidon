@@ -21,11 +21,29 @@ npm run tauri build   # release build; installers land under
 
 See `RELEASING.md` for how to cut and publish a signed release.
 
+### With the local server (works offline)
+
+Release builds also carry a local Guidon server - the whole web app on an
+embedded database - that Settings can switch to ("Run Guidon on this
+computer"); see `docs/desktop-offline.md` (repo root). Builds without it,
+like the commands above, simply don't offer that choice. To include it:
+
+```bash
+npm run build                                   # at the repository root
+npm ci --prefix desktop/local-server
+node desktop/local-server/bundle.mjs            # -> src-tauri/local-server, src-tauri/binaries
+cd desktop && npm run tauri build -- --config src-tauri/tauri.local-server.conf.json
+```
+
+`src-tauri/src/local.rs` starts it (`local-server/launch.mjs`, run by the
+bundled `guidon-node`) with its data in the app data directory under
+`local/`, waits for it, and stops it when the app quits.
+
 ## Windows
 
 - **`main`** - loads a Guidon server URL directly (Guidon Cloud by
-  default, or a self-hosted instance chosen in Settings). No bundled
-  backend, no offline mode; see
+  default, a self-hosted instance chosen in Settings, or the local server
+  above when Settings turns it on); see
   `docs/superpowers/specs/2026-09-15-desktop-app-design.md` (repo root)
   for the full design and why. This window shows untrusted remote
   content and is granted zero Tauri API access (see
