@@ -6,8 +6,16 @@ import { AppShell } from "@/components/layout/app-shell";
 import { Button } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/data/current-user";
 import { dataClient } from "@/lib/data-client";
-import { cloudFetch, cloudServerUrl, getCloudAccount, isDesktopLocal, listSyncedProjects } from "@/lib/desktop-sync/desktop";
-import { setCloudProjectKept, syncCloudNow } from "./actions";
+import {
+  cloudFetch,
+  cloudServerUrl,
+  getCloudAccount,
+  isDesktopLocal,
+  listSyncIssues,
+  listSyncedProjects,
+  pendingCounts,
+} from "@/lib/desktop-sync/desktop";
+import { clearSyncIssues, setCloudProjectKept, syncCloudNow } from "./actions";
 
 export const metadata: Metadata = { title: "Cloud projects" };
 
@@ -25,10 +33,12 @@ const LINK_ERRORS = ["link_expired", "link_failed", "offline"] as const;
  */
 export default async function DesktopCloudPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   if (!isDesktopLocal()) notFound();
-  const [user, account, synced, t, format, { error }] = await Promise.all([
+  const [user, account, synced, pending, issues, t, format, { error }] = await Promise.all([
     getCurrentUser(),
     getCloudAccount(),
     listSyncedProjects(),
+    pendingCounts(),
+    listSyncIssues(),
     getTranslations("desktopCloud"),
     getFormatter(),
     searchParams,
@@ -96,6 +106,9 @@ export default async function DesktopCloudPage({ searchParams }: { searchParams:
                 <li key={project.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{project.name}</p>
+                    {(pending.get(project.id) ?? 0) > 0 && (
+                      <p className="text-xs text-muted-foreground">{t("pending", { count: pending.get(project.id) ?? 0 })}</p>
+                    )}
                     {row && (
                       <p className={row.last_error && row.last_error !== "offline" ? "text-xs text-destructive" : "text-xs text-muted-foreground"}>
                         {row.last_error === "offline"
@@ -119,6 +132,34 @@ export default async function DesktopCloudPage({ searchParams }: { searchParams:
               );
             })}
           </ul>
+        )}
+
+        {linked && issues.length > 0 && (
+          <section className="mt-8">
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2 className="text-sm font-semibold">{t("issuesTitle")}</h2>
+              <form action={clearSyncIssues}>
+                <Button type="submit" size="sm" variant="ghost">
+                  {t("issuesClear")}
+                </Button>
+              </form>
+            </div>
+            <p className="mb-3 text-xs text-muted-foreground">{t("issuesHint")}</p>
+            <ul className="divide-y rounded-xl border text-sm">
+              {issues.map((issue) => (
+                <li key={issue.id} className="p-4">
+                  <p className="font-medium">{issue.title ?? t("issueUntitled")}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {issue.kind === "conflict"
+                      ? t("issueConflict", { fields: issue.message })
+                      : issue.kind === "deleted"
+                        ? t("issueDeleted")
+                        : t("issueRejected", { message: issue.message })}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
         )}
       </div>
     </AppShell>

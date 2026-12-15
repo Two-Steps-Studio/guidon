@@ -25,7 +25,11 @@ async function localColumns(query: Query, tables: string[]): Promise<Map<string,
   return new Map(rows.map((row) => [row.table as string, row.columns as string[]]));
 }
 
-export async function applySyncPayload(query: Query, payload: SyncPayload): Promise<void> {
+/**
+ * `pending` (`table:id`, outbox.ts) are rows edited here and not yet in the
+ * cloud: left as they are, neither overwritten nor dropped as missing.
+ */
+export async function applySyncPayload(query: Query, payload: SyncPayload, pending: ReadonlySet<string> = new Set()): Promise<void> {
   const columns = await localColumns(query, [...SYNC_TABLES.map((table) => table.name), "profiles"]);
   const params = [payload.project_id, payload.organization_id];
   // Without its organization (a project-only member can't read it), the
@@ -39,7 +43,7 @@ export async function applySyncPayload(query: Query, payload: SyncPayload): Prom
   if (profileSql) await query(profileSql, [JSON.stringify(profiles)]);
 
   for (const table of SYNC_TABLES) {
-    const rows = payload.tables[table.name]?.rows ?? [];
+    const rows = (payload.tables[table.name]?.rows ?? []).filter((row) => !pending.has(`${table.name}:${keyOf(table, row)}`));
     const sql = rows.length ? upsertSql(table, rows, columns.get(table.name) ?? []) : null;
     if (sql) await query(sql, [JSON.stringify(rows)]);
   }
@@ -51,7 +55,8 @@ export async function applySyncPayload(query: Query, payload: SyncPayload): Prom
     if (!data || (table.scope === "organization" && !hasOrganization)) continue;
     // Small tables come whole; the others list every key. No list, no deletes.
     const keys = table.changed === null ? data.rows.map((row) => keyOf(table, row)) : data.keys;
-    if (keys) await query(deleteMissingSql(table), [...params, keys]);
+    const kept = [...pending].filter((key) => key.startsWith(`${table.name}:`)).map((key) => key.slice(table.name.length + 1));
+    if (keys) await query(deleteMissingSql(table), [...params, [...keys, ...kept]]);
   }
 }
 

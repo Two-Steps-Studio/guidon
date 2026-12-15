@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/data/current-user";
-import { getCloudAccount, isDesktopLocal, pullAll, setProjectSynced } from "@/lib/desktop-sync/desktop";
+import { dismissSyncIssues, getCloudAccount, isDesktopLocal, pullAll, setProjectSynced } from "@/lib/desktop-sync/desktop";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -27,4 +27,10 @@ export async function syncCloudNow(): Promise<void> {
   await assertLinkedUser();
   await pullAll();
   revalidatePath("/", "layout");
+}
+
+export async function clearSyncIssues(): Promise<void> {
+  await assertLinkedUser();
+  await dismissSyncIssues();
+  revalidatePath("/desktop/cloud");
 }

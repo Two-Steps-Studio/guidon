@@ -3,6 +3,8 @@ import "server-only";
 import { getPool } from "@/lib/db/pool";
 import { applySyncPayload, forgetSyncedProject, type Query } from "./apply";
 import { PROJECT_GONE, payloadError, sinceFor, type SyncPayload } from "./sync-tables";
+import { pendingKeys, readOutbox, settleOutbox } from "./outbox";
+import { MAX_MUTATIONS, type Mutation, type PushResult } from "./push-core";
 
 /**
  * Guidon Desktop's local server keeping cloud projects on the computer
@@ -124,6 +126,8 @@ export async function setProjectSynced(projectId: string, synced: boolean): Prom
     const { rows } = await run("SELECT organization_id FROM public.projects WHERE id = $1", [projectId]);
     if (rows[0]) await forgetSyncedProject(run, projectId, rows[0].organization_id as string);
     await run("DELETE FROM guidon_desktop.synced_projects WHERE project_id = $1", [projectId]);
+    await run("DELETE FROM guidon_desktop.outbox WHERE project_id = $1", [projectId]);
+    await run("DELETE FROM guidon_desktop.sync_issues WHERE project_id = $1", [projectId]);
   });
 }
 
@@ -145,12 +149,86 @@ async function inReplica(fn: (run: Query) => Promise<void>): Promise<void> {
 
 const TIMEOUT_MS = 60_000;
 
-export async function cloudFetch(account: Pick<CloudAccount, "server_url" | "api_key">, path: string): Promise<Response> {
+export async function cloudFetch(account: Pick<CloudAccount, "server_url" | "api_key">, path: string, body?: unknown): Promise<Response> {
   return fetch(`${account.server_url}${path}`, {
-    headers: { Authorization: `Bearer ${account.api_key}`, Accept: "application/json" },
+    method: body === undefined ? "GET" : "POST",
+    headers: {
+      Authorization: `Bearer ${account.api_key}`,
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
     signal: AbortSignal.timeout(TIMEOUT_MS),
     cache: "no-store",
   });
+}
+
+/** Local edits waiting to be sent, per project. */
+export async function pendingCounts(): Promise<Map<string, number>> {
+  const rows = await query<{ project_id: string; n: number }>(
+    "SELECT project_id::text, count(*)::int AS n FROM guidon_desktop.outbox GROUP BY project_id"
+  );
+  return new Map(rows.map((row) => [row.project_id, row.n]));
+}
+
+export interface SyncIssue {
+  id: string;
+  project_id: string;
+  kind: "rejected" | "conflict" | "deleted";
+  message: string;
+  title: string | null;
+  created_at: string;
+}
+
+export async function listSyncIssues(): Promise<SyncIssue[]> {
+  return query<SyncIssue>(
+    `SELECT id::text, project_id::text, kind, message, COALESCE(local->>'title', local->>'content', local->>'problem') AS title, created_at::text
+       FROM guidon_desktop.sync_issues ORDER BY id DESC LIMIT 50`
+  );
+}
+
+export async function dismissSyncIssues(): Promise<void> {
+  await query("DELETE FROM guidon_desktop.sync_issues");
+}
+
+/** Send one project's local edits, in batches. Returns an error, or null when the outbox is empty. */
+export async function pushProject(account: CloudAccount, projectId: string): Promise<string | null> {
+  for (;;) {
+    const client = await getPool().connect();
+    try {
+      const run: Query = (text, params) => client.query(text, params);
+      const batch = await readOutbox(run, projectId, MAX_MUTATIONS);
+      if (batch.entries.length === 0) return null;
+      const mutations = batch.mutations.filter((m): m is Mutation => m !== null);
+
+      let results: PushResult[] = [];
+      if (mutations.length) {
+        let response: Response;
+        try {
+          response = await cloudFetch(account, `/api/v1/sync/projects/${projectId}/push`, { mutations });
+        } catch {
+          return "offline";
+        }
+        if (response.status === 401) return "signed out";
+        const body = (await response.json().catch(() => null)) as { results?: PushResult[]; error?: string } | null;
+        if (!response.ok || !Array.isArray(body?.results)) return body?.error ?? `the server answered ${response.status}`;
+        results = body.results;
+      }
+
+      await client.query("BEGIN");
+      try {
+        await settleOutbox(run, projectId, batch, results);
+        await client.query("COMMIT");
+      } catch (error) {
+        await client.query("ROLLBACK").catch(() => {});
+        throw error;
+      }
+      // Answered only part of the batch: stop rather than send the rest again at once.
+      if (mutations.length && results.length < mutations.length) return "the server answered part of the changes";
+    } finally {
+      client.release();
+    }
+  }
 }
 
 async function recordAttempt(projectId: string, error: string | null): Promise<void> {
@@ -159,6 +237,17 @@ async function recordAttempt(projectId: string, error: string | null): Promise<v
 
 /** Bring one kept project up to date. Errors are stored on its row as well as returned. */
 export async function pullProject(account: CloudAccount, project: SyncedProject): Promise<string | null> {
+  // Local edits go up first, so the copy that comes back already has them.
+  const pushError = await pushProject(account, project.project_id);
+  if (pushError === "signed out") {
+    await query("UPDATE guidon_desktop.cloud_account SET needs_login = true");
+    return pushError;
+  }
+  if (pushError === "offline") {
+    await recordAttempt(project.project_id, pushError);
+    return pushError;
+  }
+  // Any other push error: the pull is still safe (edits waiting here are left alone), and the error stays shown.
   const since = sinceFor(project.last_now, project.last_full);
   let response: Response;
   try {
@@ -187,15 +276,15 @@ export async function pullProject(account: CloudAccount, project: SyncedProject)
   }
 
   await inReplica(async (run) => {
-    await applySyncPayload(run, payload);
+    await applySyncPayload(run, payload, await pendingKeys(run, project.project_id));
     await run(
       `UPDATE guidon_desktop.synced_projects
-          SET last_now = $2, last_full = CASE WHEN $3 THEN last_full ELSE $2 END, last_attempt = now(), last_error = NULL
+          SET last_now = $2, last_full = CASE WHEN $3 THEN last_full ELSE $2 END, last_attempt = now(), last_error = $4
         WHERE project_id = $1`,
-      [project.project_id, payload.now, payload.incremental]
+      [project.project_id, payload.now, payload.incremental, pushError]
     );
   });
-  return null;
+  return pushError;
 }
 
 let running: Promise<void> | null = null;

@@ -1,10 +1,7 @@
 # Guidon Desktop offline (local-first with cloud sync)
 
-Status: phases 1 (local runtime) and 2 (cloud link + pull) built; phases 3-4 to come.
-
-**Release note:** ship phase 2 to Desktop users only together with phase 3. Until
-push exists, a task created or edited locally in a kept cloud project is replaced
-or removed by the next pull.
+Status: phases 1-3 built (local runtime, cloud link + pull, push + conflicts);
+phase 4 to come.
 
 Goal: Guidon Desktop works fully without a connection for everything that can work
 offline, still works against the cloud when online, and pushes changes made offline
@@ -106,22 +103,23 @@ local server pulls every 5 minutes (`desktop.ts`, started from
 Covered: organizations, their members, projects, project members, board
 columns, priorities, label presets, tasks and subtasks, comments, attempts.
 
-**Push (desktop -> cloud).** Local triggers on the same tables write a local-only
-`sync_outbox` (mutation id, table, row id, changed fields, base `revision`,
-timestamp). The triggers skip rows written by the puller (guarded by a
-transaction-local `guidon.sync_apply` setting). A pusher sends outbox batches to
-`POST /api/v1/sync/push` with the mutation id as the `Idempotency-Key`; the server
-applies each one through the normal permission checks and RLS, as the signed-in
-user. Plan limits, permissions and validation are therefore enforced by the
-cloud exactly as for the web app.
+**Push (desktop -> cloud)** (built). Local triggers on tasks, comments and
+attempts (`src/db/desktop/002_outbox.sql`) record each edit to a kept project in
+`guidon_desktop.outbox`: one entry per row, with the row as the cloud last had
+it (`base`). Pulled writes skip the triggers (replica mode). Before each pull
+the local server sends the outbox to
+`POST /api/v1/sync/projects/<id>/push` (`push-core.ts`, `outbox.ts`), and the
+cloud writes each change as the signed-in person (`push-target.ts`), so RLS and
+the tables' checks decide. A pull never overwrites or drops a row whose edit is
+still waiting. shortcut: pushed edits are written directly, not through the
+task actions, so they leave no activity entry, notification or webhook.
 
-**Conflicts.** Field-level: a field changed only on one side wins without a
-question. A field changed on both sides since the base `revision`
-(`086_task_edit_revision.sql`) takes the later edit, and the overwritten value is
-recorded as an app change (`src/lib/work/app-changes-core.ts`) so it is visible
-and undoable instead of silently lost. Deletes win over edits. Rejected mutations
-(no permission, plan limit, row deleted) are shown in a "Sync issues" list with
-the local value kept.
+**Conflicts** (built). Field-level: a field the cloud still has at the
+desktop's base value takes the desktop's value. A field changed on both sides
+takes the later edit (the outbox's change time against the cloud row's
+`updated_at`). A row deleted on either side stays deleted. When the person's
+own edit lost, or the cloud refused it, `/desktop/cloud` lists it under "Sync
+notes" with the row as this computer had it.
 
 **Versioning.** Push/pull carry a sync protocol version and the schema migration
 number. A Desktop older than the cloud schema keeps working offline and asks for
@@ -141,7 +139,9 @@ at it.
    Online-only features are gated.
 2. **Cloud link + pull** (built). PKCE sign-in from Desktop, sync endpoint,
    full + incremental pull of the projects chosen on `/desktop/cloud`.
-3. **Push + conflicts** for tasks, subtasks, comments, labels, columns.
+3. **Push + conflicts** (built) for tasks, subtasks (with their labels), comments
+   and attempts. Board columns, priorities and label sets stay as the cloud has
+   them.
 4. **Everything else:** decisions, knowledge, roadmap, memory, whiteboard,
    then file attachments (metadata first, blobs uploaded in the background).
 

@@ -3347,7 +3347,7 @@
   },
   "desktopCloud": {
     "title": "Cloud projects",
-    "subtitle": "Keep a copy of your Guidon Cloud projects on this computer, so they open without internet. Copies refresh every few minutes while you are online.",
+    "subtitle": "Keep a copy of your Guidon Cloud projects on this computer and work on them without internet. Changes go both ways every few minutes while you are online.",
     "connect": "Connect to Guidon Cloud",
     "reconnect": "Sign in again",
     "notConnected": "Not connected to Guidon Cloud ({server}).",
@@ -3366,6 +3366,14 @@
       "link_failed": "Guidon Cloud did not accept the sign-in. Try again.",
       "offline": "Could not reach Guidon Cloud. Check your connection and try again."
     },
-    "signInWithCloud": "Sign in with your Guidon Cloud account"
+    "signInWithCloud": "Sign in with your Guidon Cloud account",
+    "pending": "{count, plural, one {# change} other {# changes}} waiting to be sent",
+    "issuesTitle": "Sync notes",
+    "issuesClear": "Clear",
+    "issuesHint": "What happened to changes made on this computer. This computer's version is not kept after you clear the list.",
+    "issueUntitled": "Untitled",
+    "issueConflict": "Someone changed {fields} in Guidon Cloud after you did here, so their version was kept.",
+    "issueDeleted": "Deleted in Guidon Cloud before your change reached it.",
+    "issueRejected": "Guidon Cloud didn't accept this change: {message}"
   }
 }

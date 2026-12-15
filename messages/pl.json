@@ -3347,7 +3347,7 @@
   },
   "desktopCloud": {
     "title": "Projekty z chmury",
-    "subtitle": "Trzymaj kopię projektów z Guidon Cloud na tym komputerze, żeby otwierały się bez internetu. Kopie odświeżają się co kilka minut, gdy jesteś online.",
+    "subtitle": "Trzymaj kopię projektów z Guidon Cloud na tym komputerze i pracuj nad nimi bez internetu. Zmiany przechodzą w obie strony co kilka minut, gdy jesteś online.",
     "connect": "Połącz z Guidon Cloud",
     "reconnect": "Zaloguj się ponownie",
     "notConnected": "Brak połączenia z Guidon Cloud ({server}).",
@@ -3366,6 +3366,14 @@
       "link_failed": "Guidon Cloud nie przyjął logowania. Spróbuj ponownie.",
       "offline": "Nie udało się połączyć z Guidon Cloud. Sprawdź internet i spróbuj ponownie."
     },
-    "signInWithCloud": "Zaloguj się kontem Guidon Cloud"
+    "signInWithCloud": "Zaloguj się kontem Guidon Cloud",
+    "pending": "{count, plural, one {# zmiana czeka} few {# zmiany czekają} other {# zmian czeka}} na wysłanie",
+    "issuesTitle": "Uwagi z synchronizacji",
+    "issuesClear": "Wyczyść",
+    "issuesHint": "Co się stało ze zmianami zrobionymi na tym komputerze. Po wyczyszczeniu listy wersja z tego komputera nie jest przechowywana.",
+    "issueUntitled": "Bez tytułu",
+    "issueConflict": "Ktoś zmienił {fields} w Guidon Cloud później niż Ty tutaj, więc została jego wersja.",
+    "issueDeleted": "Usunięte w Guidon Cloud, zanim dotarła tam Twoja zmiana.",
+    "issueRejected": "Guidon Cloud nie przyjął tej zmiany: {message}"
   }
 }
