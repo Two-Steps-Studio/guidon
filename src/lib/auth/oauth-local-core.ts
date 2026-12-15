@@ -136,8 +136,11 @@ export function codeChallengeFor(verifier: string): string {
   return base64url(createHash("sha256").update(verifier).digest());
 }
 
+/** Guidon Desktop signing in to its cloud server (src/app/auth/cloud), not a sign-in provider. */
+export const DESKTOP_CLOUD_STATE = "guidon-cloud";
+
 export interface OAuthState {
-  provider: LocalOAuthId;
+  provider: LocalOAuthId | typeof DESKTOP_CLOUD_STATE;
   /** Echoed by the provider and compared on return (CSRF). */
   state: string;
   verifier: string;
@@ -169,7 +172,7 @@ export function verifyOAuthState(value: string | undefined | null, secret: strin
   try {
     const state = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as OAuthState;
     if (typeof state.exp !== "number" || state.exp * 1000 < now) return null;
-    if (!LOCAL_OAUTH_IDS.includes(state.provider)) return null;
+    if (state.provider !== DESKTOP_CLOUD_STATE && !LOCAL_OAUTH_IDS.includes(state.provider)) return null;
     return state;
   } catch {
     return null;

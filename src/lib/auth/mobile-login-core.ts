@@ -19,6 +19,51 @@ export const MOBILE_KEY_SCOPES = [
 ] as const;
 
 /**
+ * Guidon Desktop signs in the same way (migration 126), back to its local
+ * server's callback on this computer: the key syncs a project both ways, so it
+ * gets every scope a person's own client can use - not reports:write (a game
+ * build's key) and never the mobile app's name, so it can't delete the account.
+ */
+export const DESKTOP_KEY_NAME = "Guidon Desktop";
+export const DESKTOP_KEY_SCOPES = [
+  "tasks:read",
+  "tasks:write",
+  "tasks:status",
+  "comments:write",
+  "attempts:write",
+  "project:read",
+  "project:write",
+] as const;
+export type LoginClient = "mobile" | "desktop";
+/** The only path a desktop code is sent to (src/app/auth/cloud/callback). */
+export const DESKTOP_CALLBACK_PATH = "/auth/cloud/callback";
+
+/**
+ * Where a desktop code may go: the desktop's own local server, which listens
+ * on 127.0.0.1 only (desktop/local-server/launch.mjs) - plain http, any port,
+ * this exact path, nothing else in the URL. Returns the normalized URL or null.
+ */
+export function desktopCallback(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 200) return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  const plain = !url.username && !url.password && !url.search && !url.hash;
+  const ok = url.protocol === "http:" && url.hostname === "127.0.0.1" && url.pathname === DESKTOP_CALLBACK_PATH && plain;
+  return ok ? url.toString() : null;
+}
+
+/** The key a redeemed code becomes, by the app that asked for it. */
+export function keyFor(client: LoginClient): { name: string; scopes: readonly string[] } {
+  return client === "desktop"
+    ? { name: DESKTOP_KEY_NAME, scopes: DESKTOP_KEY_SCOPES }
+    : { name: MOBILE_KEY_NAME, scopes: MOBILE_KEY_SCOPES };
+}
+
+/**
  * The mobile app's own key: the only API credential that may delete the
  * account (DELETE /api/v1/account). human_client is set by the server alone,
  * and the full app scope set rules out the other human_client keys - the
@@ -60,8 +105,8 @@ export function hashAuthCode(code: string): string {
 }
 
 /** The redirect back into the app, with the one-time code and the app's own state. */
-export function mobileRedirect(code: string, state: string): string {
-  const url = new URL(MOBILE_REDIRECT_URI);
+export function mobileRedirect(code: string, state: string, redirectUri: string = MOBILE_REDIRECT_URI): string {
+  const url = new URL(redirectUri);
   url.searchParams.set("code", code);
   url.searchParams.set("state", state);
   return url.toString();

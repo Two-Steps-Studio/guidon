@@ -83,7 +83,7 @@ export async function projectModuleCoverage({ page, context, origin, fixture, cl
     assert.equal(await sidebar.getByRole("link",{name:manifest.name,exact:true}).count(),0);
     const response = await page.goto(`${root}/extensions/package/${manifest.id}`);
     assert.ok([200,404].includes(response.status()),"Next streaming can retain HTTP 200 for notFound");
-    await page.getByRole("heading",{name:"404",exact:true}).waitFor();
+    await page.getByRole("heading",{name:"Page not found",exact:true}).waitFor();
     assert.equal(await page.getByText("Saved via dedicated page",{exact:true}).count(),0);
   } finally {
     await client.query("DELETE FROM project_module_packages WHERE project_id=$1 AND module_id = ANY($2)",[owner.projectId,[manifest.id,legacyId,content[1].id]]);

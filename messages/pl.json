@@ -156,6 +156,13 @@
       "allow": "Zezwól",
       "invalidTitle": "Nieprawidłowe żądanie",
       "invalidDescription": "Tę stronę otwiera aplikacja mobilna Guidon, nie wchodzi się na nią bezpośrednio. Jeśli wysłała Cię tu aplikacja, zacznij logowanie w niej od nowa."
+    },
+    "desktopLogin": {
+      "title": "Połącz Guidon Desktop",
+      "description": "Guidon Desktop na tym komputerze chce trzymać kopię Twoich projektów jako <b>{email}</b>, żebyś mógł pracować offline: czytać projekty i zadania, edytować je, zmieniać ich status i komentować. Zmiany zrobione offline trafią tutaj, gdy wrócisz do sieci.",
+      "allow": "Zezwól",
+      "invalidTitle": "Nieprawidłowe żądanie",
+      "invalidDescription": "Tę stronę otwiera Guidon Desktop, nie odwiedza się jej bezpośrednio. Jeśli aplikacja Cię tu wysłała, zacznij łączenie od nowa w aplikacji."
     }
   },
   "errors": {
@@ -230,6 +237,7 @@
     "agentBrief": "Brief dla agentów",
     "approvals": "Akceptacje",
     "desktopApp": "Guidon Desktop",
+    "desktopCloud": "Projekty z chmury",
     "desktopTasks": "Okno zadań",
     "desktopPlugins": "Zainstaluj pluginy do edytorów",
     "desktopSettings": "Ustawienia aplikacji",
@@ -3336,5 +3344,36 @@
         "body": "Przy starcie sprawdza nową wersję i pyta przed instalacją. Działa z Guidon Cloud albo z Twoim serwerem."
       }
     ]
+  },
+  "desktopCloud": {
+    "title": "Projekty z chmury",
+    "subtitle": "Trzymaj kopię projektów z Guidon Cloud na tym komputerze i pracuj nad nimi bez internetu. Zmiany przechodzą w obie strony co kilka minut, gdy jesteś online.",
+    "connect": "Połącz z Guidon Cloud",
+    "reconnect": "Zaloguj się ponownie",
+    "notConnected": "Brak połączenia z Guidon Cloud ({server}).",
+    "connectedAs": "Połączono jako {email}",
+    "needsLogin": "Guidon Cloud wylogował ten komputer. Zaloguj się ponownie, żeby kopie były aktualne.",
+    "syncNow": "Synchronizuj teraz",
+    "keep": "Trzymaj na tym komputerze",
+    "remove": "Usuń z tego komputera",
+    "lastSync": "Aktualne na {time}",
+    "waiting": "Czeka na pierwszą kopię",
+    "lastError": "Ostatnia synchronizacja nie powiodła się: {message}",
+    "noProjects": "Nie masz jeszcze projektów w Guidon Cloud.",
+    "offline": "Guidon Cloud jest teraz niedostępny. Projekty trzymane tutaj nadal działają.",
+    "errors": {
+      "link_expired": "Logowanie trwało za długo albo zostało otwarte dwa razy. Spróbuj ponownie.",
+      "link_failed": "Guidon Cloud nie przyjął logowania. Spróbuj ponownie.",
+      "offline": "Nie udało się połączyć z Guidon Cloud. Sprawdź internet i spróbuj ponownie."
+    },
+    "signInWithCloud": "Zaloguj się kontem Guidon Cloud",
+    "pending": "{count, plural, one {# zmiana czeka} few {# zmiany czekają} other {# zmian czeka}} na wysłanie",
+    "issuesTitle": "Uwagi z synchronizacji",
+    "issuesClear": "Wyczyść",
+    "issuesHint": "Co się stało ze zmianami zrobionymi na tym komputerze. Po wyczyszczeniu listy wersja z tego komputera nie jest przechowywana.",
+    "issueUntitled": "Bez tytułu",
+    "issueConflict": "Ktoś zmienił {fields} w Guidon Cloud później niż Ty tutaj, więc została jego wersja.",
+    "issueDeleted": "Usunięte w Guidon Cloud, zanim dotarła tam Twoja zmiana.",
+    "issueRejected": "Guidon Cloud nie przyjął tej zmiany: {message}"
   }
 }

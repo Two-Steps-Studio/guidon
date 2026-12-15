@@ -174,7 +174,8 @@ fn app_webview(
 
 /// Runs before the page's own scripts on every page load in the app's
 /// windows (top frame only):
-/// - marks the document (`html[data-desktop]`) so the web app's CSS can
+/// - marks the document (`html[data-desktop]`, plus `data-desktop-local` on
+///   the local server - local.rs) so the web app's CSS can
 ///   drop website-only chrome (globals.css);
 /// - sends the marketing home page (e.g. after signing out) to the
 ///   dashboard, which itself sends a signed-out person to sign in;
@@ -204,7 +205,10 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
     return;
   }}
   // The script can run before <html> exists (WebView2, Chromium).
-  function mark() {{ document.documentElement.dataset.desktop = "1"; }}
+  function mark() {{
+    document.documentElement.dataset.desktop = "1";
+    if ({local}) document.documentElement.dataset.desktopLocal = "1";
+  }}
   if (document.documentElement) mark();
   else new MutationObserver(function (_, observer) {{
     if (document.documentElement) {{ mark(); observer.disconnect(); }}
@@ -227,6 +231,7 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
         origin = quoted(&origin),
         base = quoted(&base),
         nav_keys = !cfg!(target_os = "windows"),
+        local = crate::local::running_url() == Some(server),
     )
 }
 

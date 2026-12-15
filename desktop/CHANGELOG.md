@@ -5,6 +5,15 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.6
+
+- **Your Guidon Cloud projects, offline.** With **Run Guidon on this
+  computer** on, **Cloud projects** in the account menu connects to your
+  Guidon Cloud account and keeps the projects you pick on this computer.
+  Work on their tasks, comments and attempts without internet; changes go
+  both ways every few minutes once you're online. When someone changed the
+  same thing in the cloud later, their version stays and the page tells you.
+
 ## 1.0.5
 
 - **Guidon on your computer, offline.** Settings has a new choice, **Run

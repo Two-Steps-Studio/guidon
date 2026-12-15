@@ -6,7 +6,8 @@ import { apiRoute } from "@/lib/api/api-route";
 
 /**
  * POST { code, code_verifier } -> { api_key, email, name }: the second half
- * of the mobile app's sign-in (lib/auth/mobile-login.ts). Unauthenticated by
+ * of the mobile app's and Guidon Desktop's sign-in (lib/auth/mobile-login.ts);
+ * the code decides which app's key it becomes. Unauthenticated by
  * nature - the one-time code and the PKCE verifier are the credentials.
  * Capped per client address so codes can't be guessed in bulk (they're 256
  * random bits anyway).

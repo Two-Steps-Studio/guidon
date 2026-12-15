@@ -37,6 +37,7 @@ copy("public");
 copy("scripts/migrate.mjs");
 copy("src/db/migrations");
 copy("src/db/bootstrap");
+copy("src/db/desktop");
 cpSync(path.join(HERE, "node_modules"), path.join(OUT, "node_modules"), { recursive: true });
 cpSync(path.join(HERE, "launch.mjs"), path.join(OUT, "launch.mjs"));
 

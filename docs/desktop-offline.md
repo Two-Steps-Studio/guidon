@@ -1,6 +1,7 @@
 # Guidon Desktop offline (local-first with cloud sync)
 
-Status: phase 1 (local runtime) built; phases 2-4 to come.
+Status: phases 1-3 built (local runtime, cloud link + pull, push + conflicts);
+phase 4 to come.
 
 Goal: Guidon Desktop works fully without a connection for everything that can work
 offline, still works against the cloud when online, and pushes changes made offline
@@ -61,13 +62,22 @@ server, and the release workflow merges `tauri.local-server.conf.json` to ship i
 ### 2. Identity
 
 - **Local only:** first launch creates a local account, works forever offline.
-- **Linked to the cloud:** the user signs in once while online through the existing
-  mobile PKCE flow (`src/lib/auth/mobile-login-core.ts`). The local profile is
-  created with the **same user id** as the cloud account, so every synced row's
-  `created_by`/assignee ids mean the same thing on both sides and RLS policies
-  apply unchanged locally.
-- A local-only account can be linked later: its projects are uploaded as new
-  cloud projects on the first sync.
+- **Linked to the cloud** (built): "Connect to Guidon Cloud" on `/desktop/cloud`,
+  or "Sign in with your Guidon Cloud account" on the local login page, runs the
+  mobile PKCE flow extended for Desktop: the local server (`src/app/auth/cloud`)
+  sends the window to the cloud's `/auth/desktop-login`, which hands a one-time
+  code back to `http://127.0.0.1:<port>/auth/cloud/callback` only
+  (`desktopCallback`). The code becomes a human key named "Guidon Desktop"
+  (migration 126 records which app asked). OAuth tokens are not used: they are
+  agent-tier, and `agentGate` would refuse them on human-only routes.
+- The local account takes the **same user id** as the cloud account, so copied
+  rows (assignee, author, membership) mean the same person and RLS applies
+  unchanged. A local account made before linking keeps its projects: the cloud
+  identity joins its organizations and projects with the same roles.
+- The linked person has no local password, so the local server's session lasts a
+  year instead of 30 days (`session-cookie.ts`); online, the cloud sign-in works
+  again at any time. shortcut: a local password for the linked account would
+  remove the yearly expiry; add it if anyone stays offline that long.
 
 ### 3. Sync
 
@@ -76,29 +86,40 @@ the user chose to keep offline. Every primary key is already a client-generatabl
 UUID and task references (`guidon#xxxx`) are id prefixes, so rows created offline
 need no renumbering.
 
-**Pull (cloud -> desktop).** A new migration adds `sync_changes`
-(`id bigserial`, `project_id`, `table_name`, `row_id`, `op`, `changed_at`), fed by
-`AFTER` triggers on the synced tables. `GET /api/v1/sync/changes?project_id=&since=`
-returns the current rows (read through `withUser`, so RLS decides what comes back)
-plus tombstones for deletes, with a cursor. The first sync of a project is a
-snapshot.
+**Pull (cloud -> desktop)** (built, no cloud migration).
+`GET /api/v1/sync/projects/<id>?since=` (`src/lib/desktop-sync/sync-source.ts`)
+reads one project through the caller's RLS: tables with an `updated_at` or
+`created_at` send rows changed since `since` plus every key (so deletes show up
+as missing keys); small tables (project, members, columns, priorities, labels)
+are sent whole. The desktop asks with its last `now` minus 10 minutes of overlap
+and takes a full copy once a day. It validates the payload
+(`src/lib/desktop-sync/sync-tables.ts`) and applies it in one transaction with
+`session_replication_role = replica` (`apply.ts`), which skips local triggers
+and foreign keys, and will keep pulled writes out of the push outbox. A 404
+means the project is gone or no longer shared: the local copy is removed. The
+local server pulls every 5 minutes (`desktop.ts`, started from
+`instrumentation.ts`); its bookkeeping lives in the desktop-only schema
+`guidon_desktop` (`src/db/desktop`, run by `launch.mjs` after the migrations).
+Covered: organizations, their members, projects, project members, board
+columns, priorities, label presets, tasks and subtasks, comments, attempts.
 
-**Push (desktop -> cloud).** Local triggers on the same tables write a local-only
-`sync_outbox` (mutation id, table, row id, changed fields, base `revision`,
-timestamp). The triggers skip rows written by the puller (guarded by a
-transaction-local `guidon.sync_apply` setting). A pusher sends outbox batches to
-`POST /api/v1/sync/push` with the mutation id as the `Idempotency-Key`; the server
-applies each one through the normal permission checks and RLS, as the signed-in
-user. Plan limits, permissions and validation are therefore enforced by the
-cloud exactly as for the web app.
+**Push (desktop -> cloud)** (built). Local triggers on tasks, comments and
+attempts (`src/db/desktop/002_outbox.sql`) record each edit to a kept project in
+`guidon_desktop.outbox`: one entry per row, with the row as the cloud last had
+it (`base`). Pulled writes skip the triggers (replica mode). Before each pull
+the local server sends the outbox to
+`POST /api/v1/sync/projects/<id>/push` (`push-core.ts`, `outbox.ts`), and the
+cloud writes each change as the signed-in person (`push-target.ts`), so RLS and
+the tables' checks decide. A pull never overwrites or drops a row whose edit is
+still waiting. shortcut: pushed edits are written directly, not through the
+task actions, so they leave no activity entry, notification or webhook.
 
-**Conflicts.** Field-level: a field changed only on one side wins without a
-question. A field changed on both sides since the base `revision`
-(`086_task_edit_revision.sql`) takes the later edit, and the overwritten value is
-recorded as an app change (`src/lib/work/app-changes-core.ts`) so it is visible
-and undoable instead of silently lost. Deletes win over edits. Rejected mutations
-(no permission, plan limit, row deleted) are shown in a "Sync issues" list with
-the local value kept.
+**Conflicts** (built). Field-level: a field the cloud still has at the
+desktop's base value takes the desktop's value. A field changed on both sides
+takes the later edit (the outbox's change time against the cloud row's
+`updated_at`). A row deleted on either side stays deleted. When the person's
+own edit lost, or the cloud refused it, `/desktop/cloud` lists it under "Sync
+notes" with the row as this computer had it.
 
 **Versioning.** Push/pull carry a sync protocol version and the schema migration
 number. A Desktop older than the cloud schema keeps working offline and asks for
@@ -116,9 +137,11 @@ at it.
 1. **Local runtime.** Sidecar + launcher + Tauri wiring + installer changes in
    `desktop-release.yml`. Result: Desktop works fully offline as a local-only Guidon.
    Online-only features are gated.
-2. **Cloud link + pull.** PKCE sign-in from Desktop, `sync_changes` migration and
-   endpoint, snapshot + incremental pull of chosen projects (read-only replica).
-3. **Push + conflicts** for tasks, subtasks, comments, labels, columns.
+2. **Cloud link + pull** (built). PKCE sign-in from Desktop, sync endpoint,
+   full + incremental pull of the projects chosen on `/desktop/cloud`.
+3. **Push + conflicts** (built) for tasks, subtasks (with their labels), comments
+   and attempts. Board columns, priorities and label sets stay as the cloud has
+   them.
 4. **Everything else:** decisions, knowledge, roadmap, memory, whiteboard,
    then file attachments (metadata first, blobs uploaded in the background).
 

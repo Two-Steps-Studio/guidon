@@ -11,13 +11,14 @@
 // cleanly and no orphan keeps the port.
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { PGlite } from "@electric-sql/pglite";
 import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import pg from "pg";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOST = "127.0.0.1";
@@ -116,6 +117,17 @@ Object.assign(process.env, {
 
 try {
   await run(path.join(HERE, "scripts", "migrate.mjs"), process.env);
+  // The desktop's own tables (src/db/desktop), never part of a server's schema.
+  const desktopSql = path.join(HERE, "src", "db", "desktop");
+  const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    for (const file of readdirSync(desktopSql).filter((name) => name.endsWith(".sql")).sort()) {
+      await client.query(readFileSync(path.join(desktopSql, file), "utf8"));
+    }
+  } finally {
+    await client.end();
+  }
   await import(pathToFileURL(path.join(HERE, "server.js")).href);
   await waitForHealth(url);
 } catch (error) {
