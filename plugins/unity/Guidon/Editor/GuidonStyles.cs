@@ -191,6 +191,7 @@ namespace Guidon.Tasks.Editor
             header.style.paddingTop = 10f;
             header.style.paddingBottom = 10f;
             header.style.marginBottom = 8f;
+            header.style.flexShrink = 0;
             SetBorderColor(header, BorderColor);
             header.style.borderBottomWidth = 1f;
         }
@@ -221,6 +222,7 @@ namespace Guidon.Tasks.Editor
             SetBorderRadius(card, 8f); // rounded-lg
             SetPadding(card, 10f); // site uses p-3 (12px)
             card.style.marginBottom = 8f;
+            card.style.flexShrink = 0; // a card is as tall as its text; the column scrolls instead
             card.style.opacity = dragging ? 0.45f : 1f;
         }
 

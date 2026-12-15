@@ -90,7 +90,7 @@
 
   function details() {
     const task = state.tasks.find((t) => t.id === state.selectedTaskId);
-    if (!task) return `<aside class="details"><span class="muted">Click a card to open it here. Drag cards between columns to change their status.</span></aside>`;
+    if (!task) return `<aside class="details empty"><span class="muted">Click a card to open it here. Drag cards between columns to change their status.</span></aside>`;
     if (edit.id !== task.id) {
       edit = { id: task.id, title: task.title, description: task.description ?? "", priority: task.priority || "medium", due: (task.due_date ?? "").slice(0, 10), subtask: "", comment: "" };
     }

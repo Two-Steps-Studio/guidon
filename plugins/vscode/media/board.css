@@ -27,7 +27,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--text-muted); }
 .small { font-size: 11px; }
 
-.toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.toolbar button, .toolbar select { white-space: nowrap; }
 .brand { color: var(--primary); font-weight: 700; font-size: 16px; margin-right: 4px; }
 .spacer { flex: 1; }
 
@@ -86,3 +87,10 @@ textarea { resize: vertical; width: 100%; }
 .comment { border: 1px solid var(--border); background: var(--column); border-radius: 8px; padding: 8px 10px; }
 .comment p { margin: 4px 0 0; white-space: pre-wrap; word-break: break-word; }
 .actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+/* A narrow panel (the sidebar, a split editor): the board gets the full width and an open task shows above it. */
+@media (max-width: 760px) {
+  .layout { flex-direction: column; align-items: stretch; }
+  .details { flex: none; order: -1; position: static; max-height: none; }
+  .details.empty { display: none; }
+  .column { flex-basis: min(272px, calc(100vw - 60px)); }
+}
