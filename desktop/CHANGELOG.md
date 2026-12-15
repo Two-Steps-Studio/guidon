@@ -5,13 +5,16 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
-## 1.0.4
+## 1.0.5
 
 - **Guidon on your computer, offline.** Settings has a new choice, **Run
   Guidon on this computer**: the whole app then runs inside Desktop with
   its own database, no connection needed. Those projects are separate
   from your Guidon Cloud account for now - syncing them is coming next.
   AI, GitHub and other connected features need a server.
+
+## 1.0.4
+
 - **The Tasks window no longer stays on the sign-in page.** A Tasks
   window first opened while signed out kept showing sign-in after you
   signed in from the main window; it now reloads when you open it again.
