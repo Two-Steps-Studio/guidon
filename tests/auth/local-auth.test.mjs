@@ -176,7 +176,9 @@ async function testSessionCookies() {
   const tamperedPayload = `${payloadPart}x.${sigPart}`;
   check("zmieniony payload odrzucony", (await verifySessionCookie(tamperedPayload, AUTH_SECRET)) === null);
 
-  const tamperedSig = `${payloadPart}.${sigPart.slice(0, -2)}xx`;
+  // Change the first character: the last base64url character carries only
+  // 4 bits, so swapping it could decode to the same bytes (a rare false fail).
+  const tamperedSig = `${payloadPart}.${sigPart[0] === "A" ? "B" : "A"}${sigPart.slice(1)}`;
   check("zmieniony podpis odrzucony", (await verifySessionCookie(tamperedSig, AUTH_SECRET)) === null);
 
   check("zly sekret odrzucony", (await verifySessionCookie(cookie, OTHER_SECRET)) === null);
