@@ -788,7 +788,7 @@ dependencies = [
 
 [[package]]
 name = "desktop"
-version = "1.0.6"
+version = "1.0.7"
 dependencies = [
  "gtk",
  "open",
