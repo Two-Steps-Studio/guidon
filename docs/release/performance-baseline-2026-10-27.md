@@ -11,8 +11,11 @@ Guidon task `40e24352` ([QA][P1] Performance i regresja dużych projektów).
   projects, with 100, 1000 and 3000 tasks. Statuses and priorities are
   mixed, about 30% of tasks are done, and 1% of titles contain the word
   "needle" for search. The script removes all of it afterwards.
-- **Repeats:** 5 runs per metric, one warm-up for the board. Times are
-  reported as p50 and p95 in ms.
+- **Repeats:** 5 runs per metric, one warm-up for the board. Search gets one
+  warm-up and 20 runs since 2026-12-16: with 5,
+  p95 was simply the slowest run, and one slow moment on a shared runner
+  failed the 3000-task search budget on PRs that didn't touch search. Times
+  are reported as p50 and p95 in ms.
 - **Not measured:** Supabase Cloud (no staging, per the 2026-10-25
   constraint), which adds network latency between Vercel and the database.
 

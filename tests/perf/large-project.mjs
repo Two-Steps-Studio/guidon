@@ -20,6 +20,11 @@ const budgets = argument("budgets") ? JSON.parse(readFileSync(argument("budgets"
 const SIZES = (argument("sizes", "100,1000,3000")).split(",").map(Number);
 const RUNS = Number(argument("runs", "5"));
 const PARALLEL = 20;
+// With 5 runs a "p95" is the slowest run, so one slow moment on a shared runner
+// failed the budget. Search takes milliseconds and goes through the session, so
+// it gets 20 runs after one warm-up: p95 is then the 19th of 20. (Not the API-key
+// reads: more of them would spend the key's rate limit the parallel writes need.)
+const SEARCH_RUNS = Math.max(RUNS, 20);
 assert.ok(process.env.DATABASE_URL, "DATABASE_URL is required (a disposable database)");
 assert.ok(["127.0.0.1", "localhost"].includes(new URL(origin).hostname), "Performance seeding runs only against a local app");
 
@@ -121,7 +126,8 @@ try {
 
     // Search (session): a word in 1% of titles.
     const search = [];
-    for (let run = 0; run < RUNS; run++) search.push((await timed(async () => { const response = await context.request.get(`${origin}/api/v1/search?q=needle&project_id=${project}`); assert.equal(response.status(), 200); }))[0]);
+    await context.request.get(`${origin}/api/v1/search?q=needle&project_id=${project}`);
+    for (let run = 0; run < SEARCH_RUNS; run++) search.push((await timed(async () => { const response = await context.request.get(`${origin}/api/v1/search?q=needle&project_id=${project}`); assert.equal(response.status(), 200); }))[0]);
     entry.searchMs = summarize(search);
 
     // Parallel writes: PARALLEL updates at once, all must succeed.
