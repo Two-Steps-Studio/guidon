@@ -149,3 +149,5 @@ server. Revoke it on the website if you lose a machine.
   the arrows and the status dropdown replace it. For the same reason there's
   no reordering within a column.
 - No editing of assignees or tags.
+- No dither background or site-styled dropdowns like the other plugins:
+  Blender panels draw with the theme's own colours and widgets only.

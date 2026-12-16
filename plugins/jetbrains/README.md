@@ -108,6 +108,9 @@ without TLS; the end-to-end test against a real local instance caught it.
 
 ## How it was verified
 
+**Dither backdrop and dropdowns** (added later): `Components.kt` compiled with the Kotlin 2.0 compiler that ships with Gradle against stubs of `JBColor`, `JBUI` and `AllIcons`, and `DitherViewport` plus a styled combo box were rendered in Swing under Xvfb (Metal look-and-feel, so the closed combo box there isn't the IDE's). The `GuidonPanel.kt` and `MoodboardPanel.kt` call sites were not compiled.
+
+
 The IntelliJ Platform SDK couldn't be downloaded where this was written, so
 `./gradlew buildPlugin` has **not** been run. What was done instead:
 

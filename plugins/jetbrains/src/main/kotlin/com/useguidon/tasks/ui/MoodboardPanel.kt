@@ -73,6 +73,7 @@ class MoodboardPanel(private val project: Project, private val isDisposed: () ->
             override fun removeUpdate(e: DocumentEvent) = applyFilter()
             override fun changedUpdate(e: DocumentEvent) = applyFilter()
         })
+        styleSelect(tagCombo, { it.orEmpty() })
         tagCombo.addActionListener { if (!suppressTagEvents) applyFilter() }
         val openWeb = javax.swing.JButton("Open in Browser").apply {
             toolTipText = "Add images on the Guidon website"

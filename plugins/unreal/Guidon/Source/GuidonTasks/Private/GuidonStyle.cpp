@@ -1,6 +1,10 @@
 #include "GuidonStyle.h"
 
+#include "Brushes/SlateImageBrush.h"
+#include "Brushes/SlateNoResource.h"
 #include "Brushes/SlateRoundedBoxBrush.h"
+#include "Interfaces/IPluginManager.h"
+#include "Styling/AppStyle.h"
 #include "Styling/CoreStyle.h"
 
 FLinearColor GuidonStyle::Hex(const TCHAR* InHex)
@@ -17,6 +21,8 @@ FLinearColor GuidonStyle::MutedText() { return Hex(TEXT("#8b93a1")); }
 FLinearColor GuidonStyle::Accent() { return Hex(TEXT("#4d8dff")); }
 FLinearColor GuidonStyle::Destructive() { return Hex(TEXT("#f87171")); }
 FLinearColor GuidonStyle::MutedBackground() { return Hex(TEXT("#16191f")); } // --color-muted (dark)
+FLinearColor GuidonStyle::Popover() { return Hex(TEXT("#14171c")); }
+FLinearColor GuidonStyle::PopoverHover() { return Hex(TEXT("#1c1f26")); }
 
 bool GuidonStyle::TryParseHex(const FString& InHex, FLinearColor& OutColor)
 {
@@ -131,6 +137,66 @@ const FSlateBrush* GuidonStyle::DividerBrush()
 {
 	static const FSlateRoundedBoxBrush Brush(Border(), 0.f);
 	return &Brush;
+}
+
+const FSlateBrush* GuidonStyle::DitherBrush()
+{
+	// scripts/plugin-dither.mjs writes this one already 3x (the site's pixel size): Slate filters brushes bilinearly.
+	static const TUniquePtr<FSlateBrush> Brush = []() -> TUniquePtr<FSlateBrush>
+	{
+		const TSharedPtr<IPlugin> Plugin = IPluginManager::Get().FindPlugin(TEXT("Guidon"));
+		if (!Plugin.IsValid())
+		{
+			return MakeUnique<FSlateNoResource>(); // plain background
+		}
+		return MakeUnique<FSlateImageBrush>(Plugin->GetBaseDir() / TEXT("Resources/dither-dark.png"), FVector2D(2562.f, 1440.f));
+	}();
+	return Brush.Get();
+}
+
+const FComboBoxStyle& GuidonStyle::ComboBox()
+{
+	static const FComboBoxStyle Style = []()
+	{
+		FComboBoxStyle Combo = FAppStyle::Get().GetWidgetStyle<FComboBoxStyle>("ComboBox");
+		FComboButtonStyle Button = Combo.ComboButtonStyle;
+		Button.SetButtonStyle(FButtonStyle(Button.ButtonStyle)
+			.SetNormal(FSlateRoundedBoxBrush(WindowBackground(), 8.f, Border(), 1.f))
+			.SetHovered(FSlateRoundedBoxBrush(WindowBackground(), 8.f, Hex(TEXT("#2f343e")), 1.f))
+			.SetPressed(FSlateRoundedBoxBrush(WindowBackground(), 8.f, Accent(), 1.f))
+			.SetNormalForeground(Text())
+			.SetHoveredForeground(Text())
+			.SetPressedForeground(Text())
+			.SetNormalPadding(FMargin(10.f, 6.f))
+			.SetPressedPadding(FMargin(10.f, 6.f)));
+		Button.SetMenuBorderBrush(FSlateRoundedBoxBrush(Popover(), 8.f, Border(), 1.f));
+		Button.SetMenuBorderPadding(FMargin(4.f));
+		Combo.SetComboButtonStyle(Button);
+		Combo.SetMenuRowPadding(FMargin(8.f, 6.f));
+		return Combo;
+	}();
+	return Style;
+}
+
+const FTableRowStyle& GuidonStyle::ComboRow()
+{
+	static const FTableRowStyle Style = []()
+	{
+		const FSlateRoundedBoxBrush Hover(PopoverHover(), 4.f);
+		const FSlateNoResource None;
+		return FTableRowStyle(FAppStyle::Get().GetWidgetStyle<FTableRowStyle>("ComboBox.Row"))
+			.SetEvenRowBackgroundBrush(None)
+			.SetOddRowBackgroundBrush(None)
+			.SetEvenRowBackgroundHoveredBrush(Hover)
+			.SetOddRowBackgroundHoveredBrush(Hover)
+			.SetActiveBrush(Hover)
+			.SetActiveHoveredBrush(Hover)
+			.SetInactiveBrush(Hover)
+			.SetInactiveHoveredBrush(Hover)
+			.SetTextColor(Text())
+			.SetSelectedTextColor(Text());
+	}();
+	return Style;
 }
 
 const FButtonStyle& GuidonStyle::PrimaryButton()

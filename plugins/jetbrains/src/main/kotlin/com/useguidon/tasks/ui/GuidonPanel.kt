@@ -19,7 +19,6 @@ import com.useguidon.tasks.core.PriorityOption
 import com.useguidon.tasks.core.Vocabulary
 import java.awt.BorderLayout
 import java.awt.CardLayout
-import java.awt.Component
 import java.awt.Cursor
 import java.awt.Dimension
 import java.awt.FlowLayout
@@ -42,13 +41,11 @@ import java.awt.event.MouseEvent
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.swing.Box
 import javax.swing.BoxLayout
-import javax.swing.DefaultListCellRenderer
 import javax.swing.JButton
 import javax.swing.JCheckBox
 import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JLabel
-import javax.swing.JList
 import javax.swing.JPanel
 import javax.swing.JScrollPane
 import javax.swing.JSplitPane
@@ -274,10 +271,7 @@ class GuidonPanel(private val project: Project) : JPanel(BorderLayout()), Dispos
     // --- layout ------------------------------------------------------------------
 
     private fun buildHeader(): JComponent {
-        projectCombo.renderer = object : DefaultListCellRenderer() {
-            override fun getListCellRendererComponent(list: JList<*>?, value: Any?, index: Int, selected: Boolean, focus: Boolean): Component =
-                super.getListCellRendererComponent(list, (value as? GuidonProject)?.name ?: "Pick a project", index, selected, focus)
-        }
+        styleSelect(projectCombo, { it?.name ?: "Pick a project" })
         projectCombo.addActionListener {
             if (suppressComboEvents) return@addActionListener
             (projectCombo.selectedItem as? GuidonProject)?.let { selectProject(it.id) }
@@ -365,7 +359,10 @@ class GuidonPanel(private val project: Project) : JPanel(BorderLayout()), Dispos
     }
 
     private fun buildBoardArea(): JComponent {
-        val boardScroll = JScrollPane(JPanel(BorderLayout()).apply { add(boardPanel, BorderLayout.WEST) }).apply {
+        boardPanel.isOpaque = false
+        val boardScroll = JScrollPane().apply {
+            viewport = DitherViewport()
+            setViewportView(JPanel(BorderLayout()).apply { isOpaque = false; add(boardPanel, BorderLayout.WEST) })
             border = JBUI.Borders.empty()
             horizontalScrollBarPolicy = ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED
             verticalScrollBar.unitIncrement = JBUI.scale(16)
@@ -586,7 +583,9 @@ class GuidonPanel(private val project: Project) : JPanel(BorderLayout()), Dispos
         val statusOptions = columns.map { it.status }.let { if (task.status in it) it else it + task.status }
         val statusCombo = JComboBox(statusOptions.toTypedArray()).apply {
             selectedItem = task.status
-            renderer = labelRenderer { status -> columns.find { it.status == status }?.label ?: Vocabulary.statusLabel(status) }
+            styleSelect(this, { status -> columns.find { it.status == status }?.label ?: Vocabulary.statusLabel(status.orEmpty()) }) { status ->
+                GuidonColors.status(status, columns.find { it.status == status }?.color.orEmpty())
+            }
             // Applied immediately, like dragging the card - Save is for the text fields.
             addActionListener { (selectedItem as? String)?.let { moveTask(task.id, it) } }
         }
@@ -594,7 +593,9 @@ class GuidonPanel(private val project: Project) : JPanel(BorderLayout()), Dispos
         val priorityOptions = priorities.map { it.key }.let { if (editPriority in it) it else it + editPriority }
         val priorityCombo = JComboBox(priorityOptions.toTypedArray()).apply {
             selectedItem = editPriority
-            renderer = labelRenderer { Vocabulary.priorityLabel(it, priorities) }
+            styleSelect(this, { Vocabulary.priorityLabel(it.orEmpty(), priorities) }) {
+                GuidonColors.priority(it, Vocabulary.priorityColor(it, priorities))
+            }
             addActionListener { (selectedItem as? String)?.let { editPriority = it } }
         }
         form.row(JPanel(GridLayout(1, 2, JBUI.scale(8), 0)).apply {
@@ -679,11 +680,6 @@ class GuidonPanel(private val project: Project) : JPanel(BorderLayout()), Dispos
         detailsPanel.add(form, BorderLayout.CENTER)
         detailsPanel.revalidate()
         detailsPanel.repaint()
-    }
-
-    private fun labelRenderer(label: (String) -> String) = object : DefaultListCellRenderer() {
-        override fun getListCellRendererComponent(list: JList<*>?, value: Any?, index: Int, selected: Boolean, focus: Boolean): Component =
-            super.getListCellRendererComponent(list, (value as? String)?.let(label) ?: "", index, selected, focus)
     }
 
     // --- actions -------------------------------------------------------------------

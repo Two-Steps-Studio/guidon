@@ -9,6 +9,8 @@
   let reportsOnly = Boolean(vscode.getState()?.reportsOnly);
   /** Details edit buffers - survive re-renders, reset when another task opens. */
   let edit = { id: "", title: "", description: "", priority: "medium", due: "", subtask: "", comment: "" };
+  /** The open dropdown's id (f-project / f-status / f-priority), kept across re-renders. */
+  let openMenu = "";
 
   const STATUS_COLOR = { backlog: "--text-muted", todo: "--info", in_progress: "--warning", ai_working: "--info", review: "--primary", done: "--success" };
   /** Built-in priorities keep their theme colours (--p-<key> in board.css) unless the project set its own. */
@@ -18,6 +20,33 @@
   const post = (type, data = {}) => vscode.postMessage({ type, ...data });
   const cap = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
   const ref = (id) => "guidon#" + id.slice(0, 8).toLowerCase();
+
+  const CHEVRON = `<svg class="dd-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>`;
+  const CHECK = `<svg class="dd-check" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>`;
+
+  /**
+   * The website's Select instead of a native <select>, whose open list VS Code
+   * draws in the OS style. items: { value, label, color? } - color draws a dot.
+   */
+  function dropdown(id, label, items, value) {
+    const current = items.find((i) => i.value === value) ?? items[0];
+    const open = openMenu === id;
+    const dot = (i) => (i?.color ? `<span class="dot" style="background:${esc(i.color)}"></span>` : "");
+    return `<div class="dd ${open ? "open" : ""}" data-dd="${id}">
+      <button type="button" class="dd-trigger" id="${id}" data-action="dd" aria-label="${esc(label)}" aria-haspopup="listbox" aria-expanded="${open}">${dot(current)}<span class="dd-label">${esc(current?.label ?? "")}</span>${CHEVRON}</button>
+      ${open ? `<ul class="dd-menu" role="listbox" aria-label="${esc(label)}">${items.map((i) => `<li role="option" tabindex="-1" aria-selected="${i.value === current?.value}" data-action="dd-pick" data-value="${esc(i.value)}">${dot(i)}<span>${esc(i.label)}</span>${CHECK}</li>`).join("")}</ul>` : ""}
+    </div>`;
+  }
+
+  /** A choice from a dropdown: what a native select's change event did. */
+  function choose(id, value) {
+    openMenu = "";
+    if (id === "f-project") post("selectProject", { id: value });
+    if (id === "f-status") post("move", { id: state.selectedTaskId, status: value });
+    if (id === "f-priority") edit.priority = value;
+    render();
+    document.getElementById(id)?.focus();
+  }
 
   function preview(description) {
     for (const raw of String(description ?? "").split("\n")) {
@@ -107,8 +136,8 @@
         <button class="btn ghost" data-action="branch" title="Create and check out a branch for this task">New branch</button></div>
       <label>Title</label><input id="f-title" value="${esc(edit.title)}">
       <div class="row">
-        <div><label>Status</label><select id="f-status">${options.map((s) => `<option value="${esc(s)}" ${s === task.status ? "selected" : ""}>${esc(label(s))}</option>`).join("")}</select></div>
-        <div><label>Priority</label><select id="f-priority">${priorities.map((p) => `<option value="${esc(p)}" ${p === edit.priority ? "selected" : ""}>${esc(priorityLabel(p))}</option>`).join("")}</select></div>
+        <div><label>Status</label>${dropdown("f-status", "Status", options.map((s) => ({ value: s, label: label(s), color: columnColor(state.columns.find((c) => c.status === s) ?? { status: s }) })), task.status)}</div>
+        <div><label>Priority</label>${dropdown("f-priority", "Priority", priorities.map((p) => ({ value: p, label: priorityLabel(p), color: priorityColor(p) })), edit.priority)}</div>
       </div>
       <label>Due date</label><input id="f-due" placeholder="YYYY-MM-DD" value="${esc(edit.due)}">
       <label>Description (Markdown)</label><textarea id="f-description" rows="7">${esc(edit.description)}</textarea>
@@ -142,7 +171,7 @@
         </div></div>`;
     } else {
       app.innerHTML = `<div class="toolbar"><span class="brand">Guidon</span>
-          <select id="f-project">${state.projects.map((p) => `<option value="${esc(p.id)}" ${p.id === state.projectId ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+          ${state.projects.length ? dropdown("f-project", "Project", state.projects.map((p) => ({ value: p.id, label: p.name })), state.projectId) : ""}
           <button class="btn" data-action="refresh">Refresh</button><button class="btn" data-action="moodboard">Moodboard</button>
           <button class="btn ${reportsOnly ? "primary" : ""}" data-action="reports" title="Show only bug reports from your website and games">${reportsOnly ? "All Tasks" : "Reports"}</button><button class="btn" data-action="browser">Open in Browser</button>
           ${state.busy ? `<span class="muted">Loading…</span>` : ""}<span class="spacer"></span>
@@ -159,6 +188,7 @@
       }
     }
     document.getElementById("new-task")?.focus();
+    if (openMenu) /** @type {HTMLElement|null} */ (document.querySelector(`[data-dd="${openMenu}"] li[aria-selected="true"]`))?.focus();
   }
 
   // --- events (delegated, so they survive re-renders) ---------------------------
@@ -166,6 +196,8 @@
     const target = /** @type {HTMLElement} */ (e.target);
     const actionEl = /** @type {HTMLElement|null} */ (target.closest("[data-action]"));
     const cardEl = /** @type {HTMLElement|null} */ (target.closest(".card"));
+    // A click anywhere else closes an open dropdown.
+    if (openMenu && !target.closest(`[data-dd="${openMenu}"]`)) { openMenu = ""; render(); }
     if (!actionEl && cardEl) return post("select", { id: cardEl.dataset.task });
     if (!actionEl) return;
     const id = state?.selectedTaskId;
@@ -180,6 +212,8 @@
         vscode.setState({ ...(vscode.getState() ?? {}), reportsOnly });
         return render();
       case "dismiss": return post("dismissError");
+      case "dd": openMenu = openMenu === actionEl.id ? "" : actionEl.id; return render();
+      case "dd-pick": return choose(actionEl.closest(".dd")?.getAttribute("data-dd") ?? "", actionEl.dataset.value ?? "");
       case "add": addingIn = addingIn === actionEl.dataset.status ? "" : actionEl.dataset.status ?? ""; return render();
       case "open": return post("select", { id: actionEl.dataset.task });
       case "copy-ref": return post("copyRef", { id });
@@ -192,9 +226,6 @@
 
   document.addEventListener("change", (e) => {
     const el = /** @type {HTMLInputElement} */ (e.target);
-    if (el.id === "f-project") return post("selectProject", { id: el.value });
-    if (el.id === "f-status") return post("move", { id: state.selectedTaskId, status: el.value });
-    if (el.id === "f-priority") edit.priority = el.value;
     if (el.dataset.action === "toggle") post("move", { id: el.dataset.task, status: el.checked ? doneStatus() : openStatus() });
   });
 
@@ -206,6 +237,19 @@
 
   document.addEventListener("keydown", (e) => {
     const el = /** @type {HTMLInputElement} */ (e.target);
+    // Dropdown keys, as on the website: arrows move, Enter/Space picks, Escape closes.
+    const dd = el.closest?.(".dd");
+    if (dd) {
+      const id = dd.getAttribute("data-dd") ?? "";
+      const items = /** @type {HTMLElement[]} */ ([...dd.querySelectorAll("li")]);
+      const at = items.indexOf(/** @type {any} */ (el));
+      if (e.key === "Escape" && openMenu) { e.preventDefault(); openMenu = ""; render(); document.getElementById(id)?.focus(); return; }
+      if ((e.key === "ArrowDown" || e.key === "ArrowUp") && !openMenu) { e.preventDefault(); openMenu = id; return render(); }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); items[Math.max(0, Math.min(items.length - 1, at + (e.key === "ArrowDown" ? 1 : -1)))]?.focus(); return; }
+      if ((e.key === "Enter" || e.key === " ") && at >= 0) { e.preventDefault(); return choose(id, items[at].dataset.value ?? ""); }
+      if (e.key === "Tab" && openMenu) { openMenu = ""; render(); }
+      return;
+    }
     if (el.id === "new-task") {
       if (e.key === "Enter" && el.value.trim()) { post("create", { title: el.value.trim(), status: el.dataset.status }); addingIn = ""; }
       if (e.key === "Escape") { addingIn = ""; render(); }

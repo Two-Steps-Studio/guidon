@@ -118,6 +118,9 @@ accepts loopback redirects today.)
 
 ## Verified
 
+**Dither backdrop and dropdowns** (added later): rendered in Chromium with the real webview script in dark and light. The project, status and priority dropdowns are the site's Select (custom list, since a native `<select>` opens an OS-drawn menu); checked with the mouse and keyboard (arrows, Enter, Escape, Tab, click outside). Not yet seen inside a real VS Code window.
+
+
 VS Code itself couldn't be downloaded where this was written, so the
 extension hasn't been run inside a real VS Code window yet. What was done
 instead:

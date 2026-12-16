@@ -9,6 +9,8 @@ body.vscode-light {
   --danger: #dc2626; --danger-bg: #fef2f2;
   --info: #2563eb; --warning: #d97706; --success: #059669;
   --p-low: #64748b; --p-medium: #2563eb; --p-high: #d97706; --p-critical: #dc2626;
+  --popover: #ffffff; --accent: #f1f5f9; --shadow: rgba(15, 23, 42, .12);
+  --dither: url(dither-light.png);
 }
 body, body.vscode-dark, body.vscode-high-contrast {
   --bg: #0b0d10; --column: #101317; --card: #101317; --card-hover: #16191f;
@@ -18,16 +20,22 @@ body, body.vscode-dark, body.vscode-high-contrast {
   --danger: #f87171; --danger-bg: #2a1215;
   --info: #60a5fa; --warning: #fbbf24; --success: #34d399;
   --p-low: #8b93a1; --p-medium: #60a5fa; --p-high: #fbbf24; --p-critical: #f87171;
+  --popover: #14171c; --accent: #1c1f26; --shadow: rgba(0, 0, 0, .5);
+  --dither: url(dither-dark.png);
 }
+/* High contrast keeps a plain background: the pattern would cost contrast there. */
+body.vscode-high-contrast { --dither: none; }
 body.vscode-light { --bg: #ffffff; }
 
 * { box-sizing: border-box; }
-body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--vscode-font-family, system-ui, sans-serif); font-size: 13px; }
+/* The website's dither pattern (scripts/plugin-dither.mjs): one pixel per cell, shown 3x and pixel-sharp behind everything. */
+body { margin: 0; padding: 0; min-height: 100vh; background: var(--bg) var(--dither) 0 0 / 2562px 1440px no-repeat fixed; image-rendering: pixelated; color: var(--text); font-family: var(--vscode-font-family, system-ui, sans-serif); font-size: 13px; }
 button, input, select, textarea { font: inherit; color: inherit; }
 .muted { color: var(--text-muted); }
 .small { font-size: 11px; }
 
-.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid var(--border); background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.toolbar .dd { width: 200px; }
 .toolbar button, .toolbar select { white-space: nowrap; }
 .brand { color: var(--primary); font-weight: 700; font-size: 16px; margin-right: 4px; }
 .spacer { flex: 1; }
@@ -44,6 +52,25 @@ button, input, select, textarea { font: inherit; color: inherit; }
 select, input, textarea { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; outline: none; }
 select:focus, input:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
 textarea { resize: vertical; width: 100%; }
+img, .card, .column, .details { image-rendering: auto; }
+
+/* Dropdowns: the website's Select (src/components/ui/select.tsx) - a bordered
+   trigger with a chevron, and a menu with a check on the current option. */
+.dd { position: relative; min-width: 0; }
+.dd-trigger { display: flex; align-items: center; gap: 8px; width: 100%; height: 32px; padding: 0 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; text-align: left; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+.dd-trigger:hover, .dd.open .dd-trigger { background: color-mix(in srgb, var(--accent) 60%, var(--bg)); border-color: var(--border-hover); }
+.dd-trigger:focus-visible { outline: none; border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.dd-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dd-chevron, .dd-check { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+.dd.open .dd-chevron { transform: rotate(180deg); }
+.dd-menu { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; min-width: 100%; max-height: 288px; overflow-y: auto; margin: 0; padding: 4px; list-style: none; background: var(--popover); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); animation: dd-in 120ms ease-out; }
+.dd-menu li { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap; outline: none; }
+.dd-menu li > span:not(.dot) { flex: 1; }
+.dd-menu li:hover, .dd-menu li:focus { background: var(--accent); }
+.dd-menu li[aria-selected="true"] { font-weight: 600; }
+.dd-menu li:not([aria-selected="true"]) .dd-check { visibility: hidden; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .dd-menu { animation: none; } }
 
 .error { margin: 10px 14px 0; padding: 8px 12px; border: 1px solid var(--danger); background: var(--danger-bg); color: var(--danger); border-radius: 6px; display: flex; gap: 8px; align-items: center; }
 .error span { flex: 1; }

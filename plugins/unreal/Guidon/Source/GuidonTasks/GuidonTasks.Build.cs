@@ -25,6 +25,8 @@ public class GuidonTasks : ModuleRules
 			// Reports" writes its UGuidonReportsSettings.
 			"GuidonReports",
 			"DeveloperSettings",
+			// IPluginManager: where the plugin's Resources/ (dither backdrop) live.
+			"Projects",
 		});
 	}
 }

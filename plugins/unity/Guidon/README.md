@@ -269,6 +269,8 @@ would also have to allow your game's origin (CORS).
 
 ### Verified
 
+- **Dither backdrop and dropdowns** (added later): not compiled - no Unity or C# compiler was available. `GuidonStyles.StyleRoot` adds the backdrop as a point-filtered `Image` behind each window; dropdown triggers get the site's Select look, the opened list stays Unity's own menu.
+
 - The runtime part compiles with no errors against Unity 2021.3's engine
   reference assemblies (mono `mcs`). It has **not** been run inside the
   Unity player.
