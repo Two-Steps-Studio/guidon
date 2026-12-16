@@ -19,7 +19,15 @@ export type SyncScope =
   /** `project_id` (projects: `id`). */
   | "project"
   /** `task_id` of one of the project's tasks. */
-  | "task";
+  | "task"
+  /** `board_id` of one of the project's whiteboards. */
+  | "board";
+
+/** The child scopes: the column naming the parent, and the parent's table (synced before them). */
+export const PARENT_SCOPES = {
+  task: { column: "task_id", table: "tasks" },
+  board: { column: "board_id", table: "whiteboards" },
+} as const;
 
 export interface SyncTable {
   name: string;
@@ -46,9 +54,38 @@ export const SYNC_TABLES: readonly SyncTable[] = [
   { name: "tasks", key: ["id"], scope: "project", changed: "updated_at" },
   { name: "task_comments", key: ["id"], scope: "task", changed: "updated_at" },
   { name: "task_attempts", key: ["id"], scope: "task", changed: "created_at" },
+  // No updated_at: small, sent whole.
+  { name: "technologies", key: ["id"], scope: "project", changed: null },
+  { name: "context_sources", key: ["id"], scope: "project", changed: "updated_at" },
+  { name: "context_decisions", key: ["id"], scope: "project", changed: "updated_at" },
+  { name: "project_memory", key: ["id"], scope: "project", changed: "updated_at" },
+  { name: "roadmap_phases", key: ["id"], scope: "project", changed: "updated_at" },
+  { name: "whiteboards", key: ["id"], scope: "project", changed: "updated_at" },
+  { name: "whiteboard_elements", key: ["id"], scope: "board", changed: "updated_at" },
+  { name: "whiteboard_edges", key: ["id"], scope: "project", changed: "updated_at" },
+  // Links between any of the above: last, and never edited, only made and removed.
+  { name: "context_relations", key: ["id"], scope: "project", changed: "created_at" },
 ];
 
-/** A late-committing transaction's rows carry its start time; re-read this far back. */
+/**
+ * What a request that names no tables gets: the tables Guidon Desktop up to
+ * 1.0.6 knows (it refuses a payload with any other). Newer desktops send
+ * `?tables=` with every name in SYNC_TABLES.
+ */
+const FIRST_TABLES = new Set([
+  "organizations", "organization_members", "projects", "project_members", "project_board_columns",
+  "project_task_priorities", "project_label_presets", "tasks", "task_comments", "task_attempts",
+]);
+
+/** The tables a pull asked for (`?tables=`, comma-separated), in SYNC_TABLES order; unknown names are ignored. */
+export function tablesFor(requested: string | null): readonly SyncTable[] {
+  const names = requested === null ? FIRST_TABLES : new Set(requested.split(","));
+  return SYNC_TABLES.filter((table) => names.has(table.name));
+}
+
+/** The `tables` a desktop sends: every table it can apply. */
+export const SYNC_TABLE_NAMES = SYNC_TABLES.map((table) => table.name).join(",");
+
 /**
  * The sync endpoint's 404 body when the project is gone or no longer shared.
  * Only this drops the desktop's copy: a plain 404 (a server without the
@@ -56,6 +93,7 @@ export const SYNC_TABLES: readonly SyncTable[] = [
  */
 export const PROJECT_GONE = "Project not found.";
 
+/** A late-committing transaction's rows carry its start time; re-read this far back. */
 export const SYNC_OVERLAP_MS = 10 * 60 * 1000;
 /** A full copy now and then heals anything an incremental pull could miss. */
 export const FULL_SYNC_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -110,8 +148,11 @@ export function payloadError(value: unknown, projectId: string): string | null {
   if (!Array.isArray(payload.profiles)) return "no profiles";
 
   const known = new Map(SYNC_TABLES.map((table) => [table.name, table]));
-  const tasks = payload.tables.tasks;
-  const taskIds = new Set<unknown>([...(tasks?.keys ?? []), ...(tasks?.rows ?? []).map((row) => row?.id)]);
+  const idsOf = (name: string) => {
+    const data = payload.tables?.[name];
+    return new Set<unknown>([...(data?.keys ?? []), ...(data?.rows ?? []).map((row) => row?.id)]);
+  };
+  const parentIds = { task: idsOf("tasks"), board: idsOf("whiteboards") };
   for (const [name, data] of Object.entries(payload.tables)) {
     const table = known.get(name);
     if (!table) return `unknown table ${name}`;
@@ -120,7 +161,7 @@ export function payloadError(value: unknown, projectId: string): string | null {
       return `${name}: bad keys`;
     }
     for (const row of data.rows) {
-      const error = rowError(table, row, payload as SyncPayload, taskIds);
+      const error = rowError(table, row, payload as SyncPayload, parentIds);
       if (error) return `${name}: ${error}`;
     }
   }
@@ -131,7 +172,7 @@ export function payloadError(value: unknown, projectId: string): string | null {
   return null;
 }
 
-function rowError(table: SyncTable, row: unknown, payload: SyncPayload, taskIds: Set<unknown>): string | null {
+function rowError(table: SyncTable, row: unknown, payload: SyncPayload, parentIds: Record<keyof typeof PARENT_SCOPES, Set<unknown>>): string | null {
   if (!row || typeof row !== "object" || Array.isArray(row)) return "bad row";
   const record = row as Row;
   if (Object.keys(record).some((column) => !IDENTIFIER_RE.test(column))) return "bad column";
@@ -143,8 +184,8 @@ function rowError(table: SyncTable, row: unknown, payload: SyncPayload, taskIds:
   } else if (table.scope === "project") {
     const project = table.name === "projects" ? record.id : record.project_id;
     if (project !== payload.project_id) return "row of another project";
-  } else if (!taskIds.has(record.task_id)) {
-    return "row of a task outside the project";
+  } else if (!parentIds[table.scope].has(record[PARENT_SCOPES[table.scope].column])) {
+    return `row of a ${table.scope} outside the project`;
   }
   return null;
 }
@@ -181,11 +222,12 @@ ON CONFLICT (${table.key.map(quote).join(", ")}) ${conflict}`;
  */
 export function deleteMissingSql(table: SyncTable): string {
   const key = table.key.length === 1 ? `${quote(table.key[0])}::text` : `concat_ws(':', ${table.key.map(quote).join(", ")})`;
-  const scope = {
-    organization: table.name === "organizations" ? `"id" = $2` : `"organization_id" = $2`,
-    project: table.name === "projects" ? `"id" = $1` : `"project_id" = $1`,
-    task: `"task_id" IN (SELECT "id" FROM public."tasks" WHERE "project_id" = $1)`,
-  }[table.scope];
+  const scope =
+    table.scope === "organization"
+      ? table.name === "organizations" ? `"id" = $2` : `"organization_id" = $2`
+      : table.scope === "project"
+        ? table.name === "projects" ? `"id" = $1` : `"project_id" = $1`
+        : `${quote(PARENT_SCOPES[table.scope].column)} IN (SELECT "id" FROM public.${quote(PARENT_SCOPES[table.scope].table)} WHERE "project_id" = $1)`;
   // $1/$2 are referenced in every statement so the parameter list is the same.
   return `DELETE FROM public.${quote(table.name)} WHERE ${scope} AND $1::uuid IS NOT NULL AND $2::uuid IS NOT NULL AND NOT (${key} = ANY($3::text[]))`;
 }

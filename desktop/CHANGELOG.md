@@ -5,6 +5,14 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.7
+
+- **More of your cloud projects offline.** Kept Guidon Cloud projects now
+  also bring their decisions, knowledge, memory, roadmap, tech stack and
+  whiteboard to this computer, and what you change there offline goes back
+  to the cloud once you're online, the same way tasks do. File attachments
+  still need a connection.
+
 ## 1.0.6
 
 - **Your Guidon Cloud projects, offline.** With **Run Guidon on this

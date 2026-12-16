@@ -20,6 +20,10 @@ export interface PushTable {
   insert: readonly string[];
   /** Columns an edit may change. */
   update: readonly string[];
+  /** Who made a row is whoever sends it, never what the desktop says: RLS doesn't check it. */
+  author?: string;
+  /** A column naming who set a flag (`verified_by` for `verified`): the sender when the flag is set, else cleared. */
+  stamps?: Readonly<Record<string, string>>;
 }
 
 const TASK_FIELDS = [
@@ -27,13 +31,54 @@ const TASK_FIELDS = [
   "estimated_hours", "actual_hours", "sort_order", "parent_task_id", "recurrence_rule", "recurrence_interval",
 ] as const;
 const ATTEMPT_FIELDS = ["problem", "approach", "outcome", "result", "failure_reason", "files_changed", "related_pr_url", "agent"] as const;
+const TECHNOLOGY_FIELDS = ["name", "icon_slug", "version", "category", "description", "sort_order"] as const;
+const SOURCE_FIELDS = ["source_type", "source_id", "title", "content", "url"] as const;
+const DECISION_FIELDS = ["title", "description", "decision_type", "status", "made_at", "alternatives", "impact", "source_type", "source_id"] as const;
+const MEMORY_FIELDS = ["content", "memory_type", "source_id", "verified", "verified_at", "confidence", "needs_review"] as const;
+const PHASE_FIELDS = ["name", "description", "start_date", "planned_end_date", "actual_end_date", "status", "completion_percentage", "sort_order"] as const;
+const ELEMENT_FIELDS = ["type", "x", "y", "width", "height", "content", "parent_id"] as const;
+const EDGE_FIELDS = ["source_id", "target_id", "label", "type"] as const;
 
-/** Parents first: a comment's task reaches the cloud before the comment. */
+/**
+ * Parents first: a comment's task, a memory's source, a note's board reach
+ * the cloud before them; links between rows go last.
+ */
 export const PUSH_TABLES: Readonly<Record<string, PushTable>> = {
-  tasks: { insert: ["id", "project_id", "created_by", "recurred_from", ...TASK_FIELDS], update: TASK_FIELDS },
-  task_comments: { insert: ["id", "task_id", "author_id", "content"], update: ["content"] },
-  task_attempts: { insert: ["id", "task_id", "created_by", ...ATTEMPT_FIELDS], update: ATTEMPT_FIELDS },
+  tasks: { insert: ["id", "project_id", "recurred_from", ...TASK_FIELDS], update: TASK_FIELDS, author: "created_by" },
+  task_comments: { insert: ["id", "task_id", "content"], update: ["content"], author: "author_id" },
+  task_attempts: { insert: ["id", "task_id", ...ATTEMPT_FIELDS], update: ATTEMPT_FIELDS, author: "created_by" },
+  technologies: { insert: ["id", "project_id", ...TECHNOLOGY_FIELDS], update: TECHNOLOGY_FIELDS },
+  context_sources: { insert: ["id", "project_id", ...SOURCE_FIELDS], update: SOURCE_FIELDS, author: "author" },
+  // made_by is who recorded the decision (decisions/actions.ts).
+  context_decisions: { insert: ["id", "project_id", ...DECISION_FIELDS], update: DECISION_FIELDS, author: "made_by" },
+  project_memory: {
+    insert: ["id", "project_id", ...MEMORY_FIELDS],
+    update: MEMORY_FIELDS,
+    author: "created_by",
+    stamps: { verified_by: "verified" },
+  },
+  roadmap_phases: { insert: ["id", "project_id", ...PHASE_FIELDS], update: PHASE_FIELDS, author: "created_by" },
+  whiteboards: { insert: ["id", "project_id", "name"], update: ["name"] },
+  whiteboard_elements: { insert: ["id", "board_id", ...ELEMENT_FIELDS], update: ELEMENT_FIELDS },
+  whiteboard_edges: { insert: ["id", "project_id", "board_id", ...EDGE_FIELDS], update: EDGE_FIELDS },
+  // project_id is set by the cloud from the source row (migration 011).
+  context_relations: {
+    insert: ["id", "project_id", "source_type", "source_id", "target_type", "target_id", "relation_type", "metadata"],
+    update: [],
+    author: "created_by",
+  },
 };
+
+/** The columns the cloud sets itself on a write of `fields`: the author on insert, stamps for the flags written. */
+export function stampedFields(table: string, op: "insert" | "update", fields: Row, userId: string): Row {
+  const spec = PUSH_TABLES[table];
+  const out: Row = { ...fields };
+  if (op === "insert" && spec.author) out[spec.author] = userId;
+  for (const [column, flag] of Object.entries(spec.stamps ?? {})) {
+    if (flag in fields) out[column] = fields[flag] ? userId : null;
+  }
+  return out;
+}
 
 export interface Mutation {
   table: string;
@@ -114,7 +159,8 @@ export function mutationsError(value: unknown): string | null {
     if (typeof m.at !== "string" || !Number.isFinite(Date.parse(m.at))) return `${at}: bad time.`;
     if (m.op === "delete") continue;
     if (m.op !== "insert" && m.op !== "update") return `${at}: bad op.`;
-    const allowed = m.op === "insert" ? table.insert : table.update;
+    // The author is accepted (desktops up to 1.0.6 send it) and then replaced by the sender.
+    const allowed: readonly (string | undefined)[] = m.op === "insert" ? [...table.insert, table.author] : table.update;
     for (const part of [m.fields, m.op === "update" ? m.base : {}]) {
       if (!part || typeof part !== "object" || Array.isArray(part)) return `${at}: bad fields.`;
       const extra = Object.keys(part).find((field) => !allowed.includes(field));

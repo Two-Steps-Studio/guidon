@@ -37,11 +37,14 @@ DECLARE
   pid uuid;
   existing text;
 BEGIN
-  IF TG_TABLE_NAME = 'tasks' THEN
+  IF r ? 'project_id' THEN
     pid := (r->>'project_id')::uuid;
-  ELSE
+  ELSIF r ? 'task_id' THEN
     -- Gone with its task (cascade): the cloud's delete of the task takes it too.
     SELECT project_id INTO pid FROM public.tasks WHERE id = (r->>'task_id')::uuid;
+  ELSE
+    -- A whiteboard note; likewise gone with its board.
+    SELECT project_id INTO pid FROM public.whiteboards WHERE id = (r->>'board_id')::uuid;
   END IF;
   IF pid IS NULL OR NOT EXISTS (SELECT 1 FROM guidon_desktop.synced_projects WHERE project_id = pid) THEN
     RETURN NULL;
@@ -64,12 +67,17 @@ BEGIN
   RETURN NULL;
 END $$;
 
-DROP TRIGGER IF EXISTS guidon_desktop_capture ON public.tasks;
-CREATE TRIGGER guidon_desktop_capture AFTER INSERT OR UPDATE OR DELETE ON public.tasks
-  FOR EACH ROW EXECUTE FUNCTION guidon_desktop.capture_change();
-DROP TRIGGER IF EXISTS guidon_desktop_capture ON public.task_comments;
-CREATE TRIGGER guidon_desktop_capture AFTER INSERT OR UPDATE OR DELETE ON public.task_comments
-  FOR EACH ROW EXECUTE FUNCTION guidon_desktop.capture_change();
-DROP TRIGGER IF EXISTS guidon_desktop_capture ON public.task_attempts;
-CREATE TRIGGER guidon_desktop_capture AFTER INSERT OR UPDATE OR DELETE ON public.task_attempts
-  FOR EACH ROW EXECUTE FUNCTION guidon_desktop.capture_change();
+-- The tables push-core.ts's PUSH_TABLES sends.
+DO $$
+DECLARE t text;
+BEGIN
+  FOREACH t IN ARRAY ARRAY[
+    'tasks', 'task_comments', 'task_attempts', 'technologies', 'context_sources', 'context_decisions',
+    'project_memory', 'roadmap_phases', 'whiteboards', 'whiteboard_elements', 'whiteboard_edges', 'context_relations'
+  ] LOOP
+    EXECUTE format('DROP TRIGGER IF EXISTS guidon_desktop_capture ON public.%I', t);
+    EXECUTE format(
+      'CREATE TRIGGER guidon_desktop_capture AFTER INSERT OR UPDATE OR DELETE ON public.%I
+         FOR EACH ROW EXECUTE FUNCTION guidon_desktop.capture_change()', t);
+  END LOOP;
+END $$;

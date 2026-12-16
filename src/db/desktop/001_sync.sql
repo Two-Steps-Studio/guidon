@@ -30,3 +30,7 @@ CREATE TABLE IF NOT EXISTS guidon_desktop.synced_projects (
   last_attempt timestamptz,
   last_error   text
 );
+
+-- The tables the last full copy had (sync-tables.ts SYNC_TABLE_NAMES): when a
+-- newer Guidon Desktop syncs more, its next pull is a full copy again.
+ALTER TABLE guidon_desktop.synced_projects ADD COLUMN IF NOT EXISTS full_tables text;
