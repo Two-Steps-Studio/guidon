@@ -312,11 +312,16 @@ async function fetchFiles(account: CloudAccount, projectId: string): Promise<voi
       await query("INSERT INTO guidon_desktop.fetched_files (storage_path, missing) VALUES ($1, true) ON CONFLICT DO NOTHING", [row.storage_path]);
       continue;
     }
-    if (!response.ok) return;
-    const bucket = FILE_TABLES[row.table_name].bucket;
-    await provider.ensureBucket(bucket);
-    await provider.upload(bucket, row.storage_path, new Uint8Array(await response.arrayBuffer()), { upsert: true });
-    await query("INSERT INTO guidon_desktop.fetched_files (storage_path) VALUES ($1) ON CONFLICT DO NOTHING", [row.storage_path]);
+    // One file the cloud or this disk can't serve right now waits for the next pull; the rest still come.
+    if (!response.ok) continue;
+    try {
+      const bucket = FILE_TABLES[row.table_name].bucket;
+      await provider.ensureBucket(bucket);
+      await provider.upload(bucket, row.storage_path, new Uint8Array(await response.arrayBuffer()), { upsert: true });
+      await query("INSERT INTO guidon_desktop.fetched_files (storage_path) VALUES ($1) ON CONFLICT DO NOTHING", [row.storage_path]);
+    } catch (error) {
+      console.error("Guidon Desktop: keeping a file failed", row.storage_path, error);
+    }
   }
 }
 
