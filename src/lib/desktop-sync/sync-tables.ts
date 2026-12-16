@@ -63,6 +63,10 @@ export const SYNC_TABLES: readonly SyncTable[] = [
   { name: "whiteboards", key: ["id"], scope: "project", changed: "updated_at" },
   { name: "whiteboard_elements", key: ["id"], scope: "board", changed: "updated_at" },
   { name: "whiteboard_edges", key: ["id"], scope: "project", changed: "updated_at" },
+  // Files' rows; their bytes are fetched separately (desktop.ts fetchFiles). Only a reference's caption and tags change, with no updated_at.
+  { name: "task_attachments", key: ["id"], scope: "task", changed: "created_at" },
+  { name: "project_files", key: ["id"], scope: "project", changed: null },
+  { name: "project_references", key: ["id"], scope: "project", changed: null },
   // Links between any of the above: last, and never edited, only made and removed.
   { name: "context_relations", key: ["id"], scope: "project", changed: "created_at" },
 ];

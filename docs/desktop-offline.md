@@ -1,8 +1,8 @@
 # Guidon Desktop offline (local-first with cloud sync)
 
 Status: phases 1-3 built (local runtime, cloud link + pull, push + conflicts);
-phase 4 built for the text modules (decisions, knowledge, memory, roadmap,
-technology, whiteboard); file attachments to come.
+phase 4 built (decisions, knowledge, memory, roadmap, technology, whiteboard,
+task attachments, project files and moodboard images).
 
 Goal: Guidon Desktop works fully without a connection for everything that can work
 offline, still works against the cloud when online, and pushes changes made offline
@@ -104,7 +104,20 @@ local server pulls every 5 minutes (`desktop.ts`, started from
 Covered: organizations, their members, projects, project members, board
 columns, priorities, label presets, tasks and subtasks, comments, attempts,
 knowledge sources, decisions, memory, roadmap phases, technologies, whiteboards
-with their notes and arrows, and the context links between all of these.
+with their notes and arrows, the context links between all of these, and the
+rows of task attachments, project files and moodboard images.
+
+**Files.** After each pull the desktop fetches the bytes of up to 20 kept files
+it doesn't have yet (`GET /api/v1/sync/projects/<id>/files?table=&id=`,
+`guidon_desktop.fetched_files`) into its own storage, at the cloud's path. A
+file made on the desktop is sent with its bytes (`POST .../files`,
+`files-target.ts`): the cloud stores it the way its own upload does (extension
+and size checks, attachment compression, the plan's storage limit) and picks
+the path itself, then inserts the row under the desktop's id; the next pull
+brings the cloud's copy. Deleting a file row on the desktop deletes the cloud's
+row and its stored file. shortcut: files the cloud deleted, and the desktop's
+own copy of a file it sent, stay in the desktop's storage (also after the
+project is removed from this computer); clean them up when disk use matters.
 
 **Push (desktop -> cloud)** (built). Local triggers on every pushed table
 (`PUSH_TABLES` in `push-core.ts`) (`src/db/desktop/002_outbox.sql`) record each edit to a kept project in
@@ -147,9 +160,9 @@ at it.
 3. **Push + conflicts** (built) for tasks, subtasks (with their labels), comments
    and attempts. Board columns, priorities and label sets stay as the cloud has
    them.
-4. **Everything else** (built for decisions, knowledge, roadmap, memory,
-   technology, whiteboard and context links). Still to come: file attachments
-   (metadata first, blobs uploaded in the background).
+4. **Everything else** (built): decisions, knowledge, roadmap, memory,
+   technology, whiteboard, context links, then files (rows with the rest,
+   bytes fetched a few per pull, new files sent with their bytes).
 
 Each phase ships on its own and is useful on its own.
 

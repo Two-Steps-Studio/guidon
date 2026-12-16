@@ -1,5 +1,6 @@
-// Only type imports: tests/db/desktop-sync.test.mjs loads this with Node's type stripping.
+// Only relative imports: tests/db/desktop-sync.test.mjs loads this with Node's type stripping.
 import type { Row } from "./sync-tables";
+import { normalizeTags, normalizeUrl } from "../work/reference-fields";
 
 /**
  * Guidon Desktop sending local edits of a kept cloud project to the cloud
@@ -24,6 +25,8 @@ export interface PushTable {
   author?: string;
   /** A column naming who set a flag (`verified_by` for `verified`): the sender when the flag is set, else cleared. */
   stamps?: Readonly<Record<string, string>>;
+  /** The same clean-up the web app's action does, or an error message. */
+  clean?: (fields: Row) => Row | string;
 }
 
 const TASK_FIELDS = [
@@ -61,6 +64,10 @@ export const PUSH_TABLES: Readonly<Record<string, PushTable>> = {
   whiteboards: { insert: ["id", "project_id", "name"], update: ["name"] },
   whiteboard_elements: { insert: ["id", "board_id", ...ELEMENT_FIELDS], update: ELEMENT_FIELDS },
   whiteboard_edges: { insert: ["id", "project_id", "board_id", ...EDGE_FIELDS], update: EDGE_FIELDS },
+  // Files are made through /files (FILE_TABLES), never by an insert here.
+  task_attachments: { insert: [], update: [] },
+  project_files: { insert: [], update: [] },
+  project_references: { insert: [], update: ["caption", "tags", "source_url"], clean: cleanReference },
   // project_id is set by the cloud from the source row (migration 011).
   context_relations: {
     insert: ["id", "project_id", "source_type", "source_id", "target_type", "target_id", "relation_type", "metadata"],
@@ -69,10 +76,45 @@ export const PUSH_TABLES: Readonly<Record<string, PushTable>> = {
   },
 };
 
-/** The columns the cloud sets itself on a write of `fields`: the author on insert, stamps for the flags written. */
-export function stampedFields(table: string, op: "insert" | "update", fields: Row, userId: string): Row {
-  const spec = PUSH_TABLES[table];
+/** A reference edit as references/actions.ts's updateReference takes it. */
+function cleanReference(fields: Row): Row | string {
   const out: Row = { ...fields };
+  if ("caption" in fields) out.caption = typeof fields.caption === "string" ? fields.caption.trim() || null : null;
+  if ("tags" in fields) {
+    if (!Array.isArray(fields.tags) || fields.tags.some((tag) => typeof tag !== "string")) return "Tags must be a list of words.";
+    out.tags = normalizeTags(fields.tags as string[]);
+  }
+  if ("source_url" in fields) {
+    const raw = typeof fields.source_url === "string" ? fields.source_url : "";
+    out.source_url = normalizeUrl(raw);
+    if (raw.trim() && !out.source_url) return "The source link must be an http(s) URL.";
+  }
+  return out;
+}
+
+/**
+ * Rows that point at a stored file. A new one travels with its bytes to
+ * /api/v1/sync/projects/<id>/files, where the cloud stores the file the way
+ * its own upload does (checks, compression, plan limit) and picks the path;
+ * edits and deletes go through /push like any row. `fields` are what the
+ * desktop may say about a new one besides its name.
+ */
+export const FILE_TABLES: Readonly<Record<string, { bucket: "guidon-attachments" | "guidon-files"; fields: readonly string[] }>> = {
+  task_attachments: { bucket: "guidon-attachments", fields: ["task_id"] },
+  project_files: { bucket: "guidon-files", fields: [] },
+  project_references: { bucket: "guidon-files", fields: ["caption", "tags", "source_url"] },
+};
+
+/**
+ * What the cloud writes for `fields`: cleaned up as the web app's action
+ * would, with the author on insert and stamps for the flags written. A
+ * string is why it can't be written.
+ */
+export function stampedFields(table: string, op: "insert" | "update", fields: Row, userId: string): Row | string {
+  const spec = PUSH_TABLES[table];
+  const cleaned = spec.clean ? spec.clean(fields) : fields;
+  if (typeof cleaned === "string") return cleaned;
+  const out: Row = { ...cleaned };
   if (op === "insert" && spec.author) out[spec.author] = userId;
   for (const [column, flag] of Object.entries(spec.stamps ?? {})) {
     if (flag in fields) out[column] = fields[flag] ? userId : null;

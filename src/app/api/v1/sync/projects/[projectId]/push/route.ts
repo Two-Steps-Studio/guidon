@@ -5,9 +5,10 @@ import { isValidUuid, invalidIdResponse } from "@/lib/api/validate-id";
 import { apiRoute } from "@/lib/api/api-route";
 import { mutationsError, type Mutation } from "@/lib/desktop-sync/push-core";
 import { applyMutations } from "@/lib/desktop-sync/push-target";
+import { removeStoredFile } from "@/lib/desktop-sync/files-target";
 
 /** The scope each table's mutations need, on top of `tasks:write`: the modules' API wants `project:write`. */
-const TABLE_SCOPES: Record<string, string> = { task_comments: "comments:write", task_attempts: "attempts:write" };
+const TABLE_SCOPES: Record<string, string> = { task_comments: "comments:write", task_attempts: "attempts:write", task_attachments: "comments:write" };
 const scopeFor = (table: string) => TABLE_SCOPES[table] ?? (table === "tasks" ? null : "project:write");
 
 /**
@@ -31,7 +32,7 @@ async function handlePOST(request: NextRequest, { params }: { params: Promise<{ 
   const missing = mutations.map((m) => scopeFor(m.table)).find((scope) => scope && !guard.scopes.includes(scope));
   if (missing) return NextResponse.json({ error: `This API key does not have the '${missing}' scope.` }, { status: 403 });
 
-  return NextResponse.json({ results: await applyMutations(apiDataClient(guard.userId), guard.userId, projectId, mutations) });
+  return NextResponse.json({ results: await applyMutations(apiDataClient(guard.userId), guard.userId, projectId, mutations, removeStoredFile) });
 }
 
 export const POST = apiRoute(handlePOST);

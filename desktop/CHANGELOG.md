@@ -10,8 +10,10 @@ version being released into the GitHub Release and the updater's
 - **More of your cloud projects offline.** Kept Guidon Cloud projects now
   also bring their decisions, knowledge, memory, roadmap, tech stack and
   whiteboard to this computer, and what you change there offline goes back
-  to the cloud once you're online, the same way tasks do. File attachments
-  still need a connection.
+  to the cloud once you're online, the same way tasks do.
+- **Files too.** Task attachments, project files and moodboard images of
+  kept projects are downloaded to this computer, a few at a time, so they
+  open offline. Files you add offline are uploaded once you're online.
 
 ## 1.0.6
 

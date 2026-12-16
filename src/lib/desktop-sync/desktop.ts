@@ -4,7 +4,9 @@ import { getPool } from "@/lib/db/pool";
 import { applySyncPayload, forgetSyncedProject, type Query } from "./apply";
 import { PROJECT_GONE, SYNC_TABLE_NAMES, payloadError, sinceFor, type SyncPayload } from "./sync-tables";
 import { pendingKeys, readOutbox, settleOutbox } from "./outbox";
-import { MAX_MUTATIONS, type Mutation, type PushResult } from "./push-core";
+import { FILE_TABLES, MAX_MUTATIONS, type Mutation, type PushResult } from "./push-core";
+import type { Row } from "./sync-tables";
+import { getStorageProvider } from "@/lib/storage/provider";
 
 /**
  * Guidon Desktop's local server keeping cloud projects on the computer
@@ -150,17 +152,20 @@ async function inReplica(fn: (run: Query) => Promise<void>): Promise<void> {
 }
 
 const TIMEOUT_MS = 60_000;
+const FILE_TIMEOUT_MS = 10 * 60_000;
 
+/** A request to the cloud as the linked person: GET, or POST with a JSON body or a form (files, which also get longer). */
 export async function cloudFetch(account: Pick<CloudAccount, "server_url" | "api_key">, path: string, body?: unknown): Promise<Response> {
+  const form = body instanceof FormData;
   return fetch(`${account.server_url}${path}`, {
     method: body === undefined ? "GET" : "POST",
     headers: {
       Authorization: `Bearer ${account.api_key}`,
       Accept: "application/json",
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...(body === undefined || form ? {} : { "Content-Type": "application/json" }),
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    signal: AbortSignal.timeout(TIMEOUT_MS),
+    body: body === undefined ? undefined : form ? body : JSON.stringify(body),
+    signal: AbortSignal.timeout(form || path.includes("/files?") ? FILE_TIMEOUT_MS : TIMEOUT_MS),
     cache: "no-store",
   });
 }
@@ -201,7 +206,10 @@ export async function pushProject(account: CloudAccount, projectId: string): Pro
       const run: Query = (text, params) => client.query(text, params);
       const batch = await readOutbox(run, projectId, MAX_MUTATIONS);
       if (batch.entries.length === 0) return null;
-      const mutations = batch.mutations.filter((m): m is Mutation => m !== null);
+      // A new file goes with its bytes (sendFile), after the rows it hangs off.
+      const isFile = (m: Mutation | null) => m?.op === "insert" && m.table in FILE_TABLES;
+      const mutations = batch.mutations.filter((m): m is Mutation => m !== null && !isFile(m));
+      let stopped: string | null = null;
 
       let results: PushResult[] = [];
       if (mutations.length) {
@@ -216,6 +224,12 @@ export async function pushProject(account: CloudAccount, projectId: string): Pro
         if (!response.ok || !Array.isArray(body?.results)) return body?.error ?? `the server answered ${response.status}`;
         results = body.results;
       }
+      for (const [i, mutation] of batch.mutations.entries()) {
+        if (stopped || !isFile(mutation)) continue;
+        const sent = await sendFile(account, projectId, mutation as Mutation, batch.current[i]);
+        if (typeof sent === "string") stopped = sent;
+        else results.push(sent);
+      }
 
       await client.query("BEGIN");
       try {
@@ -225,11 +239,84 @@ export async function pushProject(account: CloudAccount, projectId: string): Pro
         await client.query("ROLLBACK").catch(() => {});
         throw error;
       }
+      if (stopped) return stopped;
       // Answered only part of the batch: stop rather than send the rest again at once.
-      if (mutations.length && results.length < mutations.length) return "the server answered part of the changes";
+      if (results.length < batch.mutations.filter(Boolean).length) return "the server answered part of the changes";
     } finally {
       client.release();
     }
+  }
+}
+
+/** One file made here, with its bytes: its push result, or "offline"/"signed out"/an error to stop on. */
+async function sendFile(account: CloudAccount, projectId: string, mutation: Mutation, row: Row | null): Promise<PushResult | string> {
+  const spec = FILE_TABLES[mutation.table];
+  const missing: PushResult = { table: mutation.table, id: mutation.id, status: "rejected", message: "The file is missing on this computer." };
+  if (!row || typeof row.storage_path !== "string") return missing;
+  const blob = await (await getStorageProvider()).download(spec.bucket, row.storage_path).catch(() => null);
+  if (!blob) return missing;
+
+  const form = new FormData();
+  form.set("table", mutation.table);
+  form.set("id", mutation.id);
+  form.set("fields", JSON.stringify(Object.fromEntries(spec.fields.map((field) => [field, row[field]]))));
+  form.set("file", new File([blob], String(row.name ?? "file"), { type: String(row.mime_type ?? "application/octet-stream") }));
+  let response: Response;
+  try {
+    response = await cloudFetch(account, `/api/v1/sync/projects/${projectId}/files`, form);
+  } catch {
+    return "offline";
+  }
+  if (response.status === 401) return "signed out";
+  const body = (await response.json().catch(() => null)) as { result?: PushResult; error?: string } | null;
+  if (response.ok && body?.result) return body.result;
+  // A refusal of the request itself (too big, not allowed) is this file's answer.
+  if (response.status >= 400 && response.status < 500) return { ...missing, message: body?.error ?? `the server answered ${response.status}` };
+  return body?.error ?? `the server answered ${response.status}`;
+}
+
+/** Files fetched per pull: the rest come on the next ones, so a big project doesn't hold up the sync. */
+const FILES_PER_PULL = 20;
+
+/**
+ * Bring the bytes of the project's files that aren't on this computer yet
+ * (fetched_files, 003_files.sql), a few per pull. Files made here and not yet
+ * sent are left alone. Stops quietly when offline; the next pull goes on.
+ *
+ * shortcut: nothing deletes a stored file here when the cloud's row goes (or
+ * the project is removed from this computer); sweep storage against the file
+ * rows if Desktop's disk use becomes a complaint.
+ */
+async function fetchFiles(account: CloudAccount, projectId: string): Promise<void> {
+  const rows = await query<{ table_name: string; id: string; storage_path: string }>(
+    `SELECT f.table_name, f.id::text, f.storage_path FROM (
+        SELECT 'task_attachments' AS table_name, a.id, a.storage_path FROM public.task_attachments a
+          JOIN public.tasks t ON t.id = a.task_id WHERE t.project_id = $1
+        UNION ALL SELECT 'project_files', id, storage_path FROM public.project_files WHERE project_id = $1 AND storage_path IS NOT NULL
+        UNION ALL SELECT 'project_references', id, storage_path FROM public.project_references WHERE project_id = $1
+      ) f
+      WHERE NOT EXISTS (SELECT 1 FROM guidon_desktop.fetched_files x WHERE x.storage_path = f.storage_path)
+        AND NOT EXISTS (SELECT 1 FROM guidon_desktop.outbox o WHERE o.table_name = f.table_name AND o.row_id = f.id)
+      LIMIT $2`,
+    [projectId, FILES_PER_PULL]
+  );
+  const provider = await getStorageProvider();
+  for (const row of rows) {
+    let response: Response;
+    try {
+      response = await cloudFetch(account, `/api/v1/sync/projects/${projectId}/files?${new URLSearchParams({ table: row.table_name, id: row.id })}`);
+    } catch {
+      return;
+    }
+    if (response.status === 404) {
+      await query("INSERT INTO guidon_desktop.fetched_files (storage_path, missing) VALUES ($1, true) ON CONFLICT DO NOTHING", [row.storage_path]);
+      continue;
+    }
+    if (!response.ok) return;
+    const bucket = FILE_TABLES[row.table_name].bucket;
+    await provider.ensureBucket(bucket);
+    await provider.upload(bucket, row.storage_path, new Uint8Array(await response.arrayBuffer()), { upsert: true });
+    await query("INSERT INTO guidon_desktop.fetched_files (storage_path) VALUES ($1) ON CONFLICT DO NOTHING", [row.storage_path]);
   }
 }
 
@@ -288,6 +375,7 @@ export async function pullProject(account: CloudAccount, project: SyncedProject)
       [project.project_id, payload.now, payload.incremental, pushError, SYNC_TABLE_NAMES]
     );
   });
+  await fetchFiles(account, project.project_id).catch((error) => console.error("Guidon Desktop: fetching files failed", error));
   return pushError;
 }
 

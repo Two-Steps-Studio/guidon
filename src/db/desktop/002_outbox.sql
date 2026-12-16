@@ -73,7 +73,8 @@ DECLARE t text;
 BEGIN
   FOREACH t IN ARRAY ARRAY[
     'tasks', 'task_comments', 'task_attempts', 'technologies', 'context_sources', 'context_decisions',
-    'project_memory', 'roadmap_phases', 'whiteboards', 'whiteboard_elements', 'whiteboard_edges', 'context_relations'
+    'project_memory', 'roadmap_phases', 'whiteboards', 'whiteboard_elements', 'whiteboard_edges',
+    'task_attachments', 'project_files', 'project_references', 'context_relations'
   ] LOOP
     EXECUTE format('DROP TRIGGER IF EXISTS guidon_desktop_capture ON public.%I', t);
     EXECUTE format(
