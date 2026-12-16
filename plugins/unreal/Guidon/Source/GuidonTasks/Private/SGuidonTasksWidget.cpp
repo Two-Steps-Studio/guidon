@@ -19,6 +19,7 @@
 #include "Widgets/Input/SMultiLineEditableTextBox.h"
 #include "Widgets/Layout/SBorder.h"
 #include "Widgets/Layout/SBox.h"
+#include "Widgets/SOverlay.h"
 #include "Widgets/Layout/SScrollBox.h"
 #include "Widgets/Layout/SSplitter.h"
 #include "Widgets/Layout/SWidgetSwitcher.h"
@@ -77,6 +78,20 @@ namespace
 	TSharedRef<STextBlock> MakeText(const FText& Text, int32 Size = 9, bool bBold = false, FLinearColor Color = GuidonStyle::Text())
 	{
 		return SNew(STextBlock).Text(Text).Font(GuidonStyle::Font(Size, bBold)).ColorAndOpacity(FSlateColor(Color));
+	}
+
+	/** A Select row: the column/priority colour dot, then its label. */
+	TSharedRef<SWidget> DotLabel(const FLinearColor& Color, const FText& Text)
+	{
+		return SNew(SHorizontalBox)
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+			[
+				SNew(SBox).WidthOverride(6.f).HeightOverride(6.f)[SNew(SImage).Image(GuidonStyle::PriorityDotBrush(Color))]
+			]
+			+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+			[
+				MakeText(Text)
+			];
 	}
 
 	TSharedRef<STextBlock> MakeMuted(const FText& Text) { return MakeText(Text, 8, false, GuidonStyle::MutedText()); }
@@ -246,9 +261,18 @@ void SGuidonTasksWidget::Construct(const FArguments& InArgs)
 
 	ChildSlot
 	[
-		SNew(SBorder)
-		.BorderImage(GuidonStyle::WindowBrush())
-		.Padding(10.f)
+		SNew(SOverlay)
+		.Clipping(EWidgetClipping::ClipToBounds)
+		+ SOverlay::Slot()
+		[
+			SNew(SBorder).BorderImage(GuidonStyle::WindowBrush())
+		]
+		// The site's dither backdrop, pinned to the top-left like its fixed canvas.
+		+ SOverlay::Slot().HAlign(HAlign_Left).VAlign(VAlign_Top)
+		[
+			SNew(SImage).Image(GuidonStyle::DitherBrush()).Visibility(EVisibility::HitTestInvisible)
+		]
+		+ SOverlay::Slot().Padding(10.f)
 		[
 			SNew(SVerticalBox)
 			+ SVerticalBox::Slot().AutoHeight()
@@ -455,6 +479,8 @@ TSharedRef<SWidget> SGuidonTasksWidget::BuildToolbar()
 			.Visibility_Lambda(LoggedInVisibility)
 			[
 				SAssignNew(ProjectCombo, SComboBox<FProjectPtr>)
+				.ComboBoxStyle(&GuidonStyle::ComboBox())
+				.ItemStyle(&GuidonStyle::ComboRow())
 				.OptionsSource(&Projects)
 				.OnGenerateWidget_Lambda([](FProjectPtr Project) -> TSharedRef<SWidget> { return MakeText(FText::FromString(Project->Name)); })
 				.OnSelectionChanged(this, &SGuidonTasksWidget::OnProjectSelected)
@@ -1081,9 +1107,11 @@ void SGuidonTasksWidget::DoRebuildDetails()
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SComboBox<TSharedPtr<FString>>)
+				.ComboBoxStyle(&GuidonStyle::ComboBox())
+				.ItemStyle(&GuidonStyle::ComboRow())
 				.OptionsSource(&StatusOptions)
 				.InitiallySelectedItem(CurrentStatus)
-				.OnGenerateWidget_Lambda([this](TSharedPtr<FString> Item) -> TSharedRef<SWidget> { return MakeText(ColumnLabel(*Item)); })
+				.OnGenerateWidget_Lambda([this](TSharedPtr<FString> Item) -> TSharedRef<SWidget> { return DotLabel(ColumnColor(*Item), ColumnLabel(*Item)); })
 				.OnSelectionChanged_Lambda([this, TaskId](TSharedPtr<FString> Item, ESelectInfo::Type SelectInfo)
 				{
 					if (Item.IsValid() && SelectInfo != ESelectInfo::Direct)
@@ -1092,7 +1120,7 @@ void SGuidonTasksWidget::DoRebuildDetails()
 					}
 				})
 				[
-					MakeText(ColumnLabel(Task.Status))
+					DotLabel(ColumnColor(Task.Status), ColumnLabel(Task.Status))
 				]
 			]
 		]
@@ -1103,15 +1131,28 @@ void SGuidonTasksWidget::DoRebuildDetails()
 			+ SVerticalBox::Slot().AutoHeight()
 			[
 				SNew(SComboBox<TSharedPtr<FString>>)
+				.ComboBoxStyle(&GuidonStyle::ComboBox())
+				.ItemStyle(&GuidonStyle::ComboRow())
 				.OptionsSource(&PriorityOptions)
 				.InitiallySelectedItem(CurrentPriority)
-				.OnGenerateWidget_Lambda([this](TSharedPtr<FString> Item) -> TSharedRef<SWidget> { return MakeText(PriorityLabel(*Item)); })
+				.OnGenerateWidget_Lambda([this](TSharedPtr<FString> Item) -> TSharedRef<SWidget> { return DotLabel(PriorityColor(*Item), PriorityLabel(*Item)); })
 				.OnSelectionChanged_Lambda([this](TSharedPtr<FString> Item, ESelectInfo::Type)
 				{
 					if (Item.IsValid()) EditPriority = *Item;
 				})
 				[
-					SNew(STextBlock).Text_Lambda([this]() { return PriorityLabel(EditPriority); })
+					SNew(SHorizontalBox)
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center).Padding(0.f, 0.f, 8.f, 0.f)
+					[
+						SNew(SBox).WidthOverride(6.f).HeightOverride(6.f)
+						[
+							SNew(SImage).Image_Lambda([this]() { return GuidonStyle::PriorityDotBrush(PriorityColor(EditPriority)); })
+						]
+					]
+					+ SHorizontalBox::Slot().AutoWidth().VAlign(VAlign_Center)
+					[
+						SNew(STextBlock).Text_Lambda([this]() { return PriorityLabel(EditPriority); })
+					]
 				]
 			]
 		]

@@ -151,10 +151,51 @@ namespace Guidon.Tasks.Editor
             element.style.paddingBottom = value;
         }
 
-        /// <summary>Applied to each window's rootVisualElement - matches the page backdrop (--color-background) the columns sit on, on the real site.</summary>
+        /// <summary>
+        /// Applied to each window's rootVisualElement - matches the page
+        /// backdrop the columns sit on, on the real site: --color-background
+        /// with the site's dither pattern over it (GuidonDither), pinned to
+        /// the top-left behind everything like the site's fixed canvas.
+        /// </summary>
         public static void StyleRoot(VisualElement root)
         {
             root.style.backgroundColor = WindowBackground;
+            root.style.overflow = Overflow.Hidden;
+
+            Texture2D pattern = DitherTexture();
+            var dither = new Image
+            {
+                image = pattern,
+                scaleMode = ScaleMode.StretchToFill,
+                pickingMode = PickingMode.Ignore,
+            };
+            dither.style.position = Position.Absolute;
+            dither.style.left = 0f;
+            dither.style.top = 0f;
+            dither.style.width = pattern.width * GuidonDither.CellSize;
+            dither.style.height = pattern.height * GuidonDither.CellSize;
+            root.Insert(0, dither);
+        }
+
+        private static Texture2D _ditherDark;
+        private static Texture2D _ditherLight;
+
+        // Decoded once per skin; point filtering keeps the 3x cells sharp like the site's pixelated canvas.
+        private static Texture2D DitherTexture()
+        {
+            bool dark = EditorGUIUtility.isProSkin;
+            Texture2D cached = dark ? _ditherDark : _ditherLight;
+            if (cached != null) return cached;
+
+            var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp,
+                hideFlags = HideFlags.HideAndDontSave,
+            };
+            texture.LoadImage(System.Convert.FromBase64String(dark ? GuidonDither.DarkPng : GuidonDither.LightPng));
+            if (dark) _ditherDark = texture; else _ditherLight = texture;
+            return texture;
         }
 
         /// <summary>A full-width row on the column background - the board's Reports bar.</summary>
@@ -338,8 +379,11 @@ namespace Guidon.Tasks.Editor
 
         /// <summary>
         /// Restyles a built-in field (TextField, DropdownField, ...) to
-        /// look like the site's Input/Select - transparent background,
-        /// a --color-input border, rounded-md corners.
+        /// look like the site's Input/Select - --color-background fill (so
+        /// the dither backdrop doesn't show through), a --color-input
+        /// border, rounded-lg corners; a dropdown also gets the Select
+        /// trigger's 32px height and muted chevron. The opened list is
+        /// Unity's own menu, which inline styles can't reach.
         /// </summary>
         public static void StyleInputBox(VisualElement field)
         {
@@ -354,13 +398,20 @@ namespace Guidon.Tasks.Editor
                 }
             }
 
-            input.style.backgroundColor = Color.clear;
+            input.style.backgroundColor = WindowBackground;
             SetBorderColor(input, InputBorderColor);
             SetBorderWidth(input, 1f);
-            SetBorderRadius(input, 6f); // rounded-md
-            input.style.paddingLeft = 8f;
-            input.style.paddingRight = 8f;
+            SetBorderRadius(input, 8f); // rounded-lg
+            input.style.paddingLeft = 10f;
+            input.style.paddingRight = 10f;
             input.style.color = TextColor;
+
+            if (field is DropdownField)
+            {
+                input.style.minHeight = 32f;
+                VisualElement arrow = field.Q(className: "unity-base-popup-field__arrow");
+                if (arrow != null) arrow.style.unityBackgroundImageTintColor = MutedTextColor;
+            }
 
             field.style.marginBottom = 8f;
         }

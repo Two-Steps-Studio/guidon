@@ -13,9 +13,16 @@ import java.awt.GridBagLayout
 import java.awt.Insets
 import java.awt.LayoutManager
 import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
+import javax.swing.DefaultListCellRenderer
+import javax.swing.Icon
+import javax.swing.JComboBox
 import javax.swing.JComponent
 import javax.swing.JLabel
+import javax.swing.JList
 import javax.swing.JPanel
+import javax.swing.JViewport
 
 /**
  * Colors copied from the web app's design tokens (src/app/globals.css) - the
@@ -37,6 +44,8 @@ object GuidonColors {
     val primaryHover = c(0x1640b0, 0x6ea3ff)
     val primaryForeground = c(0xffffff, 0x05142e)
     val pill = c(0xf1f5f9, 0x16191f) // muted
+    val popover = c(0xffffff, 0x14171c)
+    val popoverHover = c(0xf1f5f9, 0x1c1f26) // accent
     val destructive = c(0xdc2626, 0xf87171)
     val errorFill = c(0xfef2f2, 0x2a1215)
 
@@ -175,6 +184,96 @@ class StatusDot(private val color: Color, diameter: Int = 8) : JComponent() {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             g2.color = color
             g2.fillOval(0, 0, width, height)
+        } finally {
+            g2.dispose()
+        }
+    }
+}
+
+/**
+ * The website's dither pattern (scripts/plugin-dither.mjs, one pixel per
+ * cell) behind the board: drawn 3x, pixel-sharp, from the viewport's
+ * top-left over the background colour - fixed while the cards scroll, like
+ * the site's canvas. The view inside must be non-opaque.
+ */
+class DitherViewport : JViewport() {
+    init {
+        scrollMode = JViewport.SIMPLE_SCROLL_MODE // blitting would drag the pattern along with the cards
+    }
+
+    override fun paintComponent(g: Graphics) {
+        g.color = GuidonColors.background
+        g.fillRect(0, 0, width, height)
+        val image = ditherImage() ?: return
+        val g2 = g.create() as Graphics2D
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR)
+            val cell = JBUI.scale(3)
+            g2.drawImage(image, 0, 0, image.width * cell, image.height * cell, null)
+        } finally {
+            g2.dispose()
+        }
+    }
+
+    private companion object {
+        private val images = mutableMapOf<Boolean, BufferedImage?>()
+
+        /** Read once per theme brightness; null (plain background) if the resource is missing. */
+        fun ditherImage(): BufferedImage? {
+            val dark = !JBColor.isBright()
+            return images.getOrPut(dark) {
+                DitherViewport::class.java.getResource(if (dark) "/guidon/dither-dark.png" else "/guidon/dither-light.png")?.let { ImageIO.read(it) }
+            }
+        }
+    }
+}
+
+/**
+ * The site's Select list for a combo box: popover rows with an accent hover,
+ * a check on the current value and an optional colour dot. The closed box
+ * itself stays the IDE's own rounded combo, so it follows the theme.
+ */
+fun <T> styleSelect(combo: JComboBox<T>, text: (T?) -> String, dot: ((T) -> Color)? = null) {
+    combo.renderer = object : DefaultListCellRenderer() {
+        private val check = JLabel(com.intellij.icons.AllIcons.Actions.Checked)
+        private val row = JPanel(java.awt.BorderLayout(JBUI.scale(8), 0))
+
+        override fun getListCellRendererComponent(list: JList<*>?, value: Any?, index: Int, selected: Boolean, focus: Boolean): Component {
+            @Suppress("UNCHECKED_CAST") val item = value as T?
+            super.getListCellRendererComponent(list, text(item), index, false, false)
+            icon = if (item != null && dot != null) DotIcon(dot(item)) else null
+            iconTextGap = JBUI.scale(8)
+            foreground = GuidonColors.text
+            if (index < 0) return this // the closed box
+
+            list?.background = GuidonColors.popover
+            isOpaque = false
+            border = JBUI.Borders.empty()
+            check.isVisible = item == combo.selectedItem
+            row.removeAll()
+            row.add(this, java.awt.BorderLayout.CENTER)
+            row.add(check, java.awt.BorderLayout.EAST)
+            row.background = if (selected) GuidonColors.popoverHover else GuidonColors.popover
+            row.border = JBUI.Borders.empty(6, 8)
+            return row
+        }
+    }
+}
+
+/** The 6px priority/status dot as a label icon. */
+private class DotIcon(private val color: Color) : Icon {
+    private val size = JBUI.scale(6)
+
+    override fun getIconWidth() = size
+
+    override fun getIconHeight() = size
+
+    override fun paintIcon(c: Component?, g: Graphics, x: Int, y: Int) {
+        val g2 = g.create() as Graphics2D
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g2.color = color
+            g2.fillOval(x, y, size, size)
         } finally {
             g2.dispose()
         }

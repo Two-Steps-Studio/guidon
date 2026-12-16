@@ -93,7 +93,10 @@ func _notification(what: int) -> void:
 
 func _draw() -> void:
 	if _p:
-		draw_rect(Rect2(Vector2.ZERO, size), _p.c("background"))
+		draw_rect(Rect2(Vector2.ZERO, size), _p.c("background"))  # past the pattern's edge
+		var pattern: Texture2D = _p.dither()
+		var shown := Rect2(Vector2.ZERO, size.min(pattern.get_size()))
+		draw_texture_rect_region(pattern, shown, shown)
 
 
 func _build() -> void:
@@ -104,7 +107,7 @@ func _build() -> void:
 
 	_project_picker = OptionButton.new()
 	_project_picker.custom_minimum_size.x = 200
-	_p.style_button(_project_picker)
+	_p.style_dropdown(_project_picker)
 	_project_picker.item_selected.connect(func(index): _select_project(str(_project_picker.get_item_metadata(index))))
 	toolbar.add_child(_project_picker)
 	_logged_in_controls.append(_project_picker)
@@ -568,7 +571,7 @@ func _rebuild_details() -> void:
 	row.add_child(status_box)
 	status_box.add_child(_section("Status"))
 	var status_picker := OptionButton.new()
-	_p.style_button(status_picker)
+	_p.style_dropdown(status_picker)
 	# The project's visible columns only - a task can't be moved into one the board hides.
 	var options := columns.map(func(column): return column.status)
 	if not options.has(task.status):
@@ -585,7 +588,7 @@ func _rebuild_details() -> void:
 	row.add_child(priority_box)
 	priority_box.add_child(_section("Priority"))
 	var priority_picker := OptionButton.new()
-	_p.style_button(priority_picker)
+	_p.style_dropdown(priority_picker)
 	# The project's priorities, most important first; a key it no longer lists
 	# (hidden, or from an older setup) stays selectable so saving doesn't change it.
 	var priority_options := priorities.duplicate()
@@ -721,7 +724,7 @@ func _build_attempt_form() -> void:
 	var row := HBoxContainer.new()
 	_details.add_child(row)
 	var outcome := OptionButton.new()
-	_p.style_button(outcome)
+	_p.style_dropdown(outcome)
 	for key in OUTCOMES:
 		outcome.add_item(key.capitalize())
 		outcome.set_item_metadata(outcome.item_count - 1, key)

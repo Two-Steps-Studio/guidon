@@ -242,6 +242,10 @@ While the form is open, input goes to the form (UI-only input mode, cursor
 shown). On close, the plugin switches back to **Game Only** input and hides
 the cursor. A game that uses a different input mode should re-apply its own.
 
+### Verified (dither backdrop and dropdowns)
+
+Not compiled, like the rest of this plugin. The board draws `Resources/dither-dark.png` (found through `IPluginManager`, hence the new `Projects` module dependency) behind everything, and the project, status and priority combo boxes use `GuidonStyle::ComboBox()`/`ComboRow()`. Remaining risk: a Slate API name differing on your engine version.
+
 ### Verified (2.0 merge)
 
 Not compiled, like the rest of this plugin. The merge moved both modules

@@ -122,6 +122,9 @@ if result.ok: print("sent")
 
 ### Verified
 
+**Dither backdrop and dropdowns** (added later): rendered in Godot 4.3 (Compatibility renderer under Xvfb) with the board open and a styled dropdown expanded. The in-game report form keeps Godot's default look.
+
+
 Run in **Godot 4.3** against a real local Guidon instance
 (Next.js + PostgreSQL 16, every migration applied).
 

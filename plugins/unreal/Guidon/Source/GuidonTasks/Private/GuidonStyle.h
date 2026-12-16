@@ -23,6 +23,8 @@ namespace GuidonStyle
 	FLinearColor Accent();
 	FLinearColor Destructive();
 	FLinearColor MutedBackground();
+	FLinearColor Popover();
+	FLinearColor PopoverHover(); // --color-accent
 
 	/**
 	 * Parses a server colour ("#rrggbb", also "rrggbb" / "#rgb"). False (and
@@ -49,6 +51,12 @@ namespace GuidonStyle
 	const FSlateBrush* DotBrush(const FLinearColor& Color);
 	const FSlateBrush* PriorityDotBrush(const FLinearColor& Color);
 	const FSlateBrush* DividerBrush();
+	/** The website's dither pattern (Resources/dither-dark.png) at its drawn size, for the board backdrop. */
+	const FSlateBrush* DitherBrush();
+
+	/** The site's Select: rounded trigger on the background, popover menu, accent rows. */
+	const FComboBoxStyle& ComboBox();
+	const FTableRowStyle& ComboRow();
 
 	/** The site's Button variants: solid brand blue, and the red-text outline used for Delete. */
 	const FButtonStyle& PrimaryButton();
