@@ -13,7 +13,7 @@ use tauri::{
 use url::Url;
 
 use crate::menu::{desktop_action, run_desktop_action};
-use crate::store::{active_server_url, stored_tasks_on_top};
+use crate::store::{active_server_url, stored_server_url, stored_tasks_on_top};
 use crate::titlebar::{keep_layout, show_page_title, titlebar_label, TITLEBAR_HEIGHT};
 
 pub(crate) const TASKS_WINDOW_LABEL: &str = "tasks";
@@ -36,7 +36,7 @@ pub(crate) fn create_main_window(app: &AppHandle) -> tauri::Result<()> {
         // whatever the user left it at (lib.rs).
         .inner_size(1280.0, 800.0)
         .min_inner_size(640.0, 480.0);
-    let window = app_window(window, app, "main", main_url, &server)?;
+    let window = app_window(window, app, "main", main_url)?;
 
     // Close-to-tray (Task 3): clicking the window's X button would
     // otherwise quit the whole app (Tauri's default), which defeats the
@@ -61,7 +61,6 @@ fn app_window(
     app: &AppHandle,
     label: &'static str,
     url: Url,
-    server: &Url,
 ) -> tauri::Result<Window> {
     let window = builder.decorations(false).build()?;
     let size = window
@@ -80,7 +79,6 @@ fn app_window(
             WebviewBuilder::new(label, WebviewUrl::External(url)),
             app,
             label,
-            server,
         ),
         LogicalPosition::new(0.0, TITLEBAR_HEIGHT),
         LogicalSize::new(size.width, (size.height - TITLEBAR_HEIGHT).max(0.0)),
@@ -132,25 +130,31 @@ fn app_webview(
     builder: WebviewBuilder<Wry>,
     app: &AppHandle,
     label: &'static str,
-    server: &Url,
 ) -> WebviewBuilder<Wry> {
     let app = app.clone();
-    let origin = server.origin();
     let action_app = app.clone();
-    let action_server = server.clone();
     builder
-        .initialization_script(init_script(server, cfg!(debug_assertions)))
+        .initialization_script(init_script(
+            &stored_server_url(&app),
+            cfg!(debug_assertions),
+        ))
         // <server>/_desktop/<action> (the web app's Guidon Desktop menu and
         // the shortcuts below): run the app action instead of loading it.
         // Spawned, so a new window isn't created inside WebView2's own
-        // navigation callback.
-        .on_navigation(move |url| match desktop_action(url, &action_server) {
-            Some(action) => {
-                let app = action_app.clone();
-                tauri::async_runtime::spawn(async move { run_desktop_action(&app, action) });
-                false
+        // navigation callback. Both servers count: the windows move between
+        // them (connectivity.rs).
+        .on_navigation(move |url| {
+            match app_servers(&action_app)
+                .iter()
+                .find_map(|server| desktop_action(url, server))
+            {
+                Some(action) => {
+                    let app = action_app.clone();
+                    tauri::async_runtime::spawn(async move { run_desktop_action(&app, action) });
+                    false
+                }
+                None => true,
             }
-            None => true,
         })
         // Ctrl +/-/0 and Ctrl+wheel zoom, as in any desktop app.
         .zoom_hotkeys_enabled(true)
@@ -159,7 +163,10 @@ fn app_webview(
         // window, anything else opens in the system browser - never a
         // second, browser-like window inside the app.
         .on_new_window(move |url, _features| {
-            if url.origin() == origin {
+            if app_servers(&app)
+                .iter()
+                .any(|server| server.origin() == url.origin())
+            {
                 if let Some(page) = app.get_webview(label) {
                     let _ = page.navigate(url);
                 }
@@ -170,6 +177,14 @@ fn app_webview(
             }
             NewWindowResponse::Deny
         })
+}
+
+/// The servers the app windows may show: the one from Settings and, while
+/// it runs, the local copy (local.rs).
+fn app_servers(app: &AppHandle) -> Vec<Url> {
+    let mut servers = vec![stored_server_url(app)];
+    servers.extend(crate::local::running_url().cloned());
+    servers
 }
 
 /// Runs before the page's own scripts on every page load in the app's
@@ -200,14 +215,17 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
         r#"(function () {{
   if (window.top !== window) return;
   var origin = {origin}, base = {base};
-  if (location.origin === origin && (location.pathname === base || location.pathname + "/" === base)) {{
+  // The local copy (local.rs) is always plain http on 127.0.0.1, at the root.
+  var local = location.protocol === "http:" && location.hostname === "127.0.0.1" && location.origin !== origin;
+  if (local) base = "/";
+  if ((local || location.origin === origin) && (location.pathname === base || location.pathname + "/" === base)) {{
     location.replace(base + "dashboard");
     return;
   }}
   // The script can run before <html> exists (WebView2, Chromium).
   function mark() {{
     document.documentElement.dataset.desktop = "1";
-    if ({local}) document.documentElement.dataset.desktopLocal = "1";
+    if (local) document.documentElement.dataset.desktopLocal = "1";
   }}
   if (document.documentElement) mark();
   else new MutationObserver(function (_, observer) {{
@@ -231,7 +249,6 @@ pub(crate) fn init_script(server: &Url, debug: bool) -> String {
         origin = quoted(&origin),
         base = quoted(&base),
         nav_keys = !cfg!(target_os = "windows"),
-        local = crate::local::running_url() == Some(server),
     )
 }
 
@@ -262,13 +279,7 @@ pub(crate) fn open_or_focus_tasks(app: &AppHandle) {
         .inner_size(380.0, 600.0)
         .min_inner_size(300.0, 360.0)
         .always_on_top(stored_tasks_on_top(app));
-    match app_window(
-        builder,
-        app,
-        TASKS_WINDOW_LABEL,
-        tasks_url(&server),
-        &server,
-    ) {
+    match app_window(builder, app, TASKS_WINDOW_LABEL, tasks_url(&server)) {
         Ok(window) => hide_instead_of_close(&window),
         Err(err) => log_app_error(app, &format!("failed to open tasks window: {err}")),
     }

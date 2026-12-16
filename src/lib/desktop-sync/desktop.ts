@@ -1,7 +1,7 @@
 import "server-only";
 
 import { getPool } from "@/lib/db/pool";
-import { applySyncPayload, forgetSyncedProject, type Query } from "./apply";
+import { applySyncPayload, forgetSyncedProject, keepNewProjects as keepProjects, type Query } from "./apply";
 import { PROJECT_GONE, SYNC_TABLE_NAMES, payloadError, sinceFor, type SyncPayload } from "./sync-tables";
 import { pendingKeys, readOutbox, settleOutbox } from "./outbox";
 import { FILE_TABLES, MAX_MUTATIONS, type Mutation, type PushResult } from "./push-core";
@@ -122,11 +122,13 @@ export async function linkCloudAccount(
 
 export async function setProjectSynced(projectId: string, synced: boolean): Promise<void> {
   if (synced) {
+    await query("DELETE FROM guidon_desktop.skipped_projects WHERE project_id = $1", [projectId]);
     await query("INSERT INTO guidon_desktop.synced_projects (project_id) VALUES ($1) ON CONFLICT DO NOTHING", [projectId]);
     return;
   }
   // Stop keeping it: the local copy goes too, or it would sit there stale.
   await inReplica(async (run) => {
+    await run("INSERT INTO guidon_desktop.skipped_projects (project_id) VALUES ($1) ON CONFLICT DO NOTHING", [projectId]);
     const { rows } = await run("SELECT organization_id FROM public.projects WHERE id = $1", [projectId]);
     if (rows[0]) await forgetSyncedProject(run, projectId, rows[0].organization_id as string);
     await run("DELETE FROM guidon_desktop.synced_projects WHERE project_id = $1", [projectId]);
@@ -384,6 +386,19 @@ export async function pullProject(account: CloudAccount, project: SyncedProject)
   return pushError;
 }
 
+/** Every cloud project the person can see is kept (apply.ts keepNewProjects). Offline or refused, nothing changes. */
+async function keepNewProjects(account: CloudAccount): Promise<void> {
+  let ids: string[];
+  try {
+    const response = await cloudFetch(account, "/api/v1/projects");
+    if (!response.ok) return;
+    ids = ((await response.json()) as { projects: { id: string }[] }).projects.map((project) => project.id);
+  } catch {
+    return;
+  }
+  await keepProjects((text, params) => getPool().query(text, params), ids);
+}
+
 let running: Promise<void> | null = null;
 
 /** Pull every kept project; a call while one runs waits for that one instead of starting another. */
@@ -392,6 +407,7 @@ export function pullAll(): Promise<void> {
     try {
       const account = await getCloudAccount();
       if (!account || account.needs_login) return;
+      await keepNewProjects(account);
       for (const project of await listSyncedProjects()) {
         if ((await pullProject(account, project)) === "signed out") return;
       }

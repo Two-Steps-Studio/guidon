@@ -118,18 +118,25 @@ fn build_menu(app: &AppHandle, menu: &str) -> tauri::Result<Option<Menu<Wry>>> {
     };
     let separator = || PredefinedMenuItem::separator(app);
     let menu = match menu {
-        "app" => Menu::with_items(
-            app,
-            &[
-                &item("tasks", "Tasks Window", Some("CmdOrCtrl+Shift+T"))?,
-                &item("plugins", "Install Editor Plugins...", None)?,
-                &separator()?,
-                &item("settings", "Settings...", None)?,
-                &item("updates", "Check for Updates...", None)?,
-                &separator()?,
-                &item("quit", "Quit Guidon Desktop", None)?,
-            ],
-        )?,
+        "app" => {
+            let menu = Menu::with_items(
+                app,
+                &[
+                    &item("tasks", "Tasks Window", Some("CmdOrCtrl+Shift+T"))?,
+                    &item("plugins", "Install Editor Plugins...", None)?,
+                    &separator()?,
+                    &item("settings", "Settings...", None)?,
+                    &item("updates", "Check for Updates...", None)?,
+                    &separator()?,
+                    &item("quit", "Quit Guidon Desktop", None)?,
+                ],
+            )?;
+            // Only builds that carry the local copy (connectivity.rs) can work offline.
+            if crate::local::running_url().is_some() {
+                menu.insert(&item("offline", "Work Offline...", None)?, 2)?;
+            }
+            menu
+        }
         "go" => Menu::with_items(
             app,
             &[

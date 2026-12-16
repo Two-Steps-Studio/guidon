@@ -55,9 +55,19 @@ A fresh install is ready in about 4 seconds. The webview loads that URL. With
 `GUIDON_DESKTOP_LOCAL` set, `src/proxy.ts` refuses any request whose `Host` isn't
 `APP_URL`'s, so a web page that rebinds its domain to 127.0.0.1 gets nothing.
 
-Settings has "Run Guidon on this computer" (only in builds that carry the server);
-switching restarts the app. Off by default until sync exists, so an existing user
-doesn't suddenly see an empty Guidon. `desktop/local-server/bundle.mjs` assembles the
+**Going offline and back by itself** (`desktop/src-tauri/src/connectivity.rs`).
+In builds that carry the server it always starts in the background, while the
+windows show the server from Settings. Desktop asks that server for its static
+`/favicon.ico` (CDN-served on Guidon Cloud, so no server work) every 10 seconds; after two misses the main and Tasks windows move to the same
+page on the local copy, and after two answers the local copy sends what changed
+offline (`POST /api/desktop/sync`, local server only) and the windows move back.
+Started without a connection, the window opens on the local copy directly. Once
+per install, while online and not yet linked, Desktop offers to set this up:
+one confirmation in the person's cloud account links the local copy, and from
+then on **every** cloud project is kept (`keepNewProjects`), except ones the
+person removes on `/desktop/cloud` (`guidon_desktop.skipped_projects`). The app
+menu's "Work Offline..." opens the same page later. Settings has "Always use
+the copy on this computer" to stay on it even online; switching restarts the app. `desktop/local-server/bundle.mjs` assembles the
 server, and the release workflow merges `tauri.local-server.conf.json` to ship it.
 
 ### 2. Identity

@@ -70,12 +70,18 @@ export default async function DesktopCloudPage({ searchParams }: { searchParams:
             <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
           </div>
           {linked && (
-            <form action={syncCloudNow}>
-              <Button type="submit" variant="outline">
-                <RefreshCw />
-                {t("syncNow")}
+            <div className="flex gap-2">
+              <form action={syncCloudNow}>
+                <Button type="submit" variant="outline">
+                  <RefreshCw />
+                  {t("syncNow")}
+                </Button>
+              </form>
+              {/* Guidon Desktop takes it from here (menu.rs "online"): back to Guidon Cloud, or this computer's dashboard when it always works here. */}
+              <Button asChild>
+                <a href="/_desktop/online">{t("done")}</a>
               </Button>
-            </form>
+            </div>
           )}
         </div>
 

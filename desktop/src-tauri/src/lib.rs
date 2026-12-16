@@ -53,6 +53,7 @@
 // comment explains the same linkage from its side. updater.rs doesn't add
 // a command, so build.rs is unchanged by Task 5.
 mod autostart;
+mod connectivity;
 mod local;
 mod menu;
 mod plugins;
@@ -113,17 +114,33 @@ pub fn run() {
         .on_menu_event(|app, event| titlebar::on_menu_event(app, event.id().as_ref()))
         .setup(|app| {
             tray::setup(app)?;
-            if store::stored_local_mode(app.handle()) && local::available(app.handle()) {
+            if local::available(app.handle()) {
                 // Starting takes seconds (migrations on an update): off the
-                // main thread, with the window opening once the server answers.
+                // main thread. Online, the window opens on the server right
+                // away; offline or "always use this computer", on the local
+                // copy once it answers (connectivity.rs).
                 let app = app.handle().clone();
                 std::thread::spawn(move || {
-                    if let Err(err) = local::start(&app) {
-                        windows::log_app_error(&app, &format!("local server: {err}"));
-                        local_server_failed(&app, &err);
+                    let always_local = store::stored_local_mode(&app);
+                    let online = !always_local
+                        && connectivity::cloud_answers(&app, connectivity::START_PROBE_TIMEOUT);
+                    connectivity::set_offline(!always_local && !online);
+                    if online {
+                        open_main_window(&app);
                     }
-                    if let Err(err) = windows::create_main_window(&app) {
-                        windows::log_app_error(&app, &format!("failed to open main window: {err}"));
+                    let started = local::start(&app);
+                    if let Err(err) = &started {
+                        windows::log_app_error(&app, &format!("local server: {err}"));
+                        connectivity::set_offline(false);
+                        if always_local {
+                            local_server_failed(&app, err);
+                        }
+                    }
+                    if !online {
+                        open_main_window(&app);
+                    }
+                    if started.is_ok() && !always_local {
+                        connectivity::watch(&app);
                     }
                 });
             } else {
@@ -138,6 +155,12 @@ pub fn run() {
                 local::stop();
             }
         });
+}
+
+fn open_main_window(app: &tauri::AppHandle) {
+    if let Err(err) = windows::create_main_window(app) {
+        windows::log_app_error(app, &format!("failed to open main window: {err}"));
+    }
 }
 
 /// The main window then opens on the stored server URL instead; say why.

@@ -39,6 +39,8 @@ pub(crate) fn desktop_action(url: &Url, server: &Url) -> Option<&'static str> {
         "updates",
         "dashboard",
         "my-tasks",
+        "offline",
+        "online",
     ]
     .into_iter()
     .find(|known| *known == action)
@@ -55,6 +57,10 @@ pub(crate) fn run_desktop_action(app: &AppHandle, action: &str) {
             }
         }
         "dashboard" | "my-tasks" => open_in_main(app, action),
+        "offline" => crate::connectivity::open_setup(app),
+        // The local copy's Cloud projects page is done: back to where the
+        // windows belong now (the server, or this computer when it's always used).
+        "online" => open_in_main(app, "dashboard"),
         _ => {}
     }
 }
