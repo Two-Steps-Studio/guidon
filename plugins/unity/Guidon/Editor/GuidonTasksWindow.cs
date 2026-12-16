@@ -377,7 +377,7 @@ namespace Guidon.Tasks.Editor
         private void BuildBoard(VisualElement parent)
         {
             var scroll = new ScrollView(ScrollViewMode.Horizontal) { style = { flexGrow = 1 } };
-            _columnsContainer = new VisualElement { style = { flexDirection = FlexDirection.Row } };
+            _columnsContainer = new VisualElement { style = { flexDirection = FlexDirection.Row, flexGrow = 1 } };
             scroll.Add(_columnsContainer);
             parent.Add(scroll);
 
@@ -427,7 +427,10 @@ namespace Guidon.Tasks.Editor
 
             column.Add(header);
 
-            var cardsContainer = new VisualElement();
+            // Each column scrolls on its own, like the site's board: the horizontal
+            // scroll above gives columns the window's height, so a plain container
+            // here squeezed its cards (flexbox shrinks them) and their text overlapped.
+            var cardsContainer = new ScrollView(ScrollViewMode.Vertical) { style = { flexGrow = 1 } };
             column.Add(cardsContainer);
             _columnCardContainers[status] = cardsContainer;
 
