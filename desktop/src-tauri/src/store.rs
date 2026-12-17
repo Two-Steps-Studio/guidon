@@ -9,7 +9,7 @@ use url::Url;
 const DEFAULT_SERVER_URL: &str = "https://useguidon.com";
 /// Local config file backing the Store plugin, resolved under the app's
 /// data directory (`com.guidon.desktop`, per tauri.conf.json's identifier).
-const STORE_FILE: &str = "config.json";
+pub(crate) const STORE_FILE: &str = "config.json";
 /// Key the chosen server URL is persisted under inside that store.
 const SERVER_URL_KEY: &str = "server_url";
 /// Whether the app runs on the local server (local.rs) instead of `server_url`.
@@ -60,8 +60,8 @@ pub(crate) fn stored_server_url(app: &AppHandle) -> Url {
         .unwrap_or_else(|| Url::parse(DEFAULT_SERVER_URL).expect("default URL is valid"))
 }
 
-/// Off by default: local mode is opt-in, and copies only the cloud projects
-/// the person picks (docs/desktop-offline.md).
+/// "Always use this computer". Off by default: the windows show the server
+/// and move to the local copy only while it doesn't answer (connectivity.rs).
 pub(crate) fn stored_local_mode(app: &AppHandle) -> bool {
     app.store(STORE_FILE)
         .ok()
@@ -70,12 +70,13 @@ pub(crate) fn stored_local_mode(app: &AppHandle) -> bool {
         .unwrap_or(false)
 }
 
-/// The server the app windows show: the local server while it runs,
-/// otherwise the stored server URL.
+/// The server the app windows show: the local server when it is always
+/// used or the stored one doesn't answer, otherwise the stored server URL.
 pub(crate) fn active_server_url(app: &AppHandle) -> Url {
-    crate::local::running_url()
-        .cloned()
-        .unwrap_or_else(|| stored_server_url(app))
+    match crate::local::running_url() {
+        Some(local) if stored_local_mode(app) || crate::connectivity::offline() => local.clone(),
+        _ => stored_server_url(app),
+    }
 }
 
 /// Defaults to on: the Tasks window is meant to sit beside the editor/engine.
@@ -134,12 +135,14 @@ pub(crate) fn save_server_url(app: AppHandle, url: String, local: bool) -> Resul
     }
 
     let store = app.store(STORE_FILE).map_err(|e| e.to_string())?;
-    let mode_changed = local != stored_local_mode(&app);
+    // The local copy syncs with the server it was started with (local.rs).
+    let restart = local != stored_local_mode(&app)
+        || (crate::local::running_url().is_some() && parsed != stored_server_url(&app));
     store.set(SERVER_URL_KEY, parsed.as_str());
     store.set(LOCAL_MODE_KEY, local);
     store.save().map_err(|e| e.to_string())?;
 
-    if mode_changed {
+    if restart {
         crate::local::stop();
         app.restart();
     }

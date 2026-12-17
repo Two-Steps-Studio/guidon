@@ -66,3 +66,18 @@ export async function forgetSyncedProject(query: Query, projectId: string, organ
     if (table.scope !== "organization") await query(deleteMissingSql(table), [projectId, organizationId, []]);
   }
 }
+
+/**
+ * Keep the cloud projects in `ids` on this computer, except the ones the
+ * person stopped keeping (guidon_desktop.skipped_projects): new projects
+ * follow by themselves, a removed one stays removed.
+ */
+export async function keepNewProjects(query: Query, ids: string[]): Promise<void> {
+  await query(
+    `INSERT INTO guidon_desktop.synced_projects (project_id)
+     SELECT id FROM unnest($1::uuid[]) AS id
+     WHERE id NOT IN (SELECT project_id FROM guidon_desktop.skipped_projects)
+     ON CONFLICT DO NOTHING`,
+    [ids]
+  );
+}

@@ -30,6 +30,10 @@ const EXACT_PUBLIC_ROUTES = new Set([
   // Container and load-balancer probes cannot authenticate (TODO.md §12).
   // The endpoint reports status only - no secrets, no counts.
   '/api/health',
+  // Guidon Desktop's local server only (404 anywhere else): the app asks it
+  // whether it is linked and to sync before going back online - the app has
+  // no session there (src/app/api/desktop/sync).
+  '/api/desktop/sync',
   // Local-storage objects carry their own authorisation: an HMAC over
   // bucket + path + expiry that only the server can mint. Bouncing these to
   // the login page made every signed URL unusable. The route verifies the

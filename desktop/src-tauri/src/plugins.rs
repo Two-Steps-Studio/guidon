@@ -254,7 +254,7 @@ pub(crate) fn extract_plugin(bytes: &[u8], root: &str, base: &Path) -> Result<us
     Ok(planned.len())
 }
 
-fn http_client() -> Result<reqwest::Client, String> {
+pub(crate) fn http_client() -> Result<reqwest::Client, String> {
     // reqwest is built without a bundled TLS provider (same arrangement as
     // tauri-plugin-updater, whose rustls/ring this reuses).
     if rustls::crypto::CryptoProvider::get_default().is_none() {

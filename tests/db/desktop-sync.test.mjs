@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
 import { test } from "node:test";
-import { applySyncPayload, forgetSyncedProject } from "../../src/lib/desktop-sync/apply.ts";
+import { applySyncPayload, forgetSyncedProject, keepNewProjects } from "../../src/lib/desktop-sync/apply.ts";
 import { SYNC_TABLES, SYNC_TABLE_NAMES, keyOf, payloadError, tablesFor } from "../../src/lib/desktop-sync/sync-tables.ts";
 import { FILE_TABLES, mutationsError, sameValue } from "../../src/lib/desktop-sync/push-core.ts";
 import { pendingKeys, readOutbox, settleOutbox } from "../../src/lib/desktop-sync/outbox.ts";
@@ -419,6 +419,16 @@ await test("forgetting a project removes its copy but keeps the organization", a
     assert.equal((await rows(desktop, `SELECT count(*)::int AS n FROM public.${table}`))[0].n, 0, table);
   }
   assert.equal((await rows(desktop, "SELECT count(*)::int AS n FROM public.organizations WHERE id=$1", [ORG]))[0].n, 1);
+});
+
+await test("every cloud project is kept except the ones the person stopped keeping", async () => {
+  const [a, b, c] = ["aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "cccccccc-cccc-4ccc-8ccc-cccccccccccc"];
+  const run = (text, params) => desktop.query(text, params);
+  await desktop.query("INSERT INTO guidon_desktop.skipped_projects (project_id) VALUES ($1)", [b]);
+  await keepNewProjects(run, [a, b]);
+  await keepNewProjects(run, [a, b, c]); // a new project later; a again is a no-op
+  const kept = (await rows(desktop, "SELECT project_id FROM guidon_desktop.synced_projects WHERE project_id = ANY($1) ORDER BY 1", [[a, b, c]])).map((row) => row.project_id);
+  assert.deepEqual(kept, [a, c]);
 });
 
 await cloud.close();
