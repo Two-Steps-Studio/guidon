@@ -5,6 +5,19 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.8
+
+- **Offline by itself.** When the internet drops, Desktop switches to the
+  copy on this computer within half a minute and keeps the page you were
+  on, instead of showing an error page. When the connection is back, it
+  sends what you changed offline and returns to Guidon Cloud.
+- **Every cloud project kept.** Once you connect your Guidon Cloud account,
+  all your projects are kept on this computer, new ones too, except the
+  ones you choose not to keep. Desktop offers this once; **Work Offline...**
+  in the app menu sets it up any time.
+- Settings: **Always use the copy on this computer** replaces the old
+  switch, for working on this computer only.
+
 ## 1.0.7
 
 - **More of your cloud projects offline.** Kept Guidon Cloud projects now
