@@ -1,6 +1,6 @@
 [package]
 name = "desktop"
-version = "1.0.8"
+version = "1.0.9"
 description = "Guidon Desktop - a thin shell around the Guidon web app"
 authors = ["Two Steps Studio"]
 edition = "2021"

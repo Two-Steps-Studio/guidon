@@ -5,6 +5,14 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.9
+
+- **New icon.** Guidon Desktop has a new app icon in the Guidon colours: the
+  white G on a blue tile, so it reads clearly on light and dark taskbars,
+  docks and desktops.
+- **A Guidon installer on Windows.** The setup program now has the Guidon
+  icon and Guidon artwork on its pages.
+
 ## 1.0.8
 
 - **Offline by itself.** When the internet drops, Desktop switches to the
