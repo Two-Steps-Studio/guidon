@@ -11,9 +11,11 @@ const appName = isMain ? "Guidon Desktop" : "Guidon Tasks";
 const title = document.getElementById("title");
 const maximize = document.getElementById("maximize");
 
-// The Tasks window is small: title and window buttons only.
+// The Tasks window is small: title and window buttons only. The main window
+// already names itself on its menu button, so its title shows only a page's own.
 document.body.classList.toggle("compact", !isMain);
-title.textContent = appName;
+const fallbackTitle = isMain ? "" : appName;
+title.textContent = fallbackTitle;
 
 for (const button of document.querySelectorAll("[data-menu]")) {
   button.addEventListener("click", () => {
@@ -39,7 +41,10 @@ async function showMaximized() {
 appWindow.onResized(showMaximized);
 showMaximized();
 
-// The web page's title (titlebar.rs's show_page_title).
+// The web page's title (titlebar.rs's show_page_title). Pages are titled
+// "<page> | Guidon"; a page without its own title gets the website's
+// "Guidon | <tagline>", which is marketing copy - not shown.
 listen("page-title", (event) => {
-  title.textContent = event.payload || appName;
+  const page = (event.payload || "").replace(/\s*\|\s*Guidon$/, "");
+  title.textContent = !page || page.startsWith("Guidon") ? fallbackTitle : page;
 });
