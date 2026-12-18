@@ -48,10 +48,12 @@ body {
 }
 
 .logo {
-  width: 18px;
-  height: 18px;
-  margin-right: 6px;
-  -webkit-user-drag: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  fill: currentColor;
+  /* Clicks fall through to the bar, which is the drag region. */
+  pointer-events: none;
 }
 
 button {

@@ -5,6 +5,12 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.10
+
+- **Cleaner title bar.** The Guidon G in the title bar now follows the light
+  or dark theme, and the bar no longer shows the website's tagline on pages
+  without their own title.
+
 ## 1.0.9
 
 - **New icon.** Guidon Desktop has a new app icon in the Guidon colours: the
