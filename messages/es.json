@@ -303,8 +303,8 @@
     "progress": "{done} de {total} tareas hechas"
   },
   "landing": {
-    "metaTitle": "Guidon | Gestión de proyectos para desarrolladores indie",
-    "metaDescription": "Gestión de proyectos para equipos indie de videojuegos: tablero de tareas, roadmap y registro de decisiones, reportes de bugs desde el juego y plugins para Godot, Unity y Unreal. Empieza gratis.",
+    "metaTitle": "Guidon | Gestión de proyectos para equipos pequeños y estudios de juegos",
+    "metaDescription": "Tablero de tareas, roadmap y registro de decisiones para equipos pequeños y estudios de videojuegos, con el porqué de cada tarea. Plugins para motores de juego, IA opcional. Empieza gratis.",
     "design": {
       "navStart": "Empezar",
       "taskDetails": "Detalle de tarea",
@@ -316,7 +316,7 @@
       "navPricing": "Precios",
       "heroFirst": "El porqué, siempre",
       "heroSecond": "junto al trabajo.",
-      "heroDescription": "Gestión de proyectos para equipos indie de videojuegos. Tareas, decisiones y lo que ya se intentó, en un solo lugar. Guidon separa lo que tu equipo verificó de lo que la IA supuso, para que nadie - persona o agente - caiga dos veces en el mismo callejón sin salida.",
+      "heroDescription": "Gestión de proyectos para equipos pequeños y estudios de videojuegos. Tareas, decisiones y lo que ya se intentó, en un solo lugar. Guidon separa lo que tu equipo verificó de lo que la IA supuso, para que nadie - persona o agente - caiga dos veces en el mismo callejón sin salida.",
       "explore": "Explorar Guidon",
       "heroNote": "Gratis para empezar · Self-hosted sin límites, para siempre · IA opcional",
       "previewNote": "Guidon con un proyecto de ejemplo. Elige una vista para explorar.",

@@ -303,8 +303,8 @@
     "progress": "{done} of {total} tasks done"
   },
   "landing": {
-    "metaTitle": "Guidon | Project management for indie game developers",
-    "metaDescription": "Project management for indie game teams: task board, roadmap and decision log, plus in-game bug reports and plugins for Godot, Unity and Unreal. Free to start.",
+    "metaTitle": "Guidon | Project management for small teams and game studios",
+    "metaDescription": "Task board, roadmap and decision log for small teams and game studios, with the why behind every task. Engine plugins for game devs, optional AI. Free to start.",
     "design": {
       "navStart": "Start free",
       "taskDetails": "Task details",
@@ -316,7 +316,7 @@
       "navPricing": "Pricing",
       "heroFirst": "Keep the why",
       "heroSecond": "with the work.",
-      "heroDescription": "Project management for indie game teams. Tasks, decisions and what was already tried, in one place. Guidon keeps what your team verified apart from what AI guessed, so nobody - person or agent - walks into the same dead end twice.",
+      "heroDescription": "Project management for small teams and game studios. Tasks, decisions and what was already tried, in one place. Guidon keeps what your team verified apart from what AI guessed, so nobody - person or agent - walks into the same dead end twice.",
       "explore": "Explore Guidon",
       "heroNote": "Free to start · Self-hosted with no limits, ever · AI optional",
       "previewNote": "Guidon, shown with a demo project. Choose a view to explore.",

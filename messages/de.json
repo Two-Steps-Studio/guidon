@@ -303,8 +303,8 @@
     "progress": "{done} von {total} Aufgaben erledigt"
   },
   "landing": {
-    "metaTitle": "Guidon | Projektmanagement für Indie-Spieleentwickler",
-    "metaDescription": "Projektmanagement für Indie-Spieleteams: Aufgabenboard, Roadmap und Entscheidungslog, dazu Bugreports aus dem Spiel und Plugins für Godot, Unity und Unreal. Kostenlos starten.",
+    "metaTitle": "Guidon | Projektmanagement für kleine Teams und Spielestudios",
+    "metaDescription": "Aufgabenboard, Roadmap und Entscheidungslog für kleine Teams und Spielestudios, mit dem Warum hinter jeder Aufgabe. Engine-Plugins für Spieleentwickler, KI optional. Kostenlos starten.",
     "design": {
       "navStart": "Loslegen",
       "taskDetails": "Aufgabendetails",
@@ -316,7 +316,7 @@
       "navPricing": "Preise",
       "heroFirst": "Das Warum bleibt",
       "heroSecond": "bei der Arbeit.",
-      "heroDescription": "Projektmanagement für Indie-Spieleteams. Aufgaben, Entscheidungen und was schon versucht wurde, an einem Ort. Guidon trennt, was dein Team geprüft hat, von dem, was die KI vermutet - damit niemand, ob Mensch oder Agent, zweimal in dieselbe Sackgasse läuft.",
+      "heroDescription": "Projektmanagement für kleine Teams und Spielestudios. Aufgaben, Entscheidungen und was schon versucht wurde, an einem Ort. Guidon trennt, was dein Team geprüft hat, von dem, was die KI vermutet - damit niemand, ob Mensch oder Agent, zweimal in dieselbe Sackgasse läuft.",
       "explore": "Guidon entdecken",
       "heroNote": "Kostenlos starten · Self-hosted ohne Limits, für immer · KI optional",
       "previewNote": "Guidon mit einem Demoprojekt. Wähle eine Ansicht zum Erkunden.",
