@@ -303,8 +303,8 @@
     "progress": "{done} z {total} zadań ukończonych"
   },
   "landing": {
-    "metaTitle": "Guidon | Zarządzanie projektami z opcjonalnym AI",
-    "metaDescription": "Planuj zadania z zespołem w Guidon. Trzymaj decyzje i kontekst projektu razem, a gdy chcesz pomocy AI, podłącz Claude, ChatGPT, Cursor lub Codex.",
+    "metaTitle": "Guidon | Zarządzanie projektami dla małych zespołów i studiów gier",
+    "metaDescription": "Tablica zadań, roadmapa i dziennik decyzji dla małych zespołów i studiów gier, z powodem każdego zadania pod ręką. Pluginy do silników gier, AI opcjonalnie. Za darmo na start.",
     "design": {
       "navStart": "Zacznij",
       "taskDetails": "Szczegóły zadania",
@@ -316,7 +316,7 @@
       "navPricing": "Plany",
       "heroFirst": "Nie gub kontekstu",
       "heroSecond": "swojej pracy.",
-      "heroDescription": "Zadania, decyzje i to, co już próbowano, w jednym miejscu. Guidon oddziela to, co zespół sprawdził, od tego, co zgadło AI, więc nikt - ani człowiek, ani agent - nie wchodzi dwa razy w tę samą ślepą uliczkę.",
+      "heroDescription": "Zarządzanie projektami dla małych zespołów i studiów gier. Zadania, decyzje i to, co już próbowano, w jednym miejscu. Guidon oddziela to, co zespół sprawdził, od tego, co zgadło AI, więc nikt - ani człowiek, ani agent - nie wchodzi dwa razy w tę samą ślepą uliczkę.",
       "explore": "Zobacz Guidona",
       "heroNote": "Za darmo na start · Self-hosted bez limitów, na zawsze · AI opcjonalnie",
       "previewNote": "Guidon na przykładowym projekcie. Wybierz widok i poznaj produkt.",

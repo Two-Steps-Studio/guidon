@@ -27,9 +27,9 @@ const geistMono = Geist_Mono({
 });
 
 const SITE_NAME = "Guidon";
-const SITE_TITLE = "Guidon | Project management with optional AI";
+const SITE_TITLE = "Guidon | Project management for small teams and game studios";
 const SITE_DESCRIPTION =
-  "Plan tasks with your team in Guidon. Keep decisions and project context together, and connect Claude, ChatGPT, Cursor or Codex when you want AI to help.";
+  "Task board, roadmap and decision log for small teams and game studios, with the why behind every task. Engine plugins for game devs, optional AI. Free to start.";
 
 // Next ignores `viewport`/`themeColor` inside `metadata` - they must be a
 // separate export, or the viewport-fit/interactive-widget settings never
@@ -57,14 +57,14 @@ export const metadata: Metadata = {
   // hydrates, so the server HTML stops matching - React error #418 on /admin.
   formatDetection: { telephone: false, email: false, address: false },
   keywords: [
-    "project management",
-    "context-first project management",
+    "project management for small teams",
     "task board",
     "decision log",
-    "knowledge base",
-    "AI task management",
-    "developer project management",
     "roadmap planning",
+    "game dev project management",
+    "indie game development",
+    "Godot Unity Unreal plugins",
+    "AI task management",
   ],
   // No site-wide canonical: inherited by every page that doesn't set its
   // own, it told search engines each of them was a copy of the homepage.
