@@ -14,7 +14,7 @@ const SUPPORT_EMAIL = "support@useguidon.com";
  */
 
 export const DESCRIPTION =
-  "A project board for teams: plan, assign and finish tasks together, with the decisions and history behind each one kept next to it. Optional AI: connect Claude, ChatGPT, Cursor, Codex or any MCP app, plus a REST API, webhooks and GitHub, and it works from the same tasks under your review.";
+  "A project board for indie game teams: plan, assign and finish tasks together, with the decisions and history behind each one kept next to it. Optional AI: connect Claude, ChatGPT, Cursor, Codex or any MCP app, plus a REST API, webhooks and GitHub, and it works from the same tasks under your review.";
 
 /** Profiles that are the same entity, for disambiguation - add LinkedIn/Wikidata here once they exist. */
 export const SAME_AS: readonly string[] = [
@@ -99,7 +99,7 @@ export function homepageJsonLd(siteUrl: string, plans: PricedPlan[], features: F
         "@type": "WebPage",
         "@id": `${siteUrl}/#webpage`,
         url: siteUrl,
-        name: "Guidon - One board for your team's work. Your AI can help too.",
+        name: "Guidon - Project management for indie game developers",
         description: DESCRIPTION,
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": `${siteUrl}/#software` },

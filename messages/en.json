@@ -303,8 +303,8 @@
     "progress": "{done} of {total} tasks done"
   },
   "landing": {
-    "metaTitle": "Guidon | Project management with optional AI",
-    "metaDescription": "Plan tasks with your team in Guidon. Keep decisions and project context together, and connect Claude, ChatGPT, Cursor or Codex when you want AI to help.",
+    "metaTitle": "Guidon | Project management for indie game developers",
+    "metaDescription": "Project management for indie game teams: task board, roadmap and decision log, plus in-game bug reports and plugins for Godot, Unity and Unreal. Free to start.",
     "design": {
       "navStart": "Start free",
       "taskDetails": "Task details",
@@ -316,7 +316,7 @@
       "navPricing": "Pricing",
       "heroFirst": "Keep the why",
       "heroSecond": "with the work.",
-      "heroDescription": "Tasks, decisions and what was already tried, in one place. Guidon keeps what your team verified apart from what AI guessed, so nobody - person or agent - walks into the same dead end twice.",
+      "heroDescription": "Project management for indie game teams. Tasks, decisions and what was already tried, in one place. Guidon keeps what your team verified apart from what AI guessed, so nobody - person or agent - walks into the same dead end twice.",
       "explore": "Explore Guidon",
       "heroNote": "Free to start · Self-hosted with no limits, ever · AI optional",
       "previewNote": "Guidon, shown with a demo project. Choose a view to explore.",
