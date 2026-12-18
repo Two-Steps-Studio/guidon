@@ -174,3 +174,60 @@ fn local_server_failed(app: &tauri::AppHandle, err: &str) {
         .kind(MessageDialogKind::Error)
         .show(|_| {});
 }
+
+#[cfg(test)]
+mod bundle_assets {
+    use std::path::Path;
+
+    /// Windows picks the icon.ico entry closest to what it draws (16 px tray,
+    /// 24/32 px taskbar, 48 px Explorer, 256 px tiles); a missing size gets a
+    /// blurry resample of another one.
+    #[test]
+    fn icon_ico_has_every_windows_size() {
+        let bytes = std::fs::read("icons/icon.ico").unwrap();
+        assert_eq!(&bytes[..4], &[0, 0, 1, 0], "not an ICO file");
+        let count = u16::from_le_bytes([bytes[4], bytes[5]]) as usize;
+        let sizes: Vec<u32> = (0..count)
+            .map(|i| match bytes[6 + i * 16] {
+                0 => 256,
+                w => w as u32,
+            })
+            .collect();
+        for size in [16, 20, 24, 32, 40, 48, 64, 256] {
+            assert!(sizes.contains(&size), "icon.ico lacks {size}px: {sizes:?}");
+        }
+    }
+
+    /// Every icon and installer image tauri.conf.json names exists, so a
+    /// release build can't fail on a missing file.
+    #[test]
+    fn bundle_files_exist() {
+        let conf: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string("tauri.conf.json").unwrap()).unwrap();
+        let bundle = &conf["bundle"];
+        let mut paths: Vec<&str> = bundle["icon"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(|p| p.as_str())
+            .collect();
+        for (section, keys) in [
+            (
+                "nsis",
+                &["installerIcon", "headerImage", "sidebarImage"][..],
+            ),
+            ("wix", &["bannerPath", "dialogImagePath"][..]),
+        ] {
+            for key in keys {
+                paths.push(
+                    bundle["windows"][section][key]
+                        .as_str()
+                        .unwrap_or_else(|| panic!("{section}.{key} not set")),
+                );
+            }
+        }
+        for path in paths {
+            assert!(Path::new(path).is_file(), "{path} is missing");
+        }
+    }
+}
