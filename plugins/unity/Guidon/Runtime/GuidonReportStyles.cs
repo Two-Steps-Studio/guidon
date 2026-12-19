@@ -8,6 +8,11 @@ namespace Guidon.Reports
     /// brand-blue primary button. Textures are generated once at runtime
     /// (rounded 9-slice), so the package ships no image assets.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    // Ensure() rebuilds the styles when their textures are gone, so they
+    // can stay across Play mode without domain reload (UAL0010/UAL0013).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class GuidonReportStyles
     {
         public static readonly Color Card = Hex(0x101317);

@@ -247,6 +247,11 @@ namespace Guidon.Tasks.Editor
     /// legitimate status/priority - unknown ones are shown as-is (label =
     /// key, grey), never coerced to a built-in or dropped.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    // Editor-side cache/state, not tied to Play mode: keep it across Play
+    // mode without domain reload (silences UAL0010/UAL0013).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class GuidonVocabulary
     {
         public static readonly string[] Statuses =

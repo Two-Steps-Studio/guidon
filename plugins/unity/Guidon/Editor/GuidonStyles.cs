@@ -24,6 +24,11 @@ namespace Guidon.Tasks.Editor
     /// GuidonVocabulary's status/priority lists: re-copy from globals.css
     /// if the web app's palette ever changes.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    // Editor-side cache/state, not tied to Play mode: keep it across Play
+    // mode without domain reload (silences UAL0010/UAL0013).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class GuidonStyles
     {
         private static Color HexColor(string hex) =>
