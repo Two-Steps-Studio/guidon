@@ -136,9 +136,6 @@ export default async function ProjectPage({
                 {tCommon("projectType", { type: project.project_type })}
               </Badge>
             )}
-            {project.methodology === "scrum" && (
-              <Badge variant="outline">{tCommon("projectMethodology", { methodology: "scrum" })}</Badge>
-            )}
           </div>
           <p className="text-muted-foreground mt-1">{project.description || t("noDescription")}</p>
         </div>

@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AlertCircle, FolderKanban, Loader2, Settings, X } from "lucide-react";
 import { updateProjectSettings, type SettingsFormState } from "./actions";
-import type { Project, ProjectStatus, ProjectType, ProjectMethodology } from "@/types/project";
+import type { Project, ProjectStatus, ProjectType } from "@/types/project";
 import { Select } from "@/components/ui/select";
 import { ImageCropInput } from "@/components/ui/image-crop-input";
 import { BRAND_COLORS } from "@/lib/brand-colors";
@@ -23,7 +23,6 @@ import { submitKeepingValues } from "@/lib/forms/submit-keeping-values";
 
 const STATUS_VALUES: ProjectStatus[] = ["active", "archived", "deleted"];
 const PROJECT_TYPE_VALUES: ProjectType[] = ["game", "website", "mobile_app", "api", "tool", "other"];
-const PROJECT_METHODOLOGY_VALUES: ProjectMethodology[] = ["standard", "scrum"];
 
 const initialState: SettingsFormState = { error: null };
 
@@ -170,26 +169,7 @@ export function SettingsForm({
                 </option>
               ))}
             </Select>
-          </div>
-          <div className="space-y-2">
             {fieldError("projectType")}
-            <Label>{t("workflowLabel")}</Label>
-            <div className="flex gap-4">
-              {PROJECT_METHODOLOGY_VALUES.map((value) => (
-                <label key={value} className="flex items-center gap-2 text-sm">
-                  <input
-                    type="radio"
-                    name="methodology"
-                    value={value}
-                    defaultChecked={project.methodology === value}
-                  />
-                  {tCommon("projectMethodology", { methodology: value })}
-                </label>
-              ))}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {t("workflowHelp")}
-            </p>
           </div>
           <div className="rounded-md border border-border p-3">
             <label className="flex items-center gap-2 text-sm font-medium">

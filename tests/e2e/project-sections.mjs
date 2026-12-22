@@ -46,6 +46,8 @@ export async function projectSectionCoverage({ page, context, origin, fixture, c
     await page.goto(`${root}/work`);
     await page.getByRole("link", { name: "Project settings", exact: true }).click();
     await page.waitForURL(url => url.pathname === `/projects/${owner.projectId}/settings`);
+    // The URL changes before the page is there; leaving at that moment aborts the next goto (Firefox).
+    await page.locator("#name").waitFor();
     // Folded sections keep accessible icon links and stay folded after reload.
     await page.goto(`${root}/work`);
     const sidebar = page.locator('[data-sidebar="sidebar"]');
