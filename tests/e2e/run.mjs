@@ -112,7 +112,7 @@ try{
   const connectionString=`postgresql://guidon_e2e:${dbPassword}@127.0.0.1:${dbPort}/${database}`;
   await waitFor(async()=>{const probe=new pg.Client({connectionString});try{await probe.connect();return true;}finally{await probe.end();}},"test database");
   const appPort=await port();const tlsPort=await port();const origin=`https://127.0.0.1:${tlsPort}`;
-  Object.assign(environment,{DATABASE_URL:connectionString,DATABASE_POOL_MAX:"4",AUTH_SECRET:randomBytes(32).toString("hex"),STORAGE_PROVIDER:"local",STORAGE_PATH:path.join(directory,"runtime-e2e-files"),APP_URL:origin,NEXT_PUBLIC_APP_URL:origin,ADMIN_EMAILS:"alpha@guidon.example.test"});
+  Object.assign(environment,{DATABASE_URL:connectionString,DATABASE_POOL_MAX:"4",AUTH_SECRET:randomBytes(32).toString("hex"),STORAGE_PROVIDER:"local",STORAGE_PATH:path.join(directory,"runtime-e2e-files"),APP_URL:origin,NEXT_PUBLIC_APP_URL:origin,ADMIN_EMAILS:"alpha@guidon.example.test",GUIDON_SHOW_CUSTOM_MODULE_NAVIGATION:"true"});
   if(adminRbacMode)environment.PLATFORM_ADMIN_ACCESS="grants";
   // Generated non-secret canaries prove that packaging excludes configuration,
   // default/custom local storage and diagnostic output, preserving the source.
