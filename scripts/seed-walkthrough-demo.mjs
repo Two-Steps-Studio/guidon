@@ -351,9 +351,8 @@ async function main() {
         taskIds.push(inserted.rows[0].id);
       }
 
-      const [backlogFirst, todoFirst, inProgressFirst, aiWorking, reviewFirst, doneFirst] = [
+      const [backlogFirst, inProgressFirst, aiWorking, reviewFirst, doneFirst] = [
         taskIds[0],
-        taskIds[4],
         taskIds[8],
         taskIds[11],
         taskIds[12],
