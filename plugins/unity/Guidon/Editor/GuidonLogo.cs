@@ -12,6 +12,11 @@ namespace Guidon.Tasks.Editor
     /// from after that copy. A Texture2D built from embedded bytes at
     /// runtime has no such path dependency at all.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    // Editor-side cache/state, not tied to Play mode: keep it across Play
+    // mode without domain reload (silences UAL0010/UAL0013).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     internal static class GuidonLogo
     {
         private const string IconBase64 =

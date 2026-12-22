@@ -8,7 +8,7 @@ const settled = locator => locator.evaluate(async node => {
 });
 
 /** Exercises the real shared surfaces, not copies of their CSS or components. */
-export async function uiPolishCoverage({ page, context, origin, fixture, client, artifacts }) {
+export async function uiPolishCoverage({ page, origin, fixture, client, artifacts }) {
   const owner = fixture.users[0];
   const previous = (await client.query("SELECT full_name,email FROM profiles WHERE id=$1", [owner.id])).rows[0];
   const longEmail = "bartholomew.fitzgerald@northwind-industries-holdings.example.com";
