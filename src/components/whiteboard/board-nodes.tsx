@@ -2,9 +2,9 @@
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Caveat } from "next/font/google";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Handle, NodeResizer, Position } from "reactflow";
-import { LayoutDashboard, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import type { ChecklistItem, ShapeKind } from "@/lib/data/whiteboard";
 import { getBoardSummaryAction } from "@/app/projects/[id]/whiteboard/actions";
 
@@ -254,9 +254,36 @@ export const SectionNode = ({ id, data, selected }: { id: string; data: NoteData
 
 type Summary = Awaited<ReturnType<typeof getBoardSummaryAction>>;
 
-/** The project at a glance, counted live from its tasks and roadmap - only its place on the board is saved. */
+const STATUS_ORDER = ["backlog", "todo", "in_progress", "ai_working", "review", "done"] as const;
+const STATUS_KEYS = {
+  backlog: "statusBacklog",
+  todo: "statusTodo",
+  in_progress: "statusInProgress",
+  ai_working: "statusAiWorking",
+  review: "statusReview",
+  done: "statusDone",
+} as const;
+const PHASE_MARK: Record<string, string> = { completed: "✓", in_progress: "→", blocked: "✕", planned: "○" };
+const [, BLUE, GREEN, RED] = PEN_COLORS;
+
+/** A section heading inside the summary, underlined like on a whiteboard. */
+function SummaryHeading({ children, color }: { children: React.ReactNode; color?: string }) {
+  return (
+    <h3 className={`mb-1 w-fit border-b-2 border-current/50 text-[1.7rem] font-bold leading-tight ${PEN_TEXT}`} style={penStyle(color)}>
+      {children}
+    </h3>
+  );
+}
+
+/**
+ * The project at a glance, written on the board: progress, tasks by
+ * status, what is in progress, the next deadlines and the roadmap -
+ * counted live from the project, so one screenshot of the board is a
+ * full summary. Only its place on the board is saved.
+ */
 export const SummaryNode = ({ data }: { data: NoteData }) => {
   const t = useTranslations("whiteboard");
+  const locale = useLocale();
   const [summary, setSummary] = useState<Summary | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
@@ -264,40 +291,121 @@ export const SummaryNode = ({ data }: { data: NoteData }) => {
     getBoardSummaryAction(data.projectId).then(setSummary, () => setFailed(true));
   }, [data.projectId]);
   const percent = summary && summary.total > 0 ? Math.round((summary.done / summary.total) * 100) : 0;
+  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
+
   return (
-    <div className="w-80 rounded-xl border border-border bg-background p-4 text-sm text-foreground shadow-md">
+    <div className={`${hand.className} ${PEN_TEXT} w-[44rem] px-2 text-2xl leading-snug`} style={penStyle(PEN_COLORS[0])}>
       <Handles editable={data.editable} quiet />
-      <div className="mb-3 flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-        <LayoutDashboard className="size-4" aria-hidden />
+      <h2 className="mb-3 border-b-[3px] border-current/60 pb-1 text-5xl font-bold">
         {t("summaryTitle")}
-      </div>
+      </h2>
       {failed ? (
-        <p className="text-muted-foreground">{t("loadError")}</p>
+        <p>{t("loadError")}</p>
       ) : !summary ? (
-        <p className="text-muted-foreground">…</p>
+        <p className="opacity-60">…</p>
       ) : (
-        <>
-          <p className="mb-2 truncate text-base font-semibold">{summary.name}</p>
-          <div
-            className="mb-1 h-2 overflow-hidden rounded-full bg-muted"
-            role="progressbar"
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={percent}
-            aria-label={t("summaryProgress", { done: summary.done, total: summary.total })}
-          >
-            <div className="h-full rounded-full bg-emerald-500" style={{ width: `${percent}%` }} />
-          </div>
-          <p className="mb-3 text-xs text-muted-foreground">{t("summaryProgress", { done: summary.done, total: summary.total })}</p>
-          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1">
-            <dt className="whitespace-nowrap text-muted-foreground">{t("summaryInProgress")}</dt>
-            <dd className="text-right font-medium tabular-nums">{summary.inProgress}</dd>
-            <dt className="whitespace-nowrap text-muted-foreground">{t("summaryReview")}</dt>
-            <dd className="text-right font-medium tabular-nums">{summary.review}</dd>
-            <dt className="whitespace-nowrap text-muted-foreground">{t("summaryPhase")}</dt>
-            <dd className="max-w-[9rem] truncate text-right font-medium">{summary.phase ?? "—"}</dd>
-          </dl>
-        </>
+        <div className="grid grid-cols-2 gap-x-10 gap-y-4">
+          <section>
+            <SummaryHeading color={GREEN}>{t("summaryProgressTitle")}</SummaryHeading>
+            <p>
+              {t("summaryProgress", { done: summary.done, total: summary.total })} ({percent}%)
+            </p>
+            {/* Hand-drawn progress bar: an outline filled with diagonal strokes. */}
+            <div
+              className="mt-1 h-5 w-full -rotate-[0.6deg] rounded-md border-2 border-current"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={percent}
+              aria-label={t("summaryProgress", { done: summary.done, total: summary.total })}
+            >
+              <div
+                className="h-full rounded-sm"
+                style={{
+                  width: `${percent}%`,
+                  backgroundImage: `repeating-linear-gradient(135deg, ${GREEN} 0 3px, transparent 3px 7px)`,
+                }}
+              />
+            </div>
+            {summary.overdue > 0 && (
+              <p className={`mt-1 font-bold ${PEN_TEXT}`} style={penStyle(RED)}>
+                {t("summaryOverdue", { count: summary.overdue })}
+              </p>
+            )}
+          </section>
+
+          <section>
+            <SummaryHeading color={BLUE}>{t("summaryStatuses")}</SummaryHeading>
+            <ul className="grid grid-cols-2 gap-x-4">
+              {STATUS_ORDER.filter((status) => (summary.byStatus[status] ?? 0) > 0).map((status) => (
+                <li key={status} className="flex justify-between gap-2">
+                  <span>{t(STATUS_KEYS[status])}</span>
+                  <span className="font-bold tabular-nums">{summary.byStatus[status]}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section>
+            <SummaryHeading color={BLUE}>{t("summaryInProgress")}</SummaryHeading>
+            {summary.inProgress.length === 0 ? (
+              <p className="opacity-60">{t("summaryNone")}</p>
+            ) : (
+              <ul>
+                {summary.inProgress.map((title, i) => (
+                  <li key={i} className="truncate">
+                    – {title}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section>
+            <SummaryHeading color={RED}>{t("summaryDeadlines")}</SummaryHeading>
+            {summary.deadlines.length === 0 ? (
+              <p className="opacity-60">{t("summaryNone")}</p>
+            ) : (
+              <ul>
+                {summary.deadlines.map((deadline, i) => {
+                  const late = deadline.late;
+                  return (
+                    <li key={i} className="flex justify-between gap-3">
+                      <span className="truncate">– {deadline.title}</span>
+                      <span className={`shrink-0 ${late ? `font-bold ${PEN_TEXT}` : ""}`} style={late ? penStyle(RED) : undefined}>
+                        {day(deadline.due)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className="col-span-2">
+            <SummaryHeading color={GREEN}>{t("summaryRoadmap")}</SummaryHeading>
+            {summary.phases.length === 0 ? (
+              <p className="opacity-60">{t("summaryNone")}</p>
+            ) : (
+              <ol>
+                {summary.phases.map((phase, i) => (
+                  <li key={i} className={`flex max-w-[30rem] justify-between gap-3 ${phase.status === "in_progress" ? "font-bold" : ""}`}>
+                    <span className="truncate">
+                      <span aria-hidden className="mr-1 inline-block w-5">
+                        {PHASE_MARK[phase.status] ?? "○"}
+                      </span>
+                      {phase.name}
+                    </span>
+                    <span className="shrink-0 tabular-nums opacity-80">
+                      {phase.status === "completed" ? "100%" : `${phase.percent}%`}
+                      {phase.end && phase.status !== "completed" ? ` · ${day(phase.end)}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

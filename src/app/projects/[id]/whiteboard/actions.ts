@@ -72,29 +72,57 @@ export async function getTasksForBoardAction(projectId: string) {
   return data;
 }
 
-/** Live numbers for the board's project summary card: never stored on the board. */
+const SUMMARY_LIST = 5;
+
+/** Everything the board's project summary shows, counted live: never stored on the board. */
 export async function getBoardSummaryAction(projectId: string) {
   const access = await requireProject(projectId);
   const db = dataClient(access.userId);
   const [tasks, phases] = await Promise.all([
-    db.from<{ status: string; is_done: boolean }>("tasks").select("status, is_done").eq("project_id", projectId).limit(10000),
     db
-      .from<{ name: string; status: string }>("roadmap_phases")
-      .select("name, status")
+      .from<{ title: string; status: string; is_done: boolean; due_date: string | null; parent_task_id: string | null }>("tasks")
+      .select("title, status, is_done, due_date, parent_task_id")
+      .eq("project_id", projectId)
+      .limit(10000),
+    db
+      .from<{ name: string; status: string; completion_percentage: number | null; planned_end_date: string | null }>("roadmap_phases")
+      .select("name, status, completion_percentage, planned_end_date")
       .eq("project_id", projectId)
       .order("sort_order", { ascending: true }),
   ]);
   if (tasks.error) throw new Error(`Failed to load tasks: ${tasks.error.message}`);
   if (phases.error) throw new Error(`Failed to load the roadmap: ${phases.error.message}`);
-  const phase =
-    phases.data.find((row) => row.status === "in_progress") ?? phases.data.find((row) => row.status === "planned") ?? null;
+
+  const isDone = (task: { status: string; is_done: boolean }) => task.is_done || task.status === "done";
+  const open = tasks.data.filter((task) => !isDone(task));
+  const now = Date.now();
+  const byStatus: Record<string, number> = {};
+  for (const task of tasks.data) {
+    const status = isDone(task) ? "done" : task.status;
+    byStatus[status] = (byStatus[status] ?? 0) + 1;
+  }
+  const dated = open
+    .filter((task) => task.due_date)
+    .sort((a, b) => Date.parse(a.due_date!) - Date.parse(b.due_date!));
   return {
-    name: access.project.name,
     total: tasks.data.length,
-    done: tasks.data.filter((task) => task.is_done || task.status === "done").length,
-    inProgress: tasks.data.filter((task) => task.status === "in_progress" || task.status === "ai_working").length,
-    review: tasks.data.filter((task) => task.status === "review").length,
-    phase: phase?.name ?? null,
+    done: byStatus.done ?? 0,
+    byStatus,
+    overdue: dated.filter((task) => Date.parse(task.due_date!) < now).length,
+    // Next deadlines (overdue ones first - they are the most urgent).
+    deadlines: dated
+      .slice(0, SUMMARY_LIST)
+      .map((task) => ({ title: task.title, due: task.due_date!, late: Date.parse(task.due_date!) < now })),
+    inProgress: open
+      .filter((task) => task.status === "in_progress" || task.status === "ai_working")
+      .slice(0, SUMMARY_LIST)
+      .map((task) => task.title),
+    phases: phases.data.map((phase) => ({
+      name: phase.name,
+      status: phase.status,
+      percent: phase.completion_percentage ?? 0,
+      end: phase.planned_end_date,
+    })),
   };
 }
 

@@ -22,17 +22,17 @@ export function boardTemplate({ projectName, labels }: TemplateOptions): { eleme
     id: id(),
     type: "text" as const,
     x: 420,
-    y: 560 + i * 90,
+    y: 780 + i * 90,
     content: { text, color: BLUE },
   }));
   const elements: ElementInput[] = [
     { id: id(), type: "heading", x: 0, y: 0, content: { text: projectName, color: BLACK } },
-    { id: id(), type: "section", x: 840, y: 140, width: 460, height: 300, content: { text: "", color: BLACK } },
-    { id: id(), type: "checklist", x: 870, y: 170, content: { text: labels.goals, color: BLACK, items: empty } },
-    { id: id(), type: "section", x: 840, y: 480, width: 460, height: 300, content: { text: "", color: BLACK } },
-    { id: id(), type: "checklist", x: 870, y: 510, content: { text: labels.todo, color: BLACK, items: empty } },
-    { id: id(), type: "summary", x: 0, y: 160, content: {} },
-    { id: center, type: "text", x: 40, y: 650, content: { text: labels.map, color: BLUE } },
+    { id: id(), type: "section", x: 860, y: 130, width: 460, height: 300, content: { text: "", color: BLACK } },
+    { id: id(), type: "checklist", x: 890, y: 160, content: { text: labels.goals, color: BLACK, items: empty } },
+    { id: id(), type: "section", x: 860, y: 470, width: 460, height: 300, content: { text: "", color: BLACK } },
+    { id: id(), type: "checklist", x: 890, y: 500, content: { text: labels.todo, color: BLACK, items: empty } },
+    { id: id(), type: "summary", x: 0, y: 130, content: {} },
+    { id: center, type: "text", x: 40, y: 870, content: { text: labels.map, color: BLUE } },
     ...branches,
   ];
   const edges = branches.map((branch) => ({ id: id(), source_id: center, target_id: branch.id, label: null }));
