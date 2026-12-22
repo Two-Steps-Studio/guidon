@@ -1,9 +1,20 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Circle, ClipboardList, Plus, Sparkles, Square, Trash2 } from "lucide-react";
+import { Circle, Heading1, LayoutDashboard, ListChecks, Plus, Sparkles, Square, SquareDashed, Trash2, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Node } from "reactflow";
+import type { WhiteboardElementType } from "@/lib/data/whiteboard";
+import { PEN_TYPES } from "./board-nodes";
+
+/** Whiteboard-style elements, in toolbar order. */
+const PEN_TOOLS = [
+  { type: "heading", icon: Heading1, label: "addHeading" },
+  { type: "text", icon: Type, label: "addText" },
+  { type: "checklist", icon: ListChecks, label: "addChecklist" },
+  { type: "section", icon: SquareDashed, label: "addSection" },
+  { type: "summary", icon: LayoutDashboard, label: "addSummary" },
+] as const;
 
 interface WhiteboardToolbarProps {
   /** Viewers and testers only look at the board (RLS 107). */
@@ -13,12 +24,13 @@ interface WhiteboardToolbarProps {
   onAddSticky: () => void;
   onAddRectangle: () => void;
   onAddCircle: () => void;
-  tasksVisible: boolean;
-  onToggleTasks: () => void;
+  onAdd: (type: WhiteboardElementType) => void;
   selectedNodes: Node[];
   onDeleteSelected: () => void;
   onColorChange: (color: string) => void;
   colors: string[];
+  /** Marker colours for headings, text, lists and sections. */
+  penColors: string[];
   onAIConvert: () => void;
 }
 
@@ -35,18 +47,20 @@ export function WhiteboardToolbar({
   onAddSticky,
   onAddRectangle,
   onAddCircle,
-  tasksVisible,
-  onToggleTasks,
+  onAdd,
   selectedNodes,
   onDeleteSelected,
   onColorChange,
   colors,
+  penColors,
   onAIConvert,
 }: WhiteboardToolbarProps) {
   const t = useTranslations("whiteboard");
 
   const singleSticky = selectedNodes.length === 1 && selectedNodes[0].type === "sticky";
   const selectedColors = selectedNodes.filter((node) => node.type === "sticky").length;
+  const singlePen = selectedNodes.length === 1 && PEN_TYPES.has(selectedNodes[0].type ?? "");
+  const palette = singleSticky ? colors : singlePen ? penColors : null;
 
   return (
     <div
@@ -69,18 +83,22 @@ export function WhiteboardToolbar({
           </Button>
 
           <div className="mx-1 h-4 w-px bg-border" />
+          {/* Icons only: the row would otherwise not fit; the name is the tooltip and the accessible label. */}
+          {PEN_TOOLS.map((tool) => (
+            <Button
+              key={tool.type}
+              variant="ghost"
+              size="sm"
+              onClick={() => onAdd(tool.type)}
+              className="max-sm:size-11 max-sm:px-0"
+              title={t(tool.label)}
+              aria-label={t(tool.label)}
+            >
+              <tool.icon size={16} />
+            </Button>
+          ))}
         </>
       )}
-
-      <Button
-        variant={tasksVisible ? "secondary" : "ghost"}
-        size="sm"
-        onClick={onToggleTasks}
-        className="gap-2 max-sm:size-11 max-sm:px-0"
-      >
-        <ClipboardList size={16} />
-        <span className="max-sm:sr-only">{tasksVisible ? t("hideTasks") : t("showTasks")}</span>
-      </Button>
 
       {ai && (
         <>
@@ -98,11 +116,11 @@ export function WhiteboardToolbar({
         </>
       )}
 
-      {canEdit && singleSticky && (
+      {canEdit && palette && (
         <>
           <div className="mx-1 h-4 w-px bg-border" />
           <div className="flex items-center gap-1" role="group" aria-label={t("colorLabel")}>
-            {colors.map((color) => (
+            {palette.map((color) => (
               <button
                 key={color}
                 type="button"
