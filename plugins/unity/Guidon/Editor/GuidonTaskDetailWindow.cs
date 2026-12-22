@@ -22,6 +22,11 @@ namespace Guidon.Tasks.Editor
     /// through every Open* factory method, and there is only ever one
     /// board window in practice.
     /// </summary>
+#if UNITY_6000_5_OR_NEWER
+    // Editor-side cache/state, not tied to Play mode: keep it across Play
+    // mode without domain reload (silences UAL0010/UAL0013).
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
+#endif
     public class GuidonTaskDetailWindow : EditorWindow
     {
         public static event Action<TaskDto> TaskUpserted;
