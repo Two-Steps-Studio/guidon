@@ -6,7 +6,10 @@ import AxeBuilder from '@axe-core/playwright';
 export async function landingDesignCoverage({page,origin,browserName,artifacts}) {
   const cookies=await page.context().cookies();
   const errors=[];
-  const onError=error=>errors.push(error.message);
+  // WebKit words a same-origin prefetch cancelled by navigation as "...due to
+  // access control checks" (same filter as apple-design.mjs); not an app error.
+  const cancelledByNavigation=error=>browserName==='webkit' && /due to access control checks/.test(error.message) && error.message.includes(new URL(origin).host);
+  const onError=error=>{if(!cancelledByNavigation(error))errors.push(error.message);};
   page.on('pageerror',onError);
   try {
     for(const theme of ['light','dark']) {
