@@ -64,13 +64,17 @@ export async function moduleSandboxCoverage({ page, context, origin, fixture, cl
     await page.getByRole("button", { name: "Save code", exact: true }).click();
     await page.getByText("Code saved.", { exact: false }).waitFor();
     // Saving ends with router.refresh(); in WebKit that refresh can still be
-    // in flight and interrupt the next page.goto.
+    // in flight and interrupt the next page.goto, even after networkidle
+    // (seen in CI), so that goto retries once on exactly that error.
     await page.waitForLoadState("networkidle");
     const stored = (await client.query("SELECT manifest FROM project_module_packages WHERE project_id=$1 AND module_id=$2", [owner.projectId, moduleId])).rows[0].manifest;
     assert.ok(stored.permissions.includes("code:run") && stored.views.some(view => view.type === "custom") && stored.engine.minVersion === "1.3.0");
 
     // The module's tab runs the saved code.
-    await page.goto(`${root}/extensions/package/${moduleId}`);
+    await page.goto(`${root}/extensions/package/${moduleId}`).catch(async error => {
+      if (!/interrupted by another navigation/.test(error.message)) throw error;
+      await page.goto(`${root}/extensions/package/${moduleId}`);
+    });
     await page.locator("main select").first().selectOption("custom");
     await page.getByRole("heading", { name: "Sandbox notes: 0", exact: true }).waitFor();
     await page.getByText("fetch=undefined xhr=undefined socket=undefined eval=blocked self=undefined", { exact: true }).waitFor();

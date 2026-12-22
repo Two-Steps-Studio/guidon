@@ -22,7 +22,12 @@ namespace Guidon.Reports
     /// game's own UI stack. Games with their own report UI can call
     /// <see cref="Submit"/> directly instead.
     /// </summary>
-    public class GuidonReporter : MonoBehaviour
+#if UNITY_6000_5_OR_NEWER
+    // Reset Instance and the game's CollectMetadata handlers on entering
+    // Play mode without domain reload - they belong to the last session.
+    [Unity.Scripting.LifecycleManagement.AutoStaticsCleanup]
+#endif
+    public partial class GuidonReporter : MonoBehaviour
     {
         /// <summary>Add your own fields (player position, quest, save slot...) to every report.</summary>
         public static event Action<IDictionary<string, string>> CollectMetadata;
