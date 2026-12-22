@@ -9,6 +9,10 @@ plugins and uses the same public API (`/api/v1`, see
 
 ## Install
 
+A ready build is on the [editor-plugins release](https://github.com/Two-Steps-Studio/guidon/releases/tag/editor-plugins)
+(`guidon-vscode.vsix`, rebuilt from `main` by `.github/workflows/editor-plugins.yml`).
+To build it yourself:
+
 ```bash
 cd plugins/vscode
 npm install

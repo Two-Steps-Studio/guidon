@@ -12,6 +12,12 @@ const REPO_URL = "https://github.com/Two-Steps-Studio/guidon";
 // The latest published release is always a desktop one (desktop/RELEASING.md),
 // so this stays right without a version in the URL.
 const DESKTOP_DOWNLOAD_URL = `${REPO_URL}/releases/latest`;
+// Editor plugins need a toolchain to build, so CI attaches ready builds to
+// this release (.github/workflows/editor-plugins.yml); the source zip stays.
+const PREBUILT: Partial<Record<PluginId, string>> = {
+  vscode: `${REPO_URL}/releases/download/editor-plugins/guidon-vscode.vsix`,
+  jetbrains: `${REPO_URL}/releases/download/editor-plugins/guidon-jetbrains.zip`,
+};
 
 type PluginId = "unity" | "unreal" | "godot" | "blender" | "vscode" | "jetbrains";
 type Category = "engines" | "creative" | "editors";
@@ -120,8 +126,21 @@ export default async function PluginsPage() {
                         ))}
                       </ol>
                       <div className="mt-auto flex flex-wrap gap-2">
+                        {PREBUILT[plugin.id] && (
+                          <Button asChild size="sm">
+                            <a href={PREBUILT[plugin.id]} download>
+                              <Download className="h-4 w-4" aria-hidden />
+                              {t("kinds.plugin")}
+                            </a>
+                          </Button>
+                        )}
                         {plugin.downloads.map((download) => (
-                          <Button key={download.id} asChild size="sm">
+                          <Button
+                            key={download.id}
+                            asChild
+                            size="sm"
+                            variant={PREBUILT[plugin.id] ? "outline" : "default"}
+                          >
                             <a href={`/downloads/plugins/${download.file}`} download>
                               <Download className="h-4 w-4" aria-hidden />
                               {t(KIND_KEYS[download.kind])}

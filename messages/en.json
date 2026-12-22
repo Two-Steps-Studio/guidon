@@ -2337,13 +2337,13 @@
         "s3": "Allow Online Access in Preferences → System → Network, then set Base URL to {baseUrl} in the N panel and click Log In."
       },
       "vscode": {
-        "s1": "Unzip, then run npm install, npm run build and npm run package in the folder.",
-        "s2": "In VS Code: Extensions → ⋯ → Install from VSIX… and pick the generated file.",
+        "s1": "Click Download for the ready .vsix (or build the source: npm install, npm run build, npm run package).",
+        "s2": "In VS Code: Extensions → ⋯ → Install from VSIX… and pick the file.",
         "s3": "Open the Guidon view, set Base URL to {baseUrl} and click Log In."
       },
       "jetbrains": {
-        "s1": "Unzip and run ./gradlew buildPlugin (JDK 17+).",
-        "s2": "Settings → Plugins → ⚙ → Install Plugin from Disk… and pick the zip from build/distributions/.",
+        "s1": "Click Download for the ready zip - don't unzip it (or build the source with ./gradlew buildPlugin, JDK 17+).",
+        "s2": "Settings → Plugins → ⚙ → Install Plugin from Disk… and pick the zip, then restart the IDE.",
         "s3": "Open the Guidon tool window, set Base URL to {baseUrl} and click Log In."
       }
     },
