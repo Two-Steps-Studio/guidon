@@ -1,5 +1,6 @@
 "use client";
 
+import { FileLoading } from "./file-loading";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -36,12 +37,7 @@ import {
  */
 const CodeBlock = dynamic(() => import("./code-block"), {
   ssr: false,
-  loading: () => (
-    <p className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-      <Loader2 className="h-4 w-4 animate-spin" />
-      Loading preview...
-    </p>
-  ),
+  loading: () => <FileLoading className="p-4" />,
 });
 
 interface FileViewerProps {
@@ -144,6 +140,7 @@ function useSignedUrl(file: ProjectFile, enabled: boolean) {
   // state synchronously during render. FilePreview is keyed by file id, so a
   // different file remounts this hook with a fresh initial value.
   const [loading, setLoading] = useState(shouldFetch);
+  const t = useTranslations("files");
 
   useEffect(() => {
     if (!shouldFetch) return;
@@ -161,7 +158,7 @@ function useSignedUrl(file: ProjectFile, enabled: boolean) {
       } catch (err) {
         if (!cancelled) {
           setError(
-            err instanceof Error ? err.message : "Could not open this file"
+            err instanceof Error ? err.message : t("couldNotOpenFile")
           );
         }
       } finally {
@@ -172,12 +169,13 @@ function useSignedUrl(file: ProjectFile, enabled: boolean) {
     return () => {
       cancelled = true;
     };
-  }, [file.project_id, file.id, shouldFetch]);
+  }, [file.project_id, file.id, shouldFetch, t]);
 
   return { url, error, loading };
 }
 
 function FilePreview({ file, kind }: { file: ProjectFile; kind: FileKind }) {
+  const t = useTranslations("files");
   const needsUrl = kind !== "other";
   const { url, error, loading } = useSignedUrl(file, needsUrl);
 
@@ -190,8 +188,8 @@ function FilePreview({ file, kind }: { file: ProjectFile; kind: FileKind }) {
       <Unsupported
         reason={
           tooLarge
-            ? `This file is ${formatFileSize(file.size_bytes)} - too large to preview inline.`
-            : "No preview available for this file type."
+            ? t("tooLargeToPreview", { size: formatFileSize(file.size_bytes) })
+            : t("noPreview")
         }
       />
     );
@@ -199,10 +197,7 @@ function FilePreview({ file, kind }: { file: ProjectFile; kind: FileKind }) {
 
   if (loading) {
     return (
-      <p className="flex items-center justify-center gap-2 p-16 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        Loading preview...
-      </p>
+      <FileLoading className="p-16" />
     );
   }
 
@@ -213,7 +208,7 @@ function FilePreview({ file, kind }: { file: ProjectFile; kind: FileKind }) {
         className="flex items-center justify-center gap-2 p-16 text-sm text-destructive"
       >
         <AlertCircle className="h-4 w-4" />
-        {error ?? "Could not open this file"}
+        {error ?? t("couldNotOpenFile")}
       </div>
     );
   }
@@ -271,7 +266,7 @@ function FilePreview({ file, kind }: { file: ProjectFile; kind: FileKind }) {
       );
 
     default:
-      return <Unsupported reason="No preview available for this file type." />;
+      return <Unsupported reason={t("noPreview")} />;
   }
 }
 

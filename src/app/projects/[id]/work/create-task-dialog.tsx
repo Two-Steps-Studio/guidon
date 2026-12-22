@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useGuardedClose } from "@/components/ui/use-guarded-close";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { timeAction } from "@/lib/perf/action-timing";
 import { clearTaskDraft, isNetworkError, newTaskId, readTaskDraft, taskDraftKey, writeTaskDraft } from "@/lib/work/task-drafts";
@@ -81,6 +81,7 @@ export function CreateTaskDialog({
   returnFocusRef?: { current: HTMLElement | null };
 }) {
   const t = useTranslations("work");
+  const locale = useLocale();
   const labelPresets = useLabelPresets();
   // Unsaved text survives a crash or reload (lib/work/task-drafts.ts); the
   // dialog only opens on a click, so reading storage here is client-side.
@@ -423,7 +424,7 @@ export function CreateTaskDialog({
 
           {restored && dirty && (
             <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-3 py-2 text-sm">
-              <span>{t("draftRestored", { time: new Date(restored.savedAt).toLocaleString() })}</span>
+              <span>{t("draftRestored", { time: new Date(restored.savedAt).toLocaleString(locale) })}</span>
               <Button type="button" size="sm" variant="ghost" onClick={() => {
                 // Only the restored text goes; what is typed next is drafted again.
                 if (draftKey) clearTaskDraft(draftKey);

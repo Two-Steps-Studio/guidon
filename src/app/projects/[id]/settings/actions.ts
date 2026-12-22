@@ -11,7 +11,7 @@ import { ensureBucketExists, uploadFile } from "@/lib/storage/storage";
 import { assertSafeStoragePath } from "@/lib/storage/provider";
 import { AVATAR_EXTENSION_BY_MIME, SAFE_INLINE_IMAGE_TYPES } from "@/lib/storage/storage-constants";
 import { guessTechnologyCategory, technologySlug } from "@/types/technology";
-import type { ProjectStatus, ProjectType, ProjectMethodology } from "@/types/project";
+import type { ProjectStatus, ProjectType } from "@/types/project";
 import type { Technology } from "@/types/technology";
 import { tr } from "@/lib/i18n/server-errors";
 import { normalizeProjectLanguage } from "@/lib/project-language";
@@ -23,7 +23,6 @@ export type SettingsFormState = {
 
 const VALID_STATUSES: ProjectStatus[] = ["active", "archived", "deleted"];
 const VALID_PROJECT_TYPES: ProjectType[] = ["game", "website", "mobile_app", "api", "tool", "other"];
-const VALID_METHODOLOGIES: ProjectMethodology[] = ["standard", "scrum"];
 
 /**
  * Reconciles the edited technology names against the technologies table:
@@ -156,15 +155,6 @@ export async function updateProjectSettings(
   const languageSent = typeof languageRaw === "string";
   const language = normalizeProjectLanguage(languageRaw);
 
-  const methodologyRaw = formData.get("methodology");
-  let methodology: ProjectMethodology = "standard";
-  if (typeof methodologyRaw === "string" && methodologyRaw.trim()) {
-    if (!VALID_METHODOLOGIES.includes(methodologyRaw as ProjectMethodology)) {
-      return { error: await tr("Invalid workflow.") };
-    }
-    methodology = methodologyRaw as ProjectMethodology;
-  }
-
   // A plain checkbox: "on" when ticked, absent from FormData when not.
   const aiEnabled = formData.get("aiEnabled") === "on";
 
@@ -231,12 +221,12 @@ export async function updateProjectSettings(
         const result = await query(
           `UPDATE projects
            SET name = $1, description = $2, status = $3, color = $4,
-               avatar_url = COALESCE($5, avatar_url), project_type = $6, methodology = $7, ai_enabled = $8,
-               visibility = COALESCE($10, visibility),
-               language = CASE WHEN $11 THEN $12 ELSE language END
-           WHERE id = $9
+               avatar_url = COALESCE($5, avatar_url), project_type = $6, ai_enabled = $7,
+               visibility = COALESCE($9, visibility),
+               language = CASE WHEN $10 THEN $11 ELSE language END
+           WHERE id = $8
            RETURNING id`,
-          [name.trim(), trimmedDescription, status, trimmedColor, avatarUrl ?? null, projectType, methodology, aiEnabled, projectId, visibility, languageSent, language]
+          [name.trim(), trimmedDescription, status, trimmedColor, avatarUrl ?? null, projectType, aiEnabled, projectId, visibility, languageSent, language]
         );
         if (result.rows.length === 0) return false;
 
@@ -269,7 +259,6 @@ export async function updateProjectSettings(
         status: status as ProjectStatus,
         color: trimmedColor,
         project_type: projectType,
-        methodology,
         ai_enabled: aiEnabled,
         ...(visibility ? { visibility } : {}),
         ...(languageSent ? { language } : {}),

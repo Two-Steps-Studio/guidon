@@ -19,7 +19,7 @@ import { AlertCircle, AlertTriangle, FileUp, Loader2, Plus } from "lucide-react"
 import { cn } from "@/lib/utils";
 import { createProject, type CreateProjectState } from "./actions";
 import { importGuidonFile, previewGuidonImport, type GuidonImportPreview } from "@/app/projects/import-actions";
-import { type ProjectType, type ProjectMethodology } from "@/types/project";
+import { type ProjectType } from "@/types/project";
 import { PROJECT_TEMPLATES, isProjectTemplate, type ProjectTemplate } from "@/lib/work/project-modules";
 import { ModuleSwitches } from "@/app/projects/[id]/settings/modules-form";
 import { Select } from "@/components/ui/select";
@@ -29,7 +29,6 @@ import posthog from "posthog-js";
 const initialState: CreateProjectState = { error: null };
 
 const PROJECT_TYPE_VALUES: ProjectType[] = ["game", "website", "mobile_app", "api", "tool", "other"];
-const PROJECT_METHODOLOGY_VALUES: ProjectMethodology[] = ["standard", "scrum"];
 const TEMPLATE_VALUES = Object.keys(PROJECT_TEMPLATES) as ProjectTemplate[];
 
 export function CreateProjectDialog({
@@ -126,7 +125,6 @@ function ProjectForm({ orgId, onCancel }: { orgId: string; onCancel: () => void 
       posthog.capture("project_creation_submitted", {
         project_type: formData.get("projectType") || "not_set",
         project_template: formData.get("template") || "none",
-        methodology: formData.get("methodology") || "standard",
         ai_enabled: formData.get("aiEnabled") === "on",
       });
       submitKeepingValues(event, formAction);
@@ -183,25 +181,6 @@ function ProjectForm({ orgId, onCancel }: { orgId: string; onCancel: () => void 
         <input type="hidden" name="modulesChosen" value="1" />
         <ModuleSwitches disabled={disabledModules} onToggle={toggleModule} locked={pending} name="module" />
       </fieldset>
-      <div className="space-y-2">
-        <Label>{t("workflowLabel")}</Label>
-        <div className="flex gap-4">
-          {PROJECT_METHODOLOGY_VALUES.map((value) => (
-            <label key={value} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="methodology"
-                value={value}
-                defaultChecked={value === "standard"}
-              />
-              {tCommon("projectMethodology", { methodology: value })}
-            </label>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">
-          {t("workflowHelp")}
-        </p>
-      </div>
       <div className="rounded-md border border-border p-3">
         <label className="flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" role="switch" name="aiEnabled" defaultChecked className="switch" />

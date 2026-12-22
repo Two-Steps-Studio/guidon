@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
 import { AlertCircle, Github, Loader2, Unlink } from "lucide-react";
+import { FileLoading } from "./file-loading";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { disconnectRepo } from "@/app/projects/[id]/files/github-actions";
@@ -15,12 +16,7 @@ import type { ProjectGithubRepoInfo } from "@/lib/data/github-connection";
 // never renders - repoInfo is null for most projects.
 const CodeWorkspace = dynamic(() => import("./code-workspace").then((m) => m.CodeWorkspace), {
   ssr: false,
-  loading: () => (
-    <div className="flex h-[70vh] min-h-[420px] items-center justify-center gap-2 rounded-lg border border-border text-sm text-muted-foreground">
-      <Loader2 className="h-4 w-4 animate-spin" />
-      Loading workspace...
-    </div>
-  ),
+  loading: () => <FileLoading className="h-[70vh] min-h-[420px] rounded-lg border border-border" />,
 });
 
 interface GithubRepoPanelProps {
@@ -71,28 +67,24 @@ export function GithubRepoPanel({ projectId, repoInfo, canManage, canWrite }: Gi
       )}
 
       <Card className="mb-6">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0">
+        <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-muted p-2">
               <Github className="h-5 w-5" />
             </div>
             <div>
               <CardTitle className="text-sm">
-                {repoInfo ? (
-                  <>
-                    Linked to{" "}
-                    <span className="font-mono">
-                      {repoInfo.repoOwner}/{repoInfo.repoName}
-                    </span>
-                  </>
-                ) : (
-                  "No repository connected"
-                )}
+                {repoInfo
+                  ? t.rich("linkedTo", {
+                      repository: `${repoInfo.repoOwner}/${repoInfo.repoName}`,
+                      mono: (chunks) => <span className="break-all font-mono">{chunks}</span>,
+                    })
+                  : t("noRepo")}
               </CardTitle>
               <CardDescription className="text-xs">
                 {repoInfo
-                  ? `Default branch: ${repoInfo.defaultBranch} · connected via @${repoInfo.githubLogin}`
-                  : "Connect a GitHub repository to browse and edit its code here."}
+                  ? t("repoDetails", { branch: repoInfo.defaultBranch, login: repoInfo.githubLogin })
+                  : t("noRepoDescription")}
               </CardDescription>
             </div>
           </div>
@@ -102,7 +94,7 @@ export function GithubRepoPanel({ projectId, repoInfo, canManage, canWrite }: Gi
               <Button asChild size="sm" variant={repoInfo ? "outline" : "default"}>
                 <a href={`/api/github/connect?projectId=${projectId}`}>
                   <Github className="h-4 w-4 mr-2" />
-                  {repoInfo ? "Change repository" : "Connect repository"}
+                  {repoInfo ? t("changeRepo") : t("connectRepo")}
                 </a>
               </Button>
               {repoInfo && (

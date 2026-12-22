@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useId, useState } from "react";
 import {
   AlertCircle,
@@ -95,6 +96,7 @@ function DirectoryLevel({
   onOpenFile: (path: string) => void;
   cache: Map<string, DirectoryListing>;
 }) {
+  const t = useTranslations("files");
   const regionPrefix = useId();
   const cacheKey = `${projectId}:${path}`;
   const [listing, setListing] = useState<DirectoryListing | null>(() => cache.get(cacheKey) ?? null);
@@ -125,14 +127,14 @@ function DirectoryLevel({
         // getProjectAccess, or the network call to the server action
         // itself failing. Without this, the folder is stuck on "Loading..."
         // forever instead of showing something retryable.
-        if (!cancelled) setError("Something went wrong loading this folder.");
+        if (!cancelled) setError(t("folderFailed"));
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [projectId, path, cacheKey, cache]);
+  }, [projectId, path, cacheKey, cache, t]);
 
   if (error) {
     return (
@@ -147,7 +149,7 @@ function DirectoryLevel({
     return (
       <div className="flex items-center gap-2 px-3 py-2 text-xs text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        Loading...
+        {t("loading")}
       </div>
     );
   }
@@ -158,10 +160,10 @@ function DirectoryLevel({
         <li
           className="flex items-start gap-2 px-2 py-1.5 text-xs text-warning"
           style={{ paddingLeft: `${depth * 16 + 8}px` }}
-          title="GitHub only lists the first 1,000 entries of a directory - some files here aren't shown."
+          title={t("folderTruncatedHint")}
         >
           <AlertTriangle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <span>1,000+ items - list may be incomplete</span>
+          <span>{t("folderTruncated")}</span>
         </li>
       )}
       {listing.entries.map((entry) => {

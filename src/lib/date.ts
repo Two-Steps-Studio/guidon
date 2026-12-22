@@ -35,7 +35,7 @@ export function utcDaysBetween(fromMs: number, toMs: number): number {
  * represents, independent of the viewer's or server's own timezone - so it
  * always reads back the same day the user picked.
  */
-export function formatCalendarDate(iso: string, locale = "en"): string {
+export function formatCalendarDate(iso: string, locale: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
 

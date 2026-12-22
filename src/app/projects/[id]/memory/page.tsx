@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { showAi } from "@/lib/data/ai-preference";
 import { displayName } from "@/lib/people";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ export default async function ProjectMemoryPage({
 }) {
   const { id: projectId } = await params;
   const t = await getTranslations("memory");
+  const locale = await getLocale();
   const tCommon = await getTranslations("common");
   const access = await requireProjectAccess(projectId);
   const canWrite = canWriteProject(access.role);
@@ -206,7 +207,7 @@ export default async function ProjectMemoryPage({
                   </CardHeader>
                   <CardContent>
                     <p className="text-xs text-muted-foreground">
-                      {t("createdOn", { date: new Date(memory.created_at).toLocaleDateString() })}
+                      {t("createdOn", { date: new Date(memory.created_at).toLocaleDateString(locale) })}
                     </p>
                     {reviewChanges.has(memory.id) && (() => {
                       const change = reviewChanges.get(memory.id)!;
@@ -215,7 +216,7 @@ export default async function ProjectMemoryPage({
                           {t("requiresReviewWhy", {
                             kind: change.kind,
                             title: change.title,
-                            date: new Date(change.updatedAt!).toLocaleDateString(),
+                            date: new Date(change.updatedAt!).toLocaleDateString(locale),
                           })}
                         </p>
                       );
@@ -224,7 +225,7 @@ export default async function ProjectMemoryPage({
                       <p className="text-xs text-muted-foreground">
                         {t("verifiedBy", {
                           name: displayName(profilesById.get(memory.verified_by), t("unknown")),
-                          date: new Date(memory.verified_at).toLocaleDateString(),
+                          date: new Date(memory.verified_at).toLocaleDateString(locale),
                         })}
                       </p>
                     )}

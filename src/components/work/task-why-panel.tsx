@@ -14,7 +14,7 @@
 
 import Link from "next/link";
 import { HelpCircle, Loader2, Sparkles } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { STATUS_CONFIG as DECISION_STATUS_CONFIG } from "@/app/projects/[id]/decisions/decision-config";
 import type { TaskCardMember } from "@/components/work/task-card";
@@ -68,6 +68,7 @@ function AttributionLine({
   membersById: Map<string, TaskCardMember>;
 }) {
   const t = useTranslations("work");
+  const locale = useLocale();
   const who = item.createdByText
     ? item.createdByText
     : item.createdBy
@@ -77,7 +78,7 @@ function AttributionLine({
   return (
     <p className="text-xs text-muted-foreground">
       {who}
-      {item.createdAt && <>{" · "}{new Date(item.createdAt).toLocaleDateString()}</>}
+      {item.createdAt && <>{" · "}{new Date(item.createdAt).toLocaleDateString(locale)}</>}
     </p>
   );
 }
