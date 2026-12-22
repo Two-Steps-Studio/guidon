@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2, CreditCard, Database, HardDrive, KeyRound,
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { requireAdminAccess } from "@/lib/data/admin-access";
 import { getAdminCounts } from "@/lib/data/admin";
 import { hasAdminPermission } from "@/lib/admin/permissions";
@@ -18,7 +19,7 @@ const STATUS_ICONS: Record<Status, { className: string; Icon: typeof CheckCircle
 function StatusBadge({ status, label }: { status: Status; label: string }) {
   const { className, Icon } = STATUS_ICONS[status];
   return (
-    <Badge variant="outline" className={className}>
+    <Badge variant="outline" className={cn("shrink-0", className)}>
       <Icon className="h-3 w-3" />
       {label}
     </Badge>
@@ -61,7 +62,7 @@ export default async function AdminOverviewPage() {
           <p className="text-muted-foreground">{t("systemStatusDescription")}</p>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="flex items-center gap-2 text-sm font-medium">

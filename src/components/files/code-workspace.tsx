@@ -1,5 +1,6 @@
 "use client";
 
+import { FileLoading } from "./file-loading";
 import { confirmAction } from "@/components/ui/confirm-action";
 
 import { useTranslations } from "next-intl";
@@ -30,12 +31,7 @@ import { commitRepoFile, getRepoFile } from "@/app/projects/[id]/files/github-ac
 
 const CodeEditor = dynamic(() => import("./code-editor"), {
   ssr: false,
-  loading: () => (
-    <p className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-      <Loader2 className="h-4 w-4 animate-spin" />
-      Loading editor...
-    </p>
-  ),
+  loading: () => <FileLoading className="h-full" />,
 });
 
 type CommitMode = "direct" | "pr";
@@ -162,7 +158,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
     getRepoFile(projectId, path)
       .then((result) => {
         if (result.error || result.content === null) {
-          updateTab(path, { loadError: result.error ?? "Could not load this file." });
+          updateTab(path, { loadError: result.error ?? tFiles("couldNotOpenFile") });
           return;
         }
         updateTab(path, { content: result.content, sha: result.sha });
@@ -172,7 +168,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
         // hiccup before its own try/catch, or the server action's own
         // network call failing. Without this, the tab is stuck on
         // "Loading file..." forever instead of showing a retryable error.
-        updateTab(path, { loadError: "Could not load this file." });
+        updateTab(path, { loadError: tFiles("couldNotOpenFile") });
       });
   };
 
@@ -225,7 +221,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
       // hiccup before its own try/catch, or the server action's own network
       // call failing. Without this, the Commit button is stuck spinning
       // forever instead of surfacing a retryable error.
-      updateTab(path, { saving: false, saveError: "Something went wrong committing this file." });
+      updateTab(path, { saving: false, saveError: tFiles("commitFailed") });
     }
   };
 
@@ -262,14 +258,14 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
           <div className="shrink-0 md:hidden">
             <Sheet open={fileTreeOpen} onOpenChange={setFileTreeOpen}>
               <SheetTrigger asChild>
-                <Button type="button" variant="ghost" size="icon" aria-label="Browse repository files" title="Browse files">
+                <Button type="button" variant="ghost" size="icon" aria-label={tFiles("browseRepoFiles")} title={tFiles("browseRepoFiles")}>
                   <PanelLeft className="h-4 w-4" />
                 </Button>
               </SheetTrigger>
               <SheetContent side="left" className="flex w-[85vw] max-w-sm flex-col gap-0 p-0 md:hidden">
                 <SheetHeader className="border-b border-border p-4 text-left">
-                  <SheetTitle>Repository files</SheetTitle>
-                  <SheetDescription>Select a file to open it in the editor.</SheetDescription>
+                  <SheetTitle>{tFiles("repoFiles")}</SheetTitle>
+                  <SheetDescription>{tFiles("repoFilesHint")}</SheetDescription>
                 </SheetHeader>
                 <div className="min-h-0 flex-1 overflow-hidden bg-background-secondary">
                   <GithubFileTree
@@ -306,7 +302,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                   </button>
                   <button
                     type="button"
-                    aria-label={`Close ${fileName}`}
+                    aria-label={tFiles("closeFile", { name: fileName })}
                     onClick={() => closeTab(tab.path)}
                     className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-background-tertiary hover:text-foreground"
                   >
@@ -319,7 +315,8 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
           <button
             type="button"
             onClick={() => setMaximized((prev) => !prev)}
-            title={maximized ? "Exit full screen" : "Full screen"}
+            title={maximized ? tFiles("exitFullScreen") : tFiles("fullScreen")}
+            aria-label={maximized ? tFiles("exitFullScreen") : tFiles("fullScreen")}
             className="flex shrink-0 items-center px-3 py-2 text-muted-foreground hover:text-foreground"
           >
             {maximized ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -328,7 +325,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
 
         {!activeTab ? (
           <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-            Select a file to start editing
+            {tFiles("selectFile")}
           </div>
         ) : (
           <>
@@ -342,7 +339,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                   }`}
                 >
                   <Eye className="h-3 w-3" />
-                  Preview
+                  {tFiles("preview")}
                 </button>
                 <button
                   type="button"
@@ -352,7 +349,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                   }`}
                 >
                   <Pencil className="h-3 w-3" />
-                  Edit
+                  {tFiles("edit")}
                 </button>
               </div>
             )}
@@ -364,10 +361,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                   {activeTab.loadError}
                 </div>
               ) : activeTab.content === null ? (
-                <p className="flex h-full items-center justify-center gap-2 text-sm text-muted-foreground">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Loading file...
-                </p>
+                <FileLoading className="h-full" />
               ) : activeTab.kind === "image" ? (
                 <div className="flex h-full items-center justify-center overflow-auto bg-background-secondary p-4">
                   {/* eslint-disable-next-line @next/next/no-img-element -- base64 data: URL from the GitHub API, not a next/image candidate */}
@@ -404,21 +398,19 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {activeTab.success.pullRequestUrl ? (
                         <>
-                          Pull request opened -{" "}
+                          {tFiles("prOpened")} -{" "}
                           <a href={activeTab.success.pullRequestUrl} target="_blank" rel="noreferrer" className="underline">
-                            view on GitHub
+                            {tFiles("viewOnGithub")}
                           </a>
                         </>
                       ) : (
                         <>
-                          Committed -{" "}
+                          {tFiles("committed")}{activeTab.success.commitUrl && " - "}
                           {activeTab.success.commitUrl ? (
                             <a href={activeTab.success.commitUrl} target="_blank" rel="noreferrer" className="underline">
-                              view on GitHub
+                              {tFiles("viewOnGithub")}
                             </a>
-                          ) : (
-                            "changes saved."
-                          )}
+                          ) : null}
                         </>
                       )}
                     </p>
@@ -434,7 +426,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                   <div className="grid gap-2 sm:grid-cols-2">
                     <div className="space-y-1">
                       <Label htmlFor="commit-branch" className="text-xs">
-                        {activeTab.mode === "direct" ? "Branch" : "Base branch"}
+                        {activeTab.mode === "direct" ? tFiles("branch") : tFiles("baseBranch")}
                       </Label>
                       <Input
                         id="commit-branch"
@@ -445,7 +437,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                     </div>
                     <div className="space-y-1">
                       <Label htmlFor="commit-message" className="text-xs">
-                        Commit message
+                        {tFiles("commitMessage")}
                       </Label>
                       <Input
                         id="commit-message"
@@ -504,7 +496,7 @@ export function CodeWorkspace({ projectId, defaultBranch, canWrite }: CodeWorksp
                       disabled={activeTab.saving || !activeTab.dirty}
                     >
                       {activeTab.saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-                      {activeTab.mode === "pr" ? "Commit & open PR" : "Commit"}
+                      {activeTab.mode === "pr" ? tFiles("commitAndPr") : tFiles("commit")}
                     </Button>
                   </div>
                 </div>

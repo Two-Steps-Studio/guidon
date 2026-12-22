@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { displayName } from "@/lib/people";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -38,6 +38,7 @@ export default async function ProjectActivityPage({
 }) {
   const { id: projectId } = await params;
   const t = await getTranslations("activity");
+  const locale = await getLocale();
 
   // getRecentActivity() doesn't depend on the access check's result, and
   // each call opens its own connection (getRecentActivity's own withUser()
@@ -115,7 +116,7 @@ export default async function ProjectActivityPage({
                         )}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {new Date(entry.created_at).toLocaleString()}
+                        {new Date(entry.created_at).toLocaleString(locale)}
                       </p>
                       {entry.action === "module_builder_attempt" && <p className="break-all text-xs text-muted-foreground">{t("moduleBuilderLog", {
                         stage: entry.details?.stage === "compile" ? "compile" : "plan",

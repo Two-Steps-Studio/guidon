@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { FileLoading } from "./file-loading";
 import { useEffect, useState } from "react";
 import Editor, { loader, type Monaco } from "@monaco-editor/react";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffectiveTheme } from "@/lib/use-effective-theme";
 
@@ -40,6 +42,7 @@ interface CodeEditorProps {
 export default function CodeEditor({ path, value, language, onChange, readOnly, onMonacoReady }: CodeEditorProps) {
   // Follows the app's theme switcher live, not just the OS setting.
   const dark = useEffectiveTheme() === "dark";
+  const t = useTranslations("files");
   const [failed, setFailed] = useState(false);
 
   // <Editor> only logs a failed load and keeps showing its spinner forever -
@@ -58,14 +61,13 @@ export default function CodeEditor({ path, value, language, onChange, readOnly, 
       <div role="alert" className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-sm">
         <p className="flex items-center gap-2 text-destructive">
           <AlertCircle className="h-4 w-4" />
-          The code editor could not be loaded.
+          {t("editorFailed")}
         </p>
         <p className="max-w-md text-muted-foreground">
-          Check your connection and reload. On a self-hosted server, the editor files under /monaco-editor are
-          missing - rebuild the app (npm run build copies them).
+          {t("editorFailedHint")}
         </p>
         <Button size="sm" variant="outline" onClick={() => window.location.reload()}>
-          Reload
+          {t("reload")}
         </Button>
       </div>
     );
@@ -92,12 +94,7 @@ export default function CodeEditor({ path, value, language, onChange, readOnly, 
         scrollBeyondLastLine: false,
         automaticLayout: true,
       }}
-      loading={
-        <p className="flex items-center gap-2 p-16 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Loading editor...
-        </p>
-      }
+      loading={<FileLoading className="p-16" />}
     />
   );
 }

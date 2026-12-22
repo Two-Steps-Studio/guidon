@@ -1,8 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+import { FileLoading } from "./file-loading";
 import { useEffect, useState } from "react";
 import { useEffectiveTheme } from "@/lib/use-effective-theme";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { PrismLight as SyntaxHighlighter } from "react-syntax-highlighter";
 import { oneDark, oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
 import bash from "react-syntax-highlighter/dist/esm/languages/prism/bash";
@@ -92,6 +94,7 @@ interface CodeBlockProps {
 
 export default function CodeBlock({ url, language, plain }: CodeBlockProps) {
   const [content, setContent] = useState<string | null>(null);
+  const t = useTranslations("files");
   const [error, setError] = useState<string | null>(null);
   // Follows the app's theme switcher live, not just the OS setting.
   const dark = useEffectiveTheme() === "dark";
@@ -103,13 +106,13 @@ export default function CodeBlock({ url, language, plain }: CodeBlockProps) {
       try {
         const response = await fetch(url);
         if (!response.ok) {
-          throw new Error(`Could not read the file (${response.status})`);
+          throw new Error(t("couldNotReadFile"));
         }
         const text = await response.text();
         if (!cancelled) setContent(text);
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : "Could not read file");
+          setError(err instanceof Error ? err.message : t("couldNotReadFile"));
         }
       }
     })();
@@ -117,7 +120,7 @@ export default function CodeBlock({ url, language, plain }: CodeBlockProps) {
     return () => {
       cancelled = true;
     };
-  }, [url]);
+  }, [url, t]);
 
 
   if (error) {
@@ -134,17 +137,14 @@ export default function CodeBlock({ url, language, plain }: CodeBlockProps) {
 
   if (content === null) {
     return (
-      <p className="flex items-center justify-center gap-2 p-16 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" />
-        Loading preview...
-      </p>
+      <FileLoading className="p-16" />
     );
   }
 
   if (content.trim() === "") {
     return (
       <p className="p-16 text-center text-sm text-muted-foreground">
-        This file is empty.
+        {t("fileEmpty")}
       </p>
     );
   }

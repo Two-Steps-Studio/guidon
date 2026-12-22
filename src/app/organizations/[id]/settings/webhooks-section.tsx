@@ -255,9 +255,10 @@ function WebhookRow({ organizationId, webhook }: { organizationId: string; webho
           <>
             <span className={cn("mr-1 inline-block h-2 w-2 rounded-full", lastOk ? "bg-success" : "bg-danger")} aria-hidden />
             {t("lastDelivery", {
-              when: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(
+              // UTC, and said so: this is rendered on the server first, which can't know the viewer's zone.
+              when: `${new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(
                 new Date(webhook.last_delivery_at)
-              ),
+              )} UTC`,
               status: webhook.last_status ?? "-",
             })}
             {webhook.last_error && <span className="text-destructive"> · {webhook.last_error}</span>}

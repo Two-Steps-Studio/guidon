@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, CheckCircle2, Loader2, Plus, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -48,6 +48,7 @@ export function TaskAttemptsSection({
   canDelete: boolean;
 }) {
   const t = useTranslations("work");
+  const locale = useLocale();
   const [attempts, setAttempts] = useState<TaskAttempt[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -202,7 +203,7 @@ export function TaskAttemptsSection({
                   </a>
                 )}
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {new Date(attempt.created_at).toLocaleDateString()}
+                  {new Date(attempt.created_at).toLocaleDateString(locale)}
                 </p>
               </li>
             );

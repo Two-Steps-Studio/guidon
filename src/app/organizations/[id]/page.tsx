@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowLeft, Bot, CreditCard, FolderKanban, Monitor, Plus, Settings, Users } from "lucide-react";
@@ -23,6 +23,7 @@ export default async function OrganizationDetailPage({
 }) {
   const { id: orgId } = await params;
   const t = await getTranslations("organizations.detail");
+  const locale = await getLocale();
   const tCommon = await getTranslations("organizations.common");
   const [access, user] = await Promise.all([requireOrgAccess(orgId), getCurrentUser()]);
   const { organization } = access;
@@ -174,7 +175,7 @@ export default async function OrganizationDetailPage({
                   <CardContent>
                     <div className="flex items-center justify-end text-sm">
                       <span className="text-muted-foreground">
-                        {new Date(project.created_at).toLocaleDateString()}
+                        {new Date(project.created_at).toLocaleDateString(locale)}
                       </span>
                     </div>
                   </CardContent>

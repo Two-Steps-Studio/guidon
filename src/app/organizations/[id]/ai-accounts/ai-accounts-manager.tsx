@@ -5,7 +5,7 @@ import { confirmAction } from "@/components/ui/confirm-action";
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { AlertTriangle, Bot, KeyRound, Loader2, Plus, Power } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -46,6 +46,7 @@ export function AiAccountsManager({
   projects: { id: string; name: string }[];
 }) {
   const t = useTranslations("aiAccounts");
+  const locale = useLocale();
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [newKey, setNewKey] = useState<{ account: string; key: string } | null>(null);
@@ -149,7 +150,7 @@ export function AiAccountsManager({
                         <span className="flex-1 truncate text-muted-foreground">{key.name}</span>
                         <span className="text-xs text-muted-foreground">
                           {key.last_used_at
-                            ? t("lastUsed", { date: new Date(key.last_used_at).toLocaleDateString() })
+                            ? t("lastUsed", { date: new Date(key.last_used_at).toLocaleDateString(locale, { timeZone: "UTC" }) })
                             : t("neverUsed")}
                         </span>
                         <Button

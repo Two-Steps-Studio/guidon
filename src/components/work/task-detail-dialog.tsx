@@ -9,7 +9,7 @@ import { toast } from "sonner";
 import { timeAction } from "@/lib/perf/action-timing";
 import { clearTaskDraft, isNetworkError, readTaskDraft, taskDraftKey, writeTaskDraft } from "@/lib/work/task-drafts";
 import { MarkdownPreview } from "@/components/files/markdown-preview";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePinnedTasks } from "@/components/work/pinned-tasks-context";
 import { taskRef } from "@/lib/github/task-refs";
 import { deleteTask, updateTask } from "@/app/projects/[id]/work/actions";
@@ -160,6 +160,7 @@ function TaskDetailDialogInner({
   // keys this component by task id, so opening a different task remounts it
   // and re-runs these initialisers.
   const t = useTranslations("work");
+  const locale = useLocale();
   const pinnedTasks = usePinnedTasks();
   // Columns from the caller when it has them (the board passes its visible
   // set), else the project's from WorkflowProvider; priorities always from there.
@@ -790,7 +791,7 @@ function TaskDetailDialogInner({
 
           {draftRestoredAt !== null && (
             <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-muted/50 px-3 py-2 text-sm">
-              <span>{t("draftRestored", { time: new Date(draftRestoredAt).toLocaleString() })}</span>
+              <span>{t("draftRestored", { time: new Date(draftRestoredAt).toLocaleString(locale) })}</span>
               <Button type="button" size="sm" variant="ghost" onClick={() => {
                 clearTaskDraft(draftKey!);
                 setForm(formToTask(task));

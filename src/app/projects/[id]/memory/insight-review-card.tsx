@@ -12,7 +12,7 @@ import { useSafeActionState } from "@/lib/forms/use-safe-action-state";
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { AlertCircle, Check, Loader2, Pencil, X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
@@ -45,6 +45,7 @@ export function InsightReviewCard({
   memory: ProjectMemory;
 }) {
   const t = useTranslations("memory");
+  const locale = useLocale();
   const tCommon = useTranslations("common");
   const typeConfig = MEMORY_TYPE_CONFIG[memory.memory_type];
   const TypeIcon = typeConfig.icon;
@@ -95,7 +96,7 @@ export function InsightReviewCard({
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="text-xs text-muted-foreground">
-            {t("generatedOn", { date: new Date(memory.created_at).toLocaleDateString() })}
+            {t("generatedOn", { date: new Date(memory.created_at).toLocaleDateString(locale, { timeZone: "UTC" }) })}
           </p>
 
           {actionError && (

@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ export default async function ProjectRoadmapPage({
 }) {
   const { id: projectId } = await params;
   const t = await getTranslations("roadmap");
+  const locale = await getLocale();
   const access = await requireProjectAccess(projectId);
   const canManage = canManageProject(access.role);
 
@@ -91,6 +92,8 @@ export default async function ProjectRoadmapPage({
             const config = STATUS_CONFIG[phase.status];
             const Icon = config.icon;
             const statusLabel = t("phaseStatus", { status: phase.status });
+            // A finished phase is 100%, as on the whiteboard, whatever number was typed in before.
+            const progress = phase.status === "completed" ? 100 : phase.completion_percentage;
 
             return (
               <Card key={phase.id} id={`phase-${phase.id}`} className="relative scroll-mt-24 target:ring-2 target:ring-primary">
@@ -121,7 +124,7 @@ export default async function ProjectRoadmapPage({
                       <Calendar className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">{t("start")}</span>
                       <span>
-                        {phase.start_date ? formatCalendarDate(phase.start_date) : t("notSet")}
+                        {phase.start_date ? formatCalendarDate(phase.start_date, locale) : t("notSet")}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
@@ -129,14 +132,14 @@ export default async function ProjectRoadmapPage({
                       <span className="text-muted-foreground">{t("end")}</span>
                       <span>
                         {phase.planned_end_date
-                          ? formatCalendarDate(phase.planned_end_date)
+                          ? formatCalendarDate(phase.planned_end_date, locale)
                           : t("notSet")}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 text-sm">
                       <TrendingUp className="h-4 w-4 text-muted-foreground" />
                       <span className="text-muted-foreground">{t("progress")}</span>
-                      <span>{phase.completion_percentage}%</span>
+                      <span>{progress}%</span>
                     </div>
                   </div>
 
@@ -145,7 +148,7 @@ export default async function ProjectRoadmapPage({
                       <div
                         className="bg-primary h-2 rounded-full"
                         style={{ 
-                          width: `${phase.completion_percentage}%`,
+                          width: `${progress}%`,
                           backgroundColor: access.project.color || undefined
                         }}
                       />

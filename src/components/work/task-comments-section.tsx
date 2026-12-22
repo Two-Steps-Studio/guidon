@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Bot, Gavel, Loader2, Send } from "lucide-react";
 import { loadComments as loadCommentsAction, postComment, type TaskComment } from "@/app/projects/[id]/work/comments-actions";
 import { CreateDecisionDialog } from "@/app/projects/[id]/decisions/create-decision-dialog";
@@ -43,6 +43,7 @@ export function TaskCommentsSection({
   onOpenImage: (attachmentId: string) => void;
 }) {
   const t = useTranslations("work");
+  const locale = useLocale();
   const { imageUrls } = useTaskAttachments();
   const [comments, setComments] = useState<TaskComment[]>([]);
   const [commentsLoading, setCommentsLoading] = useState(true);
@@ -172,7 +173,7 @@ export function TaskCommentsSection({
                           {comment.actor_label || author?.full_name || author?.email || t("unknownAuthor")}
                         </span>
                         {" · "}
-                        {new Date(comment.created_at).toLocaleString()}
+                        {new Date(comment.created_at).toLocaleString(locale)}
                         {canEdit && !pending && (
                           <CreateDecisionDialog
                             projectId={projectId}
