@@ -1,21 +1,20 @@
 import type { EdgeInput, ElementInput } from "@/lib/data/whiteboard";
 import { PEN_COLORS } from "./board-nodes";
 
-const [BLACK, BLUE, GREEN] = PEN_COLORS;
+const [BLACK, BLUE] = PEN_COLORS;
 
 interface TemplateOptions {
   projectName: string;
-  today: string;
   labels: { goals: string; todo: string; map: string; branches: string[] };
 }
 
 /**
- * A starter "project board" in flow coordinates: the date and the project
- * name as the title, a Goals and a TODO section with a list each, the live
+ * A starter "project board" in flow coordinates: the project name as the
+ * title, a Goals and a TODO section with a list each, the live
  * summary card and a small mind map. Everything is an ordinary element
  * afterwards - moved, edited or deleted like the rest.
  */
-export function boardTemplate({ projectName, today, labels }: TemplateOptions): { elements: ElementInput[]; edges: EdgeInput[] } {
+export function boardTemplate({ projectName, labels }: TemplateOptions): { elements: ElementInput[]; edges: EdgeInput[] } {
   const id = () => crypto.randomUUID();
   const empty = [{ text: "", done: false }];
   const center = id();
@@ -27,8 +26,7 @@ export function boardTemplate({ projectName, today, labels }: TemplateOptions): 
     content: { text, color: BLUE },
   }));
   const elements: ElementInput[] = [
-    { id: id(), type: "text", x: 0, y: 28, content: { text: today, color: GREEN } },
-    { id: id(), type: "heading", x: 260, y: 0, content: { text: projectName, color: BLACK } },
+    { id: id(), type: "heading", x: 0, y: 0, content: { text: projectName, color: BLACK } },
     { id: id(), type: "section", x: 840, y: 140, width: 460, height: 300, content: { text: "", color: BLACK } },
     { id: id(), type: "checklist", x: 870, y: 170, content: { text: labels.goals, color: BLACK, items: empty } },
     { id: id(), type: "section", x: 840, y: 480, width: 460, height: 300, content: { text: "", color: BLACK } },

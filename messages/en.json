@@ -3250,7 +3250,7 @@
     "sectionNode": "Section",
     "summaryNode": "Project summary",
     "templateTitle": "Start with a project board",
-    "templateDescription": "A title with today's date, Goals and TODO lists, a mind map and a live project summary. Move or change anything afterwards.",
+    "templateDescription": "A title, Goals and TODO lists, a mind map and a live project summary. Move or change anything afterwards.",
     "templateApply": "Lay out the board",
     "templateGoals": "Goals:",
     "templateTodo": "TODO:",

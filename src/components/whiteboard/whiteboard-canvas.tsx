@@ -21,6 +21,7 @@ import {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { toast } from "sonner";
+import { ClipboardList } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { TaskProposal } from "@/lib/ai/task-proposal-parser";
 import type { ChecklistItem, EdgeInput, ElementInput, ShapeKind, WhiteboardElementType } from "@/lib/data/whiteboard";
@@ -188,13 +189,14 @@ interface TaskSnapshot {
 }
 
 function WhiteboardFlow({ projectId }: { projectId: string }) {
-  const { screenToFlowPosition } = useReactFlow();
+  const { screenToFlowPosition, fitView } = useReactFlow();
   const t = useTranslations("whiteboard");
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [board, setBoard] = useState<{ id: string; canEdit: boolean; ai: boolean; projectName: string } | null>(null);
   const [tasksVisible, setTasksVisible] = useState(false);
+  const tasksHiddenKey = `guidon:whiteboard-tasks-hidden:${projectId}`;
   const [taskSnapshot, setTaskSnapshot] = useState<TaskSnapshot[]>([]);
   const [lastSelected, setLastSelected] = useState<Node[]>([]);
   const [aiProposals, setAiProposals] = useState<TaskProposal[] | null>(null);
@@ -375,7 +377,6 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
     if (!board) return;
     const template = boardTemplate({
       projectName: board.projectName,
-      today: new Date().toLocaleDateString(undefined, { day: "2-digit", month: "2-digit", year: "numeric" }),
       labels: {
         goals: t("templateGoals"),
         todo: t("templateTodo"),
@@ -462,18 +463,22 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
       setEdges((eds) => eds.filter((e) => !isTaskNode(e.source) && !isTaskNode(e.target)));
       setTaskSnapshot((snap) => snap.map((s) => ({ ...s, position: positions.get(`task:${s.id}`) ?? s.position })));
       setTasksVisible(false);
+      localStorage.setItem(tasksHiddenKey, "1");
       return;
     }
 
     try {
       const tasks = await getTasksForBoardAction(projectId);
+      // New cards go in a column block right of what is drawn on the board.
+      const right = Math.max(0, ...nodes.filter((n) => !isTaskNode(n.id)).map((n) => n.position.x + (n.width ?? 300)));
+      const left = Math.max(1500, right + 200);
       const merged: TaskSnapshot[] = tasks.map((task, index) => ({
         id: task.id,
         title: task.title,
         status: task.status,
         done: task.is_done,
         position: taskSnapshot.find((entry) => entry.id === task.id)?.position ?? {
-          x: 900 + (index % 4) * 260,
+          x: left + (index % 4) * 260,
           y: 80 + Math.floor(index / 4) * 200,
         },
       }));
@@ -486,11 +491,46 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
       }));
       setNodes((nds) => [...nds.filter((n) => !isTaskNode(n.id)), ...taskNodes]);
       setTasksVisible(true);
+      localStorage.removeItem(tasksHiddenKey);
     } catch (e) {
       console.error("Failed to load tasks", e);
       toast.error(t("loadError"));
     }
-  }, [tasksVisible, taskSnapshot, nodes, projectId, setNodes, setEdges, t]);
+  }, [tasksVisible, taskSnapshot, nodes, projectId, setNodes, setEdges, t, tasksHiddenKey]);
+
+  // The board shows the task board's tasks unless this person hid them here (per project, this browser).
+  const tasksShownOnLoad = useRef(false);
+  useEffect(() => {
+    if (!board || tasksShownOnLoad.current) return;
+    // Next tick: loading the tasks sets state, which an effect shouldn't do synchronously.
+    const timer = setTimeout(() => {
+      tasksShownOnLoad.current = true;
+      // Then frame the whole board, task cards included.
+      if (localStorage.getItem(tasksHiddenKey) !== "1")
+        void toggleTasks().then(() => setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50));
+    });
+    return () => clearTimeout(timer);
+  }, [board, tasksHiddenKey, toggleTasks, fitView]);
+
+  /** Right-click on the board: a small menu to hide or show the tasks. */
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const container = useRef<HTMLDivElement>(null);
+  const onPaneContextMenu = useCallback((event: React.MouseEvent) => {
+    event.preventDefault();
+    const rect = container.current?.getBoundingClientRect();
+    setMenu({ x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) });
+  }, []);
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
+    window.addEventListener("pointerdown", close);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("pointerdown", close);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menu]);
 
   const changeSelectedColor = useCallback(
     (color: string) => {
@@ -524,8 +564,31 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div className="relative h-full w-full" onDoubleClick={handleDoubleClick}>
-      {board?.canEdit && nodes.length === 0 && (
+    <div ref={container} className="relative h-full w-full" onDoubleClick={handleDoubleClick}>
+      {menu && (
+        <div
+          role="menu"
+          className="absolute z-50 min-w-44 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+          style={{ left: menu.x, top: menu.y }}
+          // The window listener closes the menu on any pointerdown; a click inside must still reach the item.
+          onPointerDown={(event) => event.stopPropagation()}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            autoFocus
+            className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-accent focus:bg-accent focus:outline-none"
+            onClick={() => {
+              setMenu(null);
+              void toggleTasks();
+            }}
+          >
+            <ClipboardList className="size-4" aria-hidden />
+            {tasksVisible ? t("hideTasks") : t("showTasks")}
+          </button>
+        </div>
+      )}
+      {board?.canEdit && !nodes.some((node) => !isTaskNode(node.id)) && (
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
           <div className="pointer-events-auto max-w-sm rounded-2xl border border-border bg-background/90 p-5 text-center shadow-lg backdrop-blur">
             <p className="mb-1 font-medium">{t("templateTitle")}</p>
@@ -561,6 +624,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onSelectionChange={onSelectionChange}
+        onPaneContextMenu={onPaneContextMenu}
         nodeTypes={nodeTypes}
         nodesDraggable={Boolean(board?.canEdit)}
         nodesConnectable={Boolean(board?.canEdit)}
