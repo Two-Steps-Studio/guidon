@@ -3209,7 +3209,6 @@
     "deleteSelected": "Delete selected (Del)",
     "canvasHint": "Double-click the canvas to add a sticky note",
     "colorLabel": "Colour",
-    "taskChip": "Task",
     "loadError": "Failed to load the board",
     "saveError": "Failed to save the board",
     "proposalsTitle": "Review the proposed tasks",
@@ -3260,12 +3259,6 @@
     "summaryDeadlines": "Next deadlines",
     "summaryRoadmap": "Roadmap",
     "summaryNone": "nothing yet",
-    "statusBacklog": "Backlog",
-    "statusTodo": "To do",
-    "statusInProgress": "In progress",
-    "statusAiWorking": "AI working",
-    "statusReview": "Review",
-    "statusDone": "Done",
     "taskNode": "Task card"
   },
   "companion": {

@@ -9,7 +9,7 @@ import type { ChecklistItem, ShapeKind } from "@/lib/data/whiteboard";
 import { getBoardSummaryAction } from "@/app/projects/[id]/whiteboard/actions";
 
 // Marker handwriting for the whiteboard-style elements (heading, text, lists).
-const hand = Caveat({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], display: "swap" });
+export const hand = Caveat({ subsets: ["latin", "latin-ext"], weight: ["500", "700"], display: "swap" });
 
 /** Marker colours for heading, text and lists - like the pens on a real whiteboard. */
 export const PEN_COLORS = ["#1f2937", "#1d4ed8", "#15803d", "#b91c1c", "#7c3aed"];
@@ -22,14 +22,16 @@ export interface NoteData {
   shape?: ShapeKind;
   items?: ChecklistItem[];
   projectId?: string;
+  /** Set on the written heading of a task board column. */
+  column?: string;
   editable: boolean;
   onChange: (id: string, text: string) => void;
   onItems?: (id: string, items: ChecklistItem[]) => void;
 }
 
 /** A marker colour that stays readable on the dark board: mixed towards white in dark mode. */
-const penStyle = (color: string | undefined) => ({ "--pen": color ?? PEN_COLORS[0] }) as React.CSSProperties;
-const PEN_TEXT = "text-[var(--pen)] dark:text-[color-mix(in_oklab,var(--pen)_40%,white)]";
+export const penStyle = (color: string | undefined) => ({ "--pen": color ?? PEN_COLORS[0] }) as React.CSSProperties;
+export const PEN_TEXT = "text-[var(--pen)] dark:text-[color-mix(in_oklab,var(--pen)_30%,white)]";
 
 /**
  * Text edited in place. It is set here, not rendered as a React child:
@@ -129,7 +131,7 @@ export const TextNode = ({ id, data }: { id: string; data: NoteData }) => {
         text={data.content ?? ""}
         editable={data.editable}
         placeholder={t("textPlaceholder")}
-        className="text-3xl font-medium leading-tight"
+        className={data.column ? "w-fit border-b-[3px] border-current/60 text-4xl font-bold leading-tight" : "text-3xl font-medium leading-tight"}
         onCommit={(text) => data.onChange(id, text)}
       />
     </div>
@@ -254,15 +256,6 @@ export const SectionNode = ({ id, data, selected }: { id: string; data: NoteData
 
 type Summary = Awaited<ReturnType<typeof getBoardSummaryAction>>;
 
-const STATUS_ORDER = ["backlog", "todo", "in_progress", "ai_working", "review", "done"] as const;
-const STATUS_KEYS = {
-  backlog: "statusBacklog",
-  todo: "statusTodo",
-  in_progress: "statusInProgress",
-  ai_working: "statusAiWorking",
-  review: "statusReview",
-  done: "statusDone",
-} as const;
 const PHASE_MARK: Record<string, string> = { completed: "✓", in_progress: "→", blocked: "✕", planned: "○" };
 const [, BLUE, GREEN, RED] = PEN_COLORS;
 
@@ -337,10 +330,10 @@ export const SummaryNode = ({ data }: { data: NoteData }) => {
           <section>
             <SummaryHeading color={BLUE}>{t("summaryStatuses")}</SummaryHeading>
             <ul className="grid grid-cols-2 gap-x-4">
-              {STATUS_ORDER.filter((status) => (summary.byStatus[status] ?? 0) > 0).map((status) => (
-                <li key={status} className="flex justify-between gap-2">
-                  <span>{t(STATUS_KEYS[status])}</span>
-                  <span className="font-bold tabular-nums">{summary.byStatus[status]}</span>
+              {summary.statuses.map(({ label, count }) => (
+                <li key={label} className="flex justify-between gap-2">
+                  <span className="truncate pr-1">{label}</span>
+                  <span className="font-bold tabular-nums">{count}</span>
                 </li>
               ))}
             </ul>
@@ -353,7 +346,7 @@ export const SummaryNode = ({ data }: { data: NoteData }) => {
             ) : (
               <ul>
                 {summary.inProgress.map((title, i) => (
-                  <li key={i} className="truncate">
+                  <li key={i} className="truncate pr-1">
                     – {title}
                   </li>
                 ))}
@@ -371,7 +364,7 @@ export const SummaryNode = ({ data }: { data: NoteData }) => {
                   const late = deadline.late;
                   return (
                     <li key={i} className="flex justify-between gap-3">
-                      <span className="truncate">– {deadline.title}</span>
+                      <span className="truncate pr-1">– {deadline.title}</span>
                       <span className={`shrink-0 ${late ? `font-bold ${PEN_TEXT}` : ""}`} style={late ? penStyle(RED) : undefined}>
                         {day(deadline.due)}
                       </span>
@@ -390,7 +383,7 @@ export const SummaryNode = ({ data }: { data: NoteData }) => {
               <ol>
                 {summary.phases.map((phase, i) => (
                   <li key={i} className={`flex max-w-[30rem] justify-between gap-3 ${phase.status === "in_progress" ? "font-bold" : ""}`}>
-                    <span className="truncate">
+                    <span className="truncate pr-1">
                       <span aria-hidden className="mr-1 inline-block w-5">
                         {PHASE_MARK[phase.status] ?? "○"}
                       </span>

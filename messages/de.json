@@ -3164,7 +3164,6 @@
     "deleteSelected": "Auswahl löschen (Entf)",
     "canvasHint": "Doppelklick auf die Fläche fügt einen Notizzettel ein",
     "colorLabel": "Farbe",
-    "taskChip": "Aufgabe",
     "loadError": "Board konnte nicht geladen werden",
     "saveError": "Speichern fehlgeschlagen",
     "proposalsTitle": "Vorgeschlagene Aufgaben prüfen",
@@ -3215,12 +3214,6 @@
     "summaryDeadlines": "Nächste Fristen",
     "summaryRoadmap": "Roadmap",
     "summaryNone": "noch nichts",
-    "statusBacklog": "Backlog",
-    "statusTodo": "Zu erledigen",
-    "statusInProgress": "In Arbeit",
-    "statusAiWorking": "KI arbeitet",
-    "statusReview": "Prüfung",
-    "statusDone": "Erledigt",
     "taskNode": "Aufgabenkarte"
   },
   "companion": {

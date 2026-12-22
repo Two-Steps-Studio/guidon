@@ -3209,7 +3209,6 @@
     "deleteSelected": "Usuń zaznaczone (Del)",
     "canvasHint": "Kliknij dwukrotnie tło, aby dodać karteczkę",
     "colorLabel": "Kolor",
-    "taskChip": "Zadanie",
     "loadError": "Nie udało się wczytać tablicy",
     "saveError": "Nie udało się zapisać zmian na tablicy",
     "proposalsTitle": "Sprawdź proponowane zadania",
@@ -3260,12 +3259,6 @@
     "summaryDeadlines": "Najbliższe terminy",
     "summaryRoadmap": "Roadmapa",
     "summaryNone": "na razie nic",
-    "statusBacklog": "Backlog",
-    "statusTodo": "Do zrobienia",
-    "statusInProgress": "W toku",
-    "statusAiWorking": "AI pracuje",
-    "statusReview": "Do sprawdzenia",
-    "statusDone": "Zrobione",
     "taskNode": "Karta zadania"
   },
   "companion": {

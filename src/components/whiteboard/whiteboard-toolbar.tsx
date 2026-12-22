@@ -97,8 +97,6 @@ export function WhiteboardToolbar({
               <tool.icon size={16} />
             </Button>
           ))}
-
-          <div className="mx-1 h-4 w-px bg-border" />
         </>
       )}
 

@@ -7,6 +7,8 @@ import { dataClient } from "@/lib/data-client";
 import { resolveAIProvider } from "@/lib/ai/resolve-provider";
 import { isChatRateLimited, recordChatMessage } from "@/lib/ai/chat-rate-limit";
 import { parseTaskProposals } from "@/lib/ai/task-proposal-parser";
+import { getWorkflowOverrides } from "@/lib/data/workflow";
+import { normalizeTaskStatus, resolveBoardColumns } from "@/lib/work/task-board";
 import { timeAction } from "@/lib/perf/action-timing";
 import {
   deleteElements,
@@ -59,17 +61,44 @@ export async function deleteElementsAction(projectId: string, boardId: string, i
   await deleteElements(access.userId, projectId, boardId, ids);
 }
 
-/** The project's tasks for the "Show tasks" overlay. */
+/** The task board's visible columns, with the project's own names, order and extra columns. */
+async function boardColumns(userId: string, projectId: string) {
+  const [workflow, t] = await Promise.all([getWorkflowOverrides(userId, projectId), getTranslations("work")]);
+  return resolveBoardColumns(workflow.columns, (status) => ({ label: t("status", { status }), hint: "" }));
+}
+
+const TASKS_MAX = 1000;
+
+/** The task board's cards (no subtasks) and columns, for the tasks written on the whiteboard. */
 export async function getTasksForBoardAction(projectId: string) {
   const access = await requireProject(projectId);
-  const { data, error } = await dataClient(access.userId)
-    .from<{ id: string; title: string; status: string; priority: string; is_done: boolean }>("tasks")
-    .select("id, title, status, priority, is_done")
-    .eq("project_id", projectId)
-    .order("sort_order", { ascending: true })
-    .limit(500);
+  const [{ data, error }, columns] = await Promise.all([
+    dataClient(access.userId)
+      .from<{ id: string; title: string; status: string; priority: string; is_done: boolean; due_date: string | null }>("tasks")
+      .select("id, title, status, priority, is_done, due_date")
+      .eq("project_id", projectId)
+      .is("parent_task_id", null)
+      .order("sort_order", { ascending: true })
+      .limit(TASKS_MAX),
+    boardColumns(access.userId, projectId),
+  ]);
   if (error) throw new Error(`Failed to load tasks: ${error.message}`);
-  return data;
+  const now = Date.now();
+  return {
+    tasks: data.map((task) => ({
+      id: task.id,
+      title: task.title,
+      // AI work is written with the work in progress.
+      column: task.status === "ai_working" ? "in_progress" : normalizeTaskStatus(task.status),
+      done: task.is_done,
+      urgent: task.priority === "urgent",
+      due: task.is_done ? null : task.due_date,
+      late: !task.is_done && task.due_date !== null && Date.parse(task.due_date) < now,
+    })),
+    columns: columns.filter((column) => column.status !== "ai_working").map(({ status, label }) => ({ status, label })),
+    /** False when there are more tasks than were read: a missing task may then still exist. */
+    complete: data.length < TASKS_MAX,
+  };
 }
 
 const SUMMARY_LIST = 5;
@@ -78,36 +107,33 @@ const SUMMARY_LIST = 5;
 export async function getBoardSummaryAction(projectId: string) {
   const access = await requireProject(projectId);
   const db = dataClient(access.userId);
-  const [tasks, phases] = await Promise.all([
+  const [tasks, phases, columns] = await Promise.all([
     db
-      .from<{ title: string; status: string; is_done: boolean; due_date: string | null; parent_task_id: string | null }>("tasks")
-      .select("title, status, is_done, due_date, parent_task_id")
+      .from<{ title: string; status: string; is_done: boolean; due_date: string | null }>("tasks")
+      .select("title, status, is_done, due_date")
       .eq("project_id", projectId)
+      .is("parent_task_id", null)
       .limit(10000),
     db
       .from<{ name: string; status: string; completion_percentage: number | null; planned_end_date: string | null }>("roadmap_phases")
       .select("name, status, completion_percentage, planned_end_date")
       .eq("project_id", projectId)
       .order("sort_order", { ascending: true }),
+    boardColumns(access.userId, projectId),
   ]);
   if (tasks.error) throw new Error(`Failed to load tasks: ${tasks.error.message}`);
   if (phases.error) throw new Error(`Failed to load the roadmap: ${phases.error.message}`);
 
-  const isDone = (task: { status: string; is_done: boolean }) => task.is_done || task.status === "done";
-  const open = tasks.data.filter((task) => !isDone(task));
+  const open = tasks.data.filter((task) => !task.is_done);
   const now = Date.now();
-  const byStatus: Record<string, number> = {};
-  for (const task of tasks.data) {
-    const status = isDone(task) ? "done" : task.status;
-    byStatus[status] = (byStatus[status] ?? 0) + 1;
-  }
+  const inColumn = (status: string) => tasks.data.filter((task) => normalizeTaskStatus(task.status) === status).length;
   const dated = open
     .filter((task) => task.due_date)
     .sort((a, b) => Date.parse(a.due_date!) - Date.parse(b.due_date!));
   return {
     total: tasks.data.length,
-    done: byStatus.done ?? 0,
-    byStatus,
+    done: tasks.data.length - open.length,
+    statuses: columns.map(({ status, label }) => ({ label, count: inColumn(status) })).filter(({ count }) => count > 0),
     overdue: dated.filter((task) => Date.parse(task.due_date!) < now).length,
     // Next deadlines (overdue ones first - they are the most urgent).
     deadlines: dated

@@ -3164,7 +3164,6 @@
     "deleteSelected": "Eliminar selección (Supr)",
     "canvasHint": "Doble clic en el lienzo para añadir una nota",
     "colorLabel": "Color",
-    "taskChip": "Tarea",
     "loadError": "No se pudo cargar la pizarra",
     "saveError": "No se pudieron guardar los cambios",
     "proposalsTitle": "Revisa las tareas propuestas",
@@ -3215,12 +3214,6 @@
     "summaryDeadlines": "Próximos plazos",
     "summaryRoadmap": "Roadmap",
     "summaryNone": "nada todavía",
-    "statusBacklog": "Backlog",
-    "statusTodo": "Por hacer",
-    "statusInProgress": "En curso",
-    "statusAiWorking": "IA trabajando",
-    "statusReview": "Revisión",
-    "statusDone": "Hecho",
     "taskNode": "Tarjeta de tarea"
   },
   "companion": {

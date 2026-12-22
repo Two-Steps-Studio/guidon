@@ -1,5 +1,6 @@
 import { dataClient } from "@/lib/data-client";
 import { isValidUuid } from "@/lib/api/validate-id";
+import { WORKFLOW_KEY_RE } from "@/lib/work/task-board";
 
 /**
  * Warstwa danych modułu whiteboard. Każde zapytanie idzie przez
@@ -23,6 +24,8 @@ export interface ElementContent {
   items?: ChecklistItem[];
   /** The task a task card shows (type "task"); its title and status are read live, never stored. */
   taskId?: string;
+  /** The task board column a task is written in, or (on a "text") the column it is the heading of. */
+  column?: string;
 }
 
 export interface WhiteboardElement {
@@ -56,6 +59,7 @@ const TEXT_MAX = 5000;
 const LABEL_MAX = 200;
 const ITEMS_MAX = 100;
 const ITEM_MAX = 500;
+const SAVE_BATCH = 25;
 const SIZE_MIN = 40;
 const SIZE_MAX = 5000;
 const COLOR = /^#[0-9a-f]{6}$/i;
@@ -78,7 +82,8 @@ function parseElement(raw: ElementInput): ElementInput {
     : undefined;
   const taskId = type === "task" ? content?.taskId : undefined;
   if (type === "task" && (typeof taskId !== "string" || !isValidUuid(taskId))) throw new Error("Invalid task card");
-  const parsed: ElementInput = { id, type, x, y, content: { text, shape, color, items, taskId } };
+  const column = typeof content?.column === "string" && WORKFLOW_KEY_RE.test(content.column) ? content.column : undefined;
+  const parsed: ElementInput = { id, type, x, y, content: { text, shape, color, items, taskId, column } };
   // Only a section is resized by hand; the rest fit their content.
   if (type === "section") {
     parsed.width = size(raw.width);
@@ -145,14 +150,18 @@ export async function getBoardContent(userId: string, projectId: string, boardId
 export async function saveElements(userId: string, projectId: string, boardId: string, inputs: ElementInput[]) {
   await requireBoard(userId, projectId, boardId);
   const db = dataClient(userId);
-  // Independent rows: saved in parallel. RLS (107) refuses a viewer or a board of another project.
-  const results = await Promise.all(
-    inputs.map(parseElement).map((element) =>
-      db.upsertRow("whiteboard_elements", { key: { id: element.id }, set: { ...element, board_id: boardId } })
-    )
-  );
-  const failed = results.find((result) => result.error);
-  if (failed?.error) throw new Error(`Failed to save the board: ${failed.error.message}`);
+  const elements = inputs.map(parseElement);
+  // Independent rows: saved in parallel, a batch at a time (a first visit writes every task).
+  // RLS (107) refuses a viewer or a board of another project.
+  for (let i = 0; i < elements.length; i += SAVE_BATCH) {
+    const results = await Promise.all(
+      elements.slice(i, i + SAVE_BATCH).map((element) =>
+        db.upsertRow("whiteboard_elements", { key: { id: element.id }, set: { ...element, board_id: boardId } })
+      )
+    );
+    const failed = results.find((result) => result.error);
+    if (failed?.error) throw new Error(`Failed to save the board: ${failed.error.message}`);
+  }
 }
 
 export async function saveEdges(userId: string, projectId: string, boardId: string, inputs: EdgeInput[]) {

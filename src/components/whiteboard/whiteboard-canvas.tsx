@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ReactFlow,
@@ -29,7 +28,6 @@ import { WhiteboardToolbar } from "./whiteboard-toolbar";
 import {
   ChecklistNode,
   EditableText,
-  Handles,
   HeadingNode,
   PEN_COLORS,
   PEN_TYPES,
@@ -38,6 +36,7 @@ import {
   TextNode,
   type NoteData,
 } from "./board-nodes";
+import { isTaskNode, syncTasks, TaskNode, type TaskData } from "./board-tasks";
 import { boardTemplate } from "./board-template";
 import {
   deleteElementsAction,
@@ -48,27 +47,6 @@ import {
   saveElementsAction,
 } from "@/app/projects/[id]/whiteboard/actions";
 import { projectColorFill } from "@/lib/brand-colors";
-
-interface TaskData {
-  taskId: string;
-  title: string;
-  status: string;
-  done: boolean;
-  projectId: string;
-  editable: boolean;
-}
-
-/** Task board order: new cards land in the column of their status, left to right (AI work sits with In progress). */
-const TASK_STATUSES = ["backlog", "todo", "in_progress", "review", "done"] as const;
-const TASK_STATUS_KEYS: Partial<Record<string, "statusBacklog" | "statusTodo" | "statusInProgress" | "statusAiWorking" | "statusReview" | "statusDone">> = {
-  backlog: "statusBacklog",
-  todo: "statusTodo",
-  in_progress: "statusInProgress",
-  ai_working: "statusAiWorking",
-  review: "statusReview",
-  done: "statusDone",
-};
-const TASK_COLUMN = { width: 330, row: 120, top: 0 };
 
 const STICKY_COLORS = ["#fef3c7", "#fde68a", "#bbf7d0", "#bfdbfe", "#fbcfe8", "#e5e7eb"];
 
@@ -105,45 +83,6 @@ const ShapeNode = ({ data, id }: { data: NoteData; id: string }) => (
   </div>
 );
 
-/** Kółka statusów - barwy zgodne z przyzwyczajeniami z tablicy zadań. */
-const STATUS_DOT_CLASSES: Record<string, string> = {
-  backlog: "bg-zinc-400",
-  todo: "bg-sky-400",
-  in_progress: "bg-blue-500",
-  ai_working: "bg-violet-500",
-  review: "bg-amber-400",
-  done: "bg-emerald-500",
-};
-
-/**
- * A task pinned to the board: saved with the board (its place stays put),
- * but its title and status are read live from the task board. Click opens
- * the task; it can't be deleted from the board while the task exists.
- */
-const TaskNode = ({ data }: { data: TaskData }) => {
-  const router = useRouter();
-  const t = useTranslations("whiteboard");
-
-  return (
-    <div className="w-72">
-      <Handles editable={data.editable} quiet />
-      <button
-        type="button"
-        onClick={() => router.push(`/projects/${data.projectId}/work?openTask=${data.taskId}`)}
-        className="w-full cursor-pointer rounded-md border border-border bg-background px-4 py-3 text-left shadow-sm transition-shadow hover:shadow-md"
-      >
-        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-          <span className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[data.status] ?? "bg-muted-foreground"}`} aria-hidden />
-          {t(TASK_STATUS_KEYS[data.done ? "done" : data.status] ?? "taskChip")}
-        </span>
-        <span className={`mt-1 block text-base font-medium leading-snug line-clamp-3 ${data.done ? "text-muted-foreground line-through" : ""}`}>
-          {data.title}
-        </span>
-      </button>
-    </div>
-  );
-};
-
 const nodeTypes = {
   sticky: StickyNode,
   shape: ShapeNode,
@@ -167,9 +106,10 @@ const sectionSize = (node: Node) =>
       }
     : {};
 
-const isTaskNode = (node: Node) => node.type === "task";
+/** How much of the board, from its top, the first view fits. */
+const OPENING_HEIGHT = 1500;
 
-/** A board element as saved - task cards are an overlay and never saved. */
+/** A board element as saved; a task keeps only which task it is and its column. */
 function toElementInput(node: Node<NoteData>): ElementInput {
   return {
     id: node.id,
@@ -179,8 +119,8 @@ function toElementInput(node: Node<NoteData>): ElementInput {
     ...sectionSize(node),
     content:
       node.type === "task"
-        ? { taskId: (node.data as unknown as TaskData).taskId }
-        : { text: node.data.content, shape: node.data.shape, color: node.data.color, items: node.data.items },
+        ? { taskId: (node.data as unknown as TaskData).id, column: node.data.column }
+        : { text: node.data.content, shape: node.data.shape, color: node.data.color, items: node.data.items, column: node.data.column },
   };
 }
 
@@ -195,29 +135,6 @@ function changedSince<T extends { id: string }>(items: T[], saved: Map<string, s
 
 function remember<T extends { id: string }>(items: T[], saved: Map<string, string>) {
   for (const item of items) saved.set(item.id, JSON.stringify(item));
-}
-
-type BoardTask = Awaited<ReturnType<typeof getTasksForBoardAction>>[number];
-
-/**
- * Places cards for tasks that have none yet, in task board columns
- * (Backlog, To do, ... Done), each in the board's task order. The first
- * time they go right of what is drawn; later ones go in rows under the
- * cards already there, so nothing jumps around.
- */
-function placeTasks(tasks: BoardTask[], nodes: Node[]) {
-  const cards = nodes.filter(isTaskNode);
-  const drawnRight = Math.max(0, ...nodes.filter((n) => !isTaskNode(n)).map((n) => n.position.x + (n.width ?? 300)));
-  const left = cards.length > 0 ? Math.min(...cards.map((n) => n.position.x)) : Math.max(1500, drawnRight + 200);
-  const top = cards.length > 0 ? Math.max(...cards.map((n) => n.position.y)) + TASK_COLUMN.row * 1.5 : TASK_COLUMN.top;
-  const rows = TASK_STATUSES.map(() => 0);
-  return tasks.map((task) => {
-    const status = task.is_done ? "done" : task.status === "ai_working" ? "in_progress" : task.status;
-    const column = Math.max(0, TASK_STATUSES.indexOf(status as (typeof TASK_STATUSES)[number]));
-    const position = { x: left + column * TASK_COLUMN.width, y: top + rows[column] * TASK_COLUMN.row };
-    rows[column] += 1;
-    return { task, position };
-  });
 }
 
 function WhiteboardFlow({ projectId }: { projectId: string }) {
@@ -281,6 +198,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         shape: el.content.shape,
         color: el.content.color,
         items: el.content.items,
+        column: el.content.column,
         projectId,
         editable,
         onChange: setText,
@@ -295,24 +213,24 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
     Promise.all([loadBoardAction(projectId), getTasksForBoardAction(projectId)])
       .then(([loaded, tasks]) => {
         if (cancelled) return;
-        const byId = new Map(tasks.map((task) => [task.id, task]));
-        const taskNode = (id: string, task: BoardTask, position: { x: number; y: number }): Node => ({
+        const sync = syncTasks(loaded.elements, tasks);
+        const gone = new Set(sync.gone);
+        const taskNode = ({ id, x, y, task }: (typeof sync.kept)[number]): Node => ({
           id,
           type: "task",
-          position,
+          position: { x, y },
           ariaLabel: nodeLabel("task", task.title),
-          data: { taskId: task.id, title: task.title, status: task.status, done: task.is_done, projectId, editable: loaded.canEdit },
+          data: { ...task, projectId, editable: loaded.canEdit },
         });
-        const initialNodes: Node[] = [];
-        const gone: string[] = [];
-        for (const el of loaded.elements) {
-          if (el.type !== "task") initialNodes.push(toNode({ ...el, content: el.content ?? {} }, loaded.canEdit));
-          else if (el.content?.taskId && byId.has(el.content.taskId))
-            initialNodes.push(taskNode(el.id, byId.get(el.content.taskId)!, { x: el.x, y: el.y }));
-          // The task was deleted (or a card for it is already on the board): its card goes too.
-          else gone.push(el.id);
-          if (el.type === "task" && el.content?.taskId) byId.delete(el.content.taskId);
-        }
+        const savedNodes = [
+          ...loaded.elements
+            .filter((el) => el.type !== "task" && !gone.has(el.id))
+            .map((el) => toNode({ ...el, content: el.content ?? {} }, loaded.canEdit)),
+          ...sync.kept.map(taskNode),
+        ];
+        // The next autosave keeps these.
+        const newNodes = [...sync.headings.map((heading) => toNode(heading, loaded.canEdit)), ...sync.added.map(taskNode)];
+        const initialNodes: Node[] = [...savedNodes, ...newNodes];
         const initialEdges: Edge[] = loaded.edges.map((e) => ({
           id: e.id,
           source: e.source_id,
@@ -323,16 +241,16 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
           label: e.label ?? undefined,
           type: e.type,
         }));
-        remember(initialNodes.map(toElementInput), savedElements.current);
+        remember(savedNodes.map(toElementInput), savedElements.current);
         remember(initialEdges.map(toEdgeInput), savedEdges.current);
-        // Tasks without a card yet get one in their status column; the next autosave keeps it.
-        for (const { task, position } of placeTasks([...byId.values()], initialNodes))
-          initialNodes.push(taskNode(crypto.randomUUID(), task, position));
-        if (gone.length > 0 && loaded.canEdit) void deleteElementsAction(projectId, loaded.boardId, gone).catch(() => undefined);
+        if (gone.size > 0 && loaded.canEdit)
+          deleteElementsAction(projectId, loaded.boardId, sync.gone).catch((e) => console.error("Failed to remove deleted tasks", e));
         setNodes(initialNodes);
         setEdges(initialEdges);
         setBoard({ id: loaded.boardId, canEdit: loaded.canEdit, ai: loaded.ai, projectName: loaded.projectName });
-        setTimeout(() => fitView({ padding: 0.15 }), 50);
+        // Open on the top of the board: a long Done column would shrink everything to dots.
+        const top = Math.min(...initialNodes.map((node) => node.position.y));
+        setTimeout(() => fitView({ padding: 0.1, nodes: initialNodes.filter((node) => node.position.y < top + OPENING_HEIGHT) }), 50);
       })
       .catch((e) => {
         if (cancelled) return;
@@ -470,7 +388,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
 
   const onSelectionChange = useCallback((params: { nodes: Node[] }) => setLastSelected(params.nodes), []);
 
-  /** Deletes the selected elements with their arrows; task cards stay while their task exists. */
+  /** Deletes the selected elements with their arrows; tasks stay while they exist on the task board. */
   const deleteSelected = useCallback(async () => {
     if (!board) return;
     const ids = lastSelected.filter((node) => !isTaskNode(node)).map((node) => node.id);
@@ -538,7 +456,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
 
   return (
     <div className="relative h-full w-full" onDoubleClick={handleDoubleClick}>
-      {board?.canEdit && !nodes.some((node) => !isTaskNode(node)) && (
+      {board?.canEdit && !nodes.some((node) => !isTaskNode(node) && !node.data.column) && (
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
           <div className="pointer-events-auto max-w-sm rounded-2xl border border-border bg-background/90 p-5 text-center shadow-lg backdrop-blur">
             <p className="mb-1 font-medium">{t("templateTitle")}</p>
@@ -588,8 +506,11 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1} className="opacity-60" />
         {/* Phones: zoom buttons at the top (Gido and the AI button own the bottom corners), no minimap. */}
-        <Controls className="max-sm:!bottom-auto max-sm:!top-12" />
-        <MiniMap pannable className="max-sm:!hidden" />
+        <Controls className="max-sm:!bottom-auto max-sm:!top-12 [&_button]:!border-border [&_button]:!bg-background [&_button]:!fill-foreground [&_button:hover]:!bg-accent" />
+        <MiniMap
+          pannable
+          className="!bottom-16 !rounded-lg !border !border-border !bg-background max-sm:!hidden"
+        />
       </ReactFlow>
 
       <WhiteboardToolbar

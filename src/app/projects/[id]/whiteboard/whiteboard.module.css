@@ -14,3 +14,14 @@
   position: absolute;
   inset: 0.75rem;
 }
+
+/* React Flow paints these for a light page only. */
+.canvasContainer :global(.react-flow__minimap-mask) {
+  fill: color-mix(in oklab, var(--color-muted) 70%, transparent);
+}
+.canvasContainer :global(.react-flow__minimap-node) {
+  fill: color-mix(in oklab, var(--color-muted-foreground) 45%, transparent);
+}
+.canvasContainer :global(.react-flow__attribution) {
+  background: transparent;
+}
