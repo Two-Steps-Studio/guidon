@@ -5,6 +5,18 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.11
+
+- **A whiteboard that looks like one.** Titles, notes, checklists and
+  sections are written in marker, and an empty board offers a starter layout
+  with a summary of the whole project.
+- **Your tasks on the whiteboard.** Every task is written under its column's
+  heading, ticked when it is done and moved when its status changes. Click
+  one to open it.
+- **Only what works in the sidebar.** The module marketplace and custom
+  modules are hidden until they are ready.
+- **The Files page in your language**, and dates in your language's format.
+
 ## 1.0.10
 
 - **Cleaner title bar.** The Guidon G in the title bar now follows the light
