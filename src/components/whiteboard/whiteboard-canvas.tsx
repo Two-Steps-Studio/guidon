@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
@@ -18,16 +18,26 @@ import {
   addEdge,
   useReactFlow,
   BackgroundVariant,
-  Handle,
-  Position,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { toast } from "sonner";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { TaskProposal } from "@/lib/ai/task-proposal-parser";
-import type { EdgeInput, ElementInput, ShapeKind, WhiteboardElementType } from "@/lib/data/whiteboard";
+import type { ChecklistItem, EdgeInput, ElementInput, ShapeKind, WhiteboardElementType } from "@/lib/data/whiteboard";
 import { TaskProposalModal } from "./task-proposal-modal";
 import { WhiteboardToolbar } from "./whiteboard-toolbar";
+import {
+  ChecklistNode,
+  EditableText,
+  HeadingNode,
+  PEN_COLORS,
+  PEN_TYPES,
+  SectionNode,
+  SummaryNode,
+  TextNode,
+  type NoteData,
+} from "./board-nodes";
+import { boardTemplate } from "./board-template";
 import {
   deleteElementsAction,
   generateTaskProposals,
@@ -37,14 +47,6 @@ import {
   saveElementsAction,
 } from "@/app/projects/[id]/whiteboard/actions";
 import { projectColorFill } from "@/lib/brand-colors";
-
-interface NoteData {
-  content?: string;
-  color?: string;
-  shape?: ShapeKind;
-  editable: boolean;
-  onChange: (id: string, text: string) => void;
-}
 
 interface TaskData {
   taskId: string;
@@ -56,30 +58,16 @@ interface TaskData {
 
 const STICKY_COLORS = ["#fef3c7", "#fde68a", "#bbf7d0", "#bfdbfe", "#fbcfe8", "#e5e7eb"];
 
-/** The note's text plus the dots arrows start and end at (any dot connects to any, ConnectionMode.Loose). */
-function EditableText({ id, data }: { id: string; data: NoteData }) {
-  // The text is set here, not rendered as a React child: typing replaces the
-  // browser's text nodes and React would then crash removing one it no longer owns.
-  const textRef = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const el = textRef.current;
-    if (el && document.activeElement !== el && el.innerText !== (data.content ?? "")) el.innerText = data.content ?? "";
-  }, [data.content]);
-  return (
-    <>
-      <Handle type="source" position={Position.Left} id="left" isConnectable={data.editable} />
-      {/* nodrag/nopan: React Flow otherwise takes the pointer for dragging and
-          the text never gets focus; min-h keeps an empty note clickable. */}
-      <div
-        ref={textRef}
-        className={`min-h-[4.5rem] w-full text-sm whitespace-pre-wrap outline-none${data.editable ? " nodrag nopan cursor-text" : ""}`}
-        contentEditable={data.editable}
-        onBlur={(e) => data.onChange(id, e.currentTarget.innerText)}
-      />
-      <Handle type="source" position={Position.Right} id="right" isConnectable={data.editable} />
-    </>
-  );
-}
+/** Screen-reader name of each element kind (whiteboard.* messages). */
+const NODE_LABELS = {
+  sticky: "stickyNode",
+  shape: "shapeNode",
+  heading: "headingNode",
+  text: "textNode",
+  checklist: "checklistNode",
+  section: "sectionNode",
+  summary: "summaryNode",
+} as const satisfies Record<WhiteboardElementType, string>;
 
 const StickyNode = ({ data, id }: { data: NoteData; id: string }) => (
   <div
@@ -140,7 +128,28 @@ const TaskNode = ({ data }: { data: TaskData }) => {
   );
 };
 
-const nodeTypes = { sticky: StickyNode, shape: ShapeNode, task: TaskNode };
+const nodeTypes = {
+  sticky: StickyNode,
+  shape: ShapeNode,
+  heading: HeadingNode,
+  text: TextNode,
+  checklist: ChecklistNode,
+  section: SectionNode,
+  summary: SummaryNode,
+  task: TaskNode,
+};
+
+/** Default size of a new section; sections are the only elements resized by hand. */
+const SECTION_SIZE = { width: 460, height: 320 };
+
+/** React Flow keeps a resized section's size in its style. */
+const sectionSize = (node: Node) =>
+  node.type === "section"
+    ? {
+        width: typeof node.style?.width === "number" ? node.style.width : SECTION_SIZE.width,
+        height: typeof node.style?.height === "number" ? node.style.height : SECTION_SIZE.height,
+      }
+    : {};
 
 const isTaskNode = (id: string) => id.startsWith("task:");
 
@@ -151,7 +160,8 @@ function toElementInput(node: Node<NoteData>): ElementInput {
     type: node.type as WhiteboardElementType,
     x: node.position.x,
     y: node.position.y,
-    content: { text: node.data.content, shape: node.data.shape, color: node.data.color },
+    ...sectionSize(node),
+    content: { text: node.data.content, shape: node.data.shape, color: node.data.color, items: node.data.items },
   };
 }
 
@@ -183,7 +193,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
-  const [board, setBoard] = useState<{ id: string; canEdit: boolean; ai: boolean } | null>(null);
+  const [board, setBoard] = useState<{ id: string; canEdit: boolean; ai: boolean; projectName: string } | null>(null);
   const [tasksVisible, setTasksVisible] = useState(false);
   const [taskSnapshot, setTaskSnapshot] = useState<TaskSnapshot[]>([]);
   const [lastSelected, setLastSelected] = useState<Node[]>([]);
@@ -192,6 +202,8 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   // What the database holds, per id (JSON) - so a save sends only what changed.
   const savedElements = useRef(new Map<string, string>());
   const savedEdges = useRef(new Map<string, string>());
+  // Element saves still in flight - arrows wait for them.
+  const elementsInFlight = useRef<Promise<unknown>>(Promise.resolve());
 
   const debouncedNodes = useDebounce(nodes, 1000);
   // What the person sees about autosave: saving now, all saved, or the last save failed.
@@ -202,7 +214,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   // Screen readers name each note by kind and text (an empty note had no name).
   const nodeLabel = useCallback(
     (type: string | undefined, text: string | undefined) => {
-      const kind = t(type === "sticky" ? "stickyNode" : "shapeNode");
+      const kind = t(type && type in NODE_LABELS ? NODE_LABELS[type as WhiteboardElementType] : "shapeNode");
       return text ? `${kind}: ${text}` : kind;
     },
     [t]
@@ -216,18 +228,43 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
     [setNodes, nodeLabel]
   );
 
+  const setItems = useCallback(
+    (id: string, items: ChecklistItem[]) =>
+      setNodes((nds) => nds.map((node) => (node.id === id ? { ...node, data: { ...node.data, items } } : node))),
+    [setNodes]
+  );
+
+  /** A saved (or new) element as a canvas node. */
+  const toNode = useCallback(
+    (el: ElementInput, editable: boolean): Node<NoteData> => ({
+      id: el.id,
+      type: el.type,
+      position: { x: el.x, y: el.y },
+      ariaLabel: nodeLabel(el.type, el.content.text),
+      // Sections sit behind what is drawn in them.
+      ...(el.type === "section"
+        ? { zIndex: -1, style: { width: el.width ?? SECTION_SIZE.width, height: el.height ?? SECTION_SIZE.height } }
+        : {}),
+      data: {
+        content: el.content.text,
+        shape: el.content.shape,
+        color: el.content.color,
+        items: el.content.items,
+        projectId,
+        editable,
+        onChange: setText,
+        onItems: setItems,
+      },
+    }),
+    [nodeLabel, projectId, setText, setItems]
+  );
+
   useEffect(() => {
     let cancelled = false;
     loadBoardAction(projectId)
       .then((loaded) => {
         if (cancelled) return;
-        const initialNodes: Node<NoteData>[] = loaded.elements.map((el) => ({
-          id: el.id,
-          type: el.type,
-          position: { x: el.x, y: el.y },
-          ariaLabel: nodeLabel(el.type, el.content?.text),
-          data: { content: el.content?.text, shape: el.content?.shape, color: el.content?.color, editable: loaded.canEdit, onChange: setText },
-        }));
+        const initialNodes = loaded.elements.map((el) => toNode({ ...el, content: el.content ?? {} }, loaded.canEdit));
         const initialEdges: Edge[] = loaded.edges.map((e) => ({
           id: e.id,
           source: e.source_id,
@@ -242,7 +279,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         remember(initialEdges.map(toEdgeInput), savedEdges.current);
         setNodes(initialNodes);
         setEdges(initialEdges);
-        setBoard({ id: loaded.boardId, canEdit: loaded.canEdit, ai: loaded.ai });
+        setBoard({ id: loaded.boardId, canEdit: loaded.canEdit, ai: loaded.ai, projectName: loaded.projectName });
       })
       .catch((e) => {
         if (cancelled) return;
@@ -276,19 +313,25 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
       const elements = changedSince(nodeList.filter((node) => !isTaskNode(node.id)).map(toElementInput), savedElements.current);
       if (elements.length > 0) {
         remember(elements, savedElements.current);
-        track(saveElementsAction(projectId, board.id, elements).catch((e) => {
+        const saving = saveElementsAction(projectId, board.id, elements);
+        elementsInFlight.current = Promise.all([elementsInFlight.current, saving.catch(() => undefined)]);
+        track(saving.catch((e) => {
           for (const element of elements) savedElements.current.delete(element.id);
           report(e);
         }));
       }
-      // Arrows to task cards stay local: tasks aren't board elements.
+      // Arrows to task cards stay local: tasks aren't board elements. An arrow whose ends
+      // aren't saved yet waits for a later save (new notes settle their size first).
+      const saved = (id: string) => savedElements.current.has(id);
       const arrows = changedSince(
-        edgeList.filter((edge) => !isTaskNode(edge.source) && !isTaskNode(edge.target)).map(toEdgeInput),
+        edgeList.filter((edge) => saved(edge.source) && saved(edge.target)).map(toEdgeInput),
         savedEdges.current
       );
       if (arrows.length > 0) {
         remember(arrows, savedEdges.current);
-        track(saveEdgesAction(projectId, board.id, arrows).catch((e) => {
+        // After the elements, also ones a save a moment earlier sent: an arrow must point at
+        // elements already on the board (RLS 107), and a template adds both at once.
+        track(elementsInFlight.current.then(() => saveEdgesAction(projectId, board.id, arrows)).catch((e) => {
           for (const arrow of arrows) savedEdges.current.delete(arrow.id);
           report(e);
         }));
@@ -316,23 +359,43 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   /** Tworzenie elementu w konkretnym miejscu kanwy (id po stronie klienta). */
   const createNode = useCallback(
     (type: WhiteboardElementType, shape?: ShapeKind, position?: { x: number; y: number }) => {
-      const newNode: Node<NoteData> = {
-        id: crypto.randomUUID(),
-        type,
-        position: position ?? screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 }),
-        ariaLabel: nodeLabel(type, ""),
-        data: {
-          content: "",
-          color: type === "sticky" ? STICKY_COLORS[0] : "#e2e8f0",
-          shape: shape ?? "rectangle",
-          editable: true,
-          onChange: setText,
-        },
-      };
-      setNodes((nds) => [...nds, newNode]);
+      const at = position ?? screenToFlowPosition({ x: window.innerWidth / 2, y: window.innerHeight / 2 });
+      const color = type === "sticky" ? STICKY_COLORS[0] : PEN_TYPES.has(type) ? PEN_COLORS[0] : "#e2e8f0";
+      const node = toNode(
+        { id: crypto.randomUUID(), type, x: at.x, y: at.y, content: { text: "", color, shape: shape ?? "rectangle" } },
+        true
+      );
+      setNodes((nds) => [...nds, node]);
     },
-    [screenToFlowPosition, setNodes, setText, nodeLabel]
+    [screenToFlowPosition, setNodes, toNode]
   );
+
+  /** Lays out a starter board (title, goals, TODO, a mind map, the summary) on an empty board. */
+  const applyTemplate = useCallback(() => {
+    if (!board) return;
+    const template = boardTemplate({
+      projectName: board.projectName,
+      today: new Date().toLocaleDateString(undefined, { day: "2-digit", month: "2-digit", year: "numeric" }),
+      labels: {
+        goals: t("templateGoals"),
+        todo: t("templateTodo"),
+        map: t("templateMap"),
+        branches: [t("templateBranchIdeas"), t("templateBranchTeam"), t("templateBranchRelease")],
+      },
+    });
+    setNodes((nds) => [...nds, ...template.elements.map((el) => toNode(el, true))]);
+    setEdges((eds) => [
+      ...eds,
+      ...template.edges.map((edge) => ({
+        id: edge.id,
+        source: edge.source_id,
+        target: edge.target_id,
+        sourceHandle: "right",
+        targetHandle: "left",
+        type: "default",
+      })),
+    ]);
+  }, [board, setNodes, setEdges, t, toNode]);
 
   /**
    * Podwójne kliknięcie po pustym tle tworzy karteczkę bezpośrednio pod
@@ -434,7 +497,10 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
       const selected = new Set(lastSelected.map((s) => s.id));
       setNodes((nds) =>
         nds.map((node) =>
-          selected.has(node.id) && node.type === "sticky" ? { ...node, data: { ...node.data, color }, selected: true } : node
+          selected.has(node.id) &&
+          (STICKY_COLORS.includes(color) ? node.type === "sticky" : PEN_TYPES.has(node.type ?? ""))
+            ? { ...node, data: { ...node.data, color }, selected: true }
+            : node
         )
       );
     },
@@ -458,7 +524,22 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div className="w-full h-full relative" onDoubleClick={handleDoubleClick}>
+    <div className="relative h-full w-full" onDoubleClick={handleDoubleClick}>
+      {board?.canEdit && nodes.length === 0 && (
+        <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
+          <div className="pointer-events-auto max-w-sm rounded-2xl border border-border bg-background/90 p-5 text-center shadow-lg backdrop-blur">
+            <p className="mb-1 font-medium">{t("templateTitle")}</p>
+            <p className="mb-4 text-sm text-muted-foreground">{t("templateDescription")}</p>
+            <button
+              type="button"
+              onClick={applyTemplate}
+              className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90"
+            >
+              {t("templateApply")}
+            </button>
+          </div>
+        </div>
+      )}
       {board?.canEdit && (
         <div className="pointer-events-none absolute top-3 left-1/2 z-10 -translate-x-1/2 rounded-full border border-border bg-background/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
           {t("canvasHint")}
@@ -490,7 +571,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         fitView
         fitViewOptions={{ padding: 0.25 }}
       >
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1} />
+        <Background variant={BackgroundVariant.Dots} gap={24} size={1} className="opacity-60" />
         {/* Phones: zoom buttons at the top (Gido and the AI button own the bottom corners), no minimap. */}
         <Controls className="max-sm:!bottom-auto max-sm:!top-12" />
         <MiniMap pannable className="max-sm:!hidden" />
@@ -502,12 +583,14 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         onAddSticky={() => createNode("sticky")}
         onAddRectangle={() => createNode("shape", "rectangle")}
         onAddCircle={() => createNode("shape", "circle")}
+        onAdd={(type) => createNode(type)}
         tasksVisible={tasksVisible}
         onToggleTasks={toggleTasks}
         selectedNodes={lastSelected}
         onDeleteSelected={deleteSelected}
         onColorChange={changeSelectedColor}
         colors={STICKY_COLORS}
+        penColors={PEN_COLORS}
         onAIConvert={handleAIConvert}
       />
 

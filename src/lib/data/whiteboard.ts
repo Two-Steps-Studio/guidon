@@ -8,8 +8,20 @@ import { isValidUuid } from "@/lib/api/validate-id";
  * przeglądarki nigdy nie wystarcza.
  */
 
-export type WhiteboardElementType = "sticky" | "shape";
+export const ELEMENT_TYPES = ["sticky", "shape", "heading", "text", "checklist", "section", "summary"] as const;
+export type WhiteboardElementType = (typeof ELEMENT_TYPES)[number];
 export type ShapeKind = "rectangle" | "circle";
+export interface ChecklistItem {
+  text: string;
+  done: boolean;
+}
+export interface ElementContent {
+  text?: string;
+  shape?: ShapeKind;
+  color?: string;
+  /** A checklist's lines (type "checklist"); its title is `text`. */
+  items?: ChecklistItem[];
+}
 
 export interface WhiteboardElement {
   id: string;
@@ -17,7 +29,9 @@ export interface WhiteboardElement {
   type: WhiteboardElementType;
   x: number;
   y: number;
-  content: { text?: string; shape?: ShapeKind; color?: string } | null;
+  width: number;
+  height: number;
+  content: ElementContent | null;
 }
 
 export interface WhiteboardEdge {
@@ -30,23 +44,43 @@ export interface WhiteboardEdge {
 
 /** What the canvas sends to save one element; parsed before it reaches the database. */
 export type ElementInput = Pick<WhiteboardElement, "id" | "type" | "x" | "y"> & {
-  content: { text?: string; shape?: ShapeKind; color?: string };
+  width?: number;
+  height?: number;
+  content: ElementContent;
 };
 export type EdgeInput = Pick<WhiteboardEdge, "id" | "source_id" | "target_id" | "label">;
 
 const TEXT_MAX = 5000;
 const LABEL_MAX = 200;
+const ITEMS_MAX = 100;
+const ITEM_MAX = 500;
+const SIZE_MIN = 40;
+const SIZE_MAX = 5000;
 const COLOR = /^#[0-9a-f]{6}$/i;
+
+const size = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? Math.min(SIZE_MAX, Math.max(SIZE_MIN, value)) : undefined;
 
 function parseElement(raw: ElementInput): ElementInput {
   const { id, type, x, y, content } = raw;
   if (!isValidUuid(id)) throw new Error("Invalid element id");
-  if (type !== "sticky" && type !== "shape") throw new Error("Invalid element type");
+  if (!ELEMENT_TYPES.includes(type)) throw new Error("Invalid element type");
   if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error("Invalid element position");
   const text = typeof content?.text === "string" ? content.text.slice(0, TEXT_MAX) : undefined;
   const shape = content?.shape === "circle" || content?.shape === "rectangle" ? content.shape : undefined;
   const color = typeof content?.color === "string" && COLOR.test(content.color) ? content.color : undefined;
-  return { id, type, x, y, content: { text, shape, color } };
+  const items = Array.isArray(content?.items)
+    ? content.items
+        .slice(0, ITEMS_MAX)
+        .map((item) => ({ text: typeof item?.text === "string" ? item.text.slice(0, ITEM_MAX) : "", done: item?.done === true }))
+    : undefined;
+  const parsed: ElementInput = { id, type, x, y, content: { text, shape, color, items } };
+  // Only a section is resized by hand; the rest fit their content.
+  if (type === "section") {
+    parsed.width = size(raw.width);
+    parsed.height = size(raw.height);
+  }
+  return parsed;
 }
 
 function parseEdge(raw: EdgeInput): EdgeInput {
@@ -96,7 +130,7 @@ export async function getBoardContent(userId: string, projectId: string, boardId
   await requireBoard(userId, projectId, boardId);
   const db = dataClient(userId);
   const [elements, edges] = await Promise.all([
-    db.from<WhiteboardElement>("whiteboard_elements").select("id, board_id, type, x, y, content").eq("board_id", boardId),
+    db.from<WhiteboardElement>("whiteboard_elements").select("id, board_id, type, x, y, width, height, content").eq("board_id", boardId),
     db.from<WhiteboardEdge>("whiteboard_edges").select("id, source_id, target_id, label, type").eq("project_id", projectId).eq("board_id", boardId),
   ]);
   if (elements.error) throw new Error(`Failed to load the board: ${elements.error.message}`);

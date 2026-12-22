@@ -37,6 +37,7 @@ export async function loadBoardAction(projectId: string) {
   const canEdit = canWriteProject(access.role);
   return {
     boardId: board.id,
+    projectName: access.project.name,
     canEdit,
     ai: canEdit && (await showAi(access.userId, access.project.ai_enabled)),
     ...(await getBoardContent(access.userId, projectId, board.id)),
@@ -69,6 +70,32 @@ export async function getTasksForBoardAction(projectId: string) {
     .limit(500);
   if (error) throw new Error(`Failed to load tasks: ${error.message}`);
   return data;
+}
+
+/** Live numbers for the board's project summary card: never stored on the board. */
+export async function getBoardSummaryAction(projectId: string) {
+  const access = await requireProject(projectId);
+  const db = dataClient(access.userId);
+  const [tasks, phases] = await Promise.all([
+    db.from<{ status: string; is_done: boolean }>("tasks").select("status, is_done").eq("project_id", projectId).limit(10000),
+    db
+      .from<{ name: string; status: string }>("roadmap_phases")
+      .select("name, status")
+      .eq("project_id", projectId)
+      .order("sort_order", { ascending: true }),
+  ]);
+  if (tasks.error) throw new Error(`Failed to load tasks: ${tasks.error.message}`);
+  if (phases.error) throw new Error(`Failed to load the roadmap: ${phases.error.message}`);
+  const phase =
+    phases.data.find((row) => row.status === "in_progress") ?? phases.data.find((row) => row.status === "planned") ?? null;
+  return {
+    name: access.project.name,
+    total: tasks.data.length,
+    done: tasks.data.filter((task) => task.is_done || task.status === "done").length,
+    inProgress: tasks.data.filter((task) => task.status === "in_progress" || task.status === "ai_working").length,
+    review: tasks.data.filter((task) => task.status === "review").length,
+    phase: phase?.name ?? null,
+  };
 }
 
 /**
