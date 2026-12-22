@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { Circle, ClipboardList, Heading1, LayoutDashboard, ListChecks, Plus, Sparkles, Square, SquareDashed, Trash2, Type } from "lucide-react";
+import { Circle, Heading1, LayoutDashboard, ListChecks, Plus, Sparkles, Square, SquareDashed, Trash2, Type } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Node } from "reactflow";
 import type { WhiteboardElementType } from "@/lib/data/whiteboard";
@@ -25,8 +25,6 @@ interface WhiteboardToolbarProps {
   onAddRectangle: () => void;
   onAddCircle: () => void;
   onAdd: (type: WhiteboardElementType) => void;
-  tasksVisible: boolean;
-  onToggleTasks: () => void;
   selectedNodes: Node[];
   onDeleteSelected: () => void;
   onColorChange: (color: string) => void;
@@ -50,8 +48,6 @@ export function WhiteboardToolbar({
   onAddRectangle,
   onAddCircle,
   onAdd,
-  tasksVisible,
-  onToggleTasks,
   selectedNodes,
   onDeleteSelected,
   onColorChange,
@@ -105,16 +101,6 @@ export function WhiteboardToolbar({
           <div className="mx-1 h-4 w-px bg-border" />
         </>
       )}
-
-      <Button
-        variant={tasksVisible ? "secondary" : "ghost"}
-        size="sm"
-        onClick={onToggleTasks}
-        className="gap-2 max-sm:size-11 max-sm:px-0"
-      >
-        <ClipboardList size={16} />
-        <span className="max-sm:sr-only">{tasksVisible ? t("hideTasks") : t("showTasks")}</span>
-      </Button>
 
       {ai && (
         <>

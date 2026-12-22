@@ -21,7 +21,6 @@ import {
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { toast } from "sonner";
-import { ClipboardList } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import type { TaskProposal } from "@/lib/ai/task-proposal-parser";
 import type { ChecklistItem, EdgeInput, ElementInput, ShapeKind, WhiteboardElementType } from "@/lib/data/whiteboard";
@@ -30,6 +29,7 @@ import { WhiteboardToolbar } from "./whiteboard-toolbar";
 import {
   ChecklistNode,
   EditableText,
+  Handles,
   HeadingNode,
   PEN_COLORS,
   PEN_TYPES,
@@ -55,7 +55,20 @@ interface TaskData {
   status: string;
   done: boolean;
   projectId: string;
+  editable: boolean;
 }
+
+/** Task board order: new cards land in the column of their status, left to right (AI work sits with In progress). */
+const TASK_STATUSES = ["backlog", "todo", "in_progress", "review", "done"] as const;
+const TASK_STATUS_KEYS: Partial<Record<string, "statusBacklog" | "statusTodo" | "statusInProgress" | "statusAiWorking" | "statusReview" | "statusDone">> = {
+  backlog: "statusBacklog",
+  todo: "statusTodo",
+  in_progress: "statusInProgress",
+  ai_working: "statusAiWorking",
+  review: "statusReview",
+  done: "statusDone",
+};
+const TASK_COLUMN = { width: 330, row: 120, top: 0 };
 
 const STICKY_COLORS = ["#fef3c7", "#fde68a", "#bbf7d0", "#bfdbfe", "#fbcfe8", "#e5e7eb"];
 
@@ -68,6 +81,7 @@ const NODE_LABELS = {
   checklist: "checklistNode",
   section: "sectionNode",
   summary: "summaryNode",
+  task: "taskNode",
 } as const satisfies Record<WhiteboardElementType, string>;
 
 const StickyNode = ({ data, id }: { data: NoteData; id: string }) => (
@@ -102,30 +116,31 @@ const STATUS_DOT_CLASSES: Record<string, string> = {
 };
 
 /**
- * Karta zadania na tablicy: tylko do odczytu, klik otwiera zadanie.
- * Zadania nie są elementami tablicy (nie zapisujemy ich do bazy) - są
- * nakładką na tą samą kanwę, by można je łączyć z notatkami i kształtami.
+ * A task pinned to the board: saved with the board (its place stays put),
+ * but its title and status are read live from the task board. Click opens
+ * the task; it can't be deleted from the board while the task exists.
  */
 const TaskNode = ({ data }: { data: TaskData }) => {
   const router = useRouter();
   const t = useTranslations("whiteboard");
 
   return (
-    <button
-      type="button"
-      onClick={() => router.push(`/projects/${data.projectId}/work?openTask=${data.taskId}`)}
-      className="w-56 cursor-pointer rounded-lg border border-border bg-background text-left shadow-sm transition-shadow hover:shadow-md"
-    >
-      <div className="flex items-center gap-2 border-b border-border/60 px-3 py-1.5">
-        <span
-          className={`h-2 w-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[data.status] ?? "bg-muted-foreground"}`}
-          aria-hidden
-        />
-        {data.done && <span className="text-xs text-emerald-600 dark:text-emerald-400">✓</span>}
-        <span className="text-xs text-muted-foreground">{t("taskChip")}</span>
-      </div>
-      <div className="px-3 py-2 text-sm font-medium leading-snug line-clamp-3">{data.title}</div>
-    </button>
+    <div className="w-72">
+      <Handles editable={data.editable} quiet />
+      <button
+        type="button"
+        onClick={() => router.push(`/projects/${data.projectId}/work?openTask=${data.taskId}`)}
+        className="w-full cursor-pointer rounded-md border border-border bg-background px-4 py-3 text-left shadow-sm transition-shadow hover:shadow-md"
+      >
+        <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <span className={`size-2 shrink-0 rounded-full ${STATUS_DOT_CLASSES[data.status] ?? "bg-muted-foreground"}`} aria-hidden />
+          {t(TASK_STATUS_KEYS[data.done ? "done" : data.status] ?? "taskChip")}
+        </span>
+        <span className={`mt-1 block text-base font-medium leading-snug line-clamp-3 ${data.done ? "text-muted-foreground line-through" : ""}`}>
+          {data.title}
+        </span>
+      </button>
+    </div>
   );
 };
 
@@ -152,7 +167,7 @@ const sectionSize = (node: Node) =>
       }
     : {};
 
-const isTaskNode = (id: string) => id.startsWith("task:");
+const isTaskNode = (node: Node) => node.type === "task";
 
 /** A board element as saved - task cards are an overlay and never saved. */
 function toElementInput(node: Node<NoteData>): ElementInput {
@@ -162,7 +177,10 @@ function toElementInput(node: Node<NoteData>): ElementInput {
     x: node.position.x,
     y: node.position.y,
     ...sectionSize(node),
-    content: { text: node.data.content, shape: node.data.shape, color: node.data.color, items: node.data.items },
+    content:
+      node.type === "task"
+        ? { taskId: (node.data as unknown as TaskData).taskId }
+        : { text: node.data.content, shape: node.data.shape, color: node.data.color, items: node.data.items },
   };
 }
 
@@ -179,13 +197,27 @@ function remember<T extends { id: string }>(items: T[], saved: Map<string, strin
   for (const item of items) saved.set(item.id, JSON.stringify(item));
 }
 
-/** Pozycje zadań dodanych na tablicę - zapamiętane na czas sesji (toggle off/on). */
-interface TaskSnapshot {
-  id: string;
-  title: string;
-  status: string;
-  done: boolean;
-  position: { x: number; y: number };
+type BoardTask = Awaited<ReturnType<typeof getTasksForBoardAction>>[number];
+
+/**
+ * Places cards for tasks that have none yet, in task board columns
+ * (Backlog, To do, ... Done), each in the board's task order. The first
+ * time they go right of what is drawn; later ones go in rows under the
+ * cards already there, so nothing jumps around.
+ */
+function placeTasks(tasks: BoardTask[], nodes: Node[]) {
+  const cards = nodes.filter(isTaskNode);
+  const drawnRight = Math.max(0, ...nodes.filter((n) => !isTaskNode(n)).map((n) => n.position.x + (n.width ?? 300)));
+  const left = cards.length > 0 ? Math.min(...cards.map((n) => n.position.x)) : Math.max(1500, drawnRight + 200);
+  const top = cards.length > 0 ? Math.max(...cards.map((n) => n.position.y)) + TASK_COLUMN.row * 1.5 : TASK_COLUMN.top;
+  const rows = TASK_STATUSES.map(() => 0);
+  return tasks.map((task) => {
+    const status = task.is_done ? "done" : task.status === "ai_working" ? "in_progress" : task.status;
+    const column = Math.max(0, TASK_STATUSES.indexOf(status as (typeof TASK_STATUSES)[number]));
+    const position = { x: left + column * TASK_COLUMN.width, y: top + rows[column] * TASK_COLUMN.row };
+    rows[column] += 1;
+    return { task, position };
+  });
 }
 
 function WhiteboardFlow({ projectId }: { projectId: string }) {
@@ -195,9 +227,6 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [board, setBoard] = useState<{ id: string; canEdit: boolean; ai: boolean; projectName: string } | null>(null);
-  const [tasksVisible, setTasksVisible] = useState(false);
-  const tasksHiddenKey = `guidon:whiteboard-tasks-hidden:${projectId}`;
-  const [taskSnapshot, setTaskSnapshot] = useState<TaskSnapshot[]>([]);
   const [lastSelected, setLastSelected] = useState<Node[]>([]);
   const [aiProposals, setAiProposals] = useState<TaskProposal[] | null>(null);
 
@@ -263,10 +292,27 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
 
   useEffect(() => {
     let cancelled = false;
-    loadBoardAction(projectId)
-      .then((loaded) => {
+    Promise.all([loadBoardAction(projectId), getTasksForBoardAction(projectId)])
+      .then(([loaded, tasks]) => {
         if (cancelled) return;
-        const initialNodes = loaded.elements.map((el) => toNode({ ...el, content: el.content ?? {} }, loaded.canEdit));
+        const byId = new Map(tasks.map((task) => [task.id, task]));
+        const taskNode = (id: string, task: BoardTask, position: { x: number; y: number }): Node => ({
+          id,
+          type: "task",
+          position,
+          ariaLabel: nodeLabel("task", task.title),
+          data: { taskId: task.id, title: task.title, status: task.status, done: task.is_done, projectId, editable: loaded.canEdit },
+        });
+        const initialNodes: Node[] = [];
+        const gone: string[] = [];
+        for (const el of loaded.elements) {
+          if (el.type !== "task") initialNodes.push(toNode({ ...el, content: el.content ?? {} }, loaded.canEdit));
+          else if (el.content?.taskId && byId.has(el.content.taskId))
+            initialNodes.push(taskNode(el.id, byId.get(el.content.taskId)!, { x: el.x, y: el.y }));
+          // The task was deleted (or a card for it is already on the board): its card goes too.
+          else gone.push(el.id);
+          if (el.type === "task" && el.content?.taskId) byId.delete(el.content.taskId);
+        }
         const initialEdges: Edge[] = loaded.edges.map((e) => ({
           id: e.id,
           source: e.source_id,
@@ -279,9 +325,14 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         }));
         remember(initialNodes.map(toElementInput), savedElements.current);
         remember(initialEdges.map(toEdgeInput), savedEdges.current);
+        // Tasks without a card yet get one in their status column; the next autosave keeps it.
+        for (const { task, position } of placeTasks([...byId.values()], initialNodes))
+          initialNodes.push(taskNode(crypto.randomUUID(), task, position));
+        if (gone.length > 0 && loaded.canEdit) void deleteElementsAction(projectId, loaded.boardId, gone).catch(() => undefined);
         setNodes(initialNodes);
         setEdges(initialEdges);
         setBoard({ id: loaded.boardId, canEdit: loaded.canEdit, ai: loaded.ai, projectName: loaded.projectName });
+        setTimeout(() => fitView({ padding: 0.15 }), 50);
       })
       .catch((e) => {
         if (cancelled) return;
@@ -312,7 +363,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
           if (pendingSaves.current === 0) setSaveState((state) => (state === "saving" ? "saved" : state));
         });
       };
-      const elements = changedSince(nodeList.filter((node) => !isTaskNode(node.id)).map(toElementInput), savedElements.current);
+      const elements = changedSince(nodeList.map(toElementInput), savedElements.current);
       if (elements.length > 0) {
         remember(elements, savedElements.current);
         const saving = saveElementsAction(projectId, board.id, elements);
@@ -322,8 +373,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
           report(e);
         }));
       }
-      // Arrows to task cards stay local: tasks aren't board elements. An arrow whose ends
-      // aren't saved yet waits for a later save (new notes settle their size first).
+      // An arrow whose ends aren't saved yet waits for a later save (new notes settle their size first).
       const saved = (id: string) => savedElements.current.has(id);
       const arrows = changedSince(
         edgeList.filter((edge) => saved(edge.source) && saved(edge.target)).map(toEdgeInput),
@@ -420,10 +470,10 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
 
   const onSelectionChange = useCallback((params: { nodes: Node[] }) => setLastSelected(params.nodes), []);
 
-  /** Usuwa zaznaczone elementy z ich strzałkami (karty zadań zostają - to nie elementy tablicy). */
+  /** Deletes the selected elements with their arrows; task cards stay while their task exists. */
   const deleteSelected = useCallback(async () => {
     if (!board) return;
-    const ids = lastSelected.filter((node) => !isTaskNode(node.id)).map((node) => node.id);
+    const ids = lastSelected.filter((node) => !isTaskNode(node)).map((node) => node.id);
     if (ids.length === 0) return;
     const deleted = new Set(ids);
 
@@ -455,83 +505,6 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [lastSelected, board, deleteSelected]);
 
-  const toggleTasks = useCallback(async () => {
-    if (tasksVisible) {
-      // Zapamiętaj pozycje kart zadań na czas sesji i zdejmij je z kanwy.
-      const positions = new Map(nodes.filter((n) => isTaskNode(n.id)).map((n) => [n.id, n.position]));
-      setNodes((nds) => nds.filter((n) => !isTaskNode(n.id)));
-      setEdges((eds) => eds.filter((e) => !isTaskNode(e.source) && !isTaskNode(e.target)));
-      setTaskSnapshot((snap) => snap.map((s) => ({ ...s, position: positions.get(`task:${s.id}`) ?? s.position })));
-      setTasksVisible(false);
-      localStorage.setItem(tasksHiddenKey, "1");
-      return;
-    }
-
-    try {
-      const tasks = await getTasksForBoardAction(projectId);
-      // New cards go in a column block right of what is drawn on the board.
-      const right = Math.max(0, ...nodes.filter((n) => !isTaskNode(n.id)).map((n) => n.position.x + (n.width ?? 300)));
-      const left = Math.max(1500, right + 200);
-      const merged: TaskSnapshot[] = tasks.map((task, index) => ({
-        id: task.id,
-        title: task.title,
-        status: task.status,
-        done: task.is_done,
-        position: taskSnapshot.find((entry) => entry.id === task.id)?.position ?? {
-          x: left + (index % 4) * 260,
-          y: 80 + Math.floor(index / 4) * 200,
-        },
-      }));
-      setTaskSnapshot(merged);
-      const taskNodes: Node<TaskData>[] = merged.map((snapshot) => ({
-        id: `task:${snapshot.id}`,
-        type: "task",
-        position: snapshot.position,
-        data: { taskId: snapshot.id, title: snapshot.title, status: snapshot.status, done: snapshot.done, projectId },
-      }));
-      setNodes((nds) => [...nds.filter((n) => !isTaskNode(n.id)), ...taskNodes]);
-      setTasksVisible(true);
-      localStorage.removeItem(tasksHiddenKey);
-    } catch (e) {
-      console.error("Failed to load tasks", e);
-      toast.error(t("loadError"));
-    }
-  }, [tasksVisible, taskSnapshot, nodes, projectId, setNodes, setEdges, t, tasksHiddenKey]);
-
-  // The board shows the task board's tasks unless this person hid them here (per project, this browser).
-  const tasksShownOnLoad = useRef(false);
-  useEffect(() => {
-    if (!board || tasksShownOnLoad.current) return;
-    // Next tick: loading the tasks sets state, which an effect shouldn't do synchronously.
-    const timer = setTimeout(() => {
-      tasksShownOnLoad.current = true;
-      // Then frame the whole board, task cards included.
-      if (localStorage.getItem(tasksHiddenKey) !== "1")
-        void toggleTasks().then(() => setTimeout(() => fitView({ padding: 0.15, duration: 300 }), 50));
-    });
-    return () => clearTimeout(timer);
-  }, [board, tasksHiddenKey, toggleTasks, fitView]);
-
-  /** Right-click on the board: a small menu to hide or show the tasks. */
-  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const container = useRef<HTMLDivElement>(null);
-  const onPaneContextMenu = useCallback((event: React.MouseEvent) => {
-    event.preventDefault();
-    const rect = container.current?.getBoundingClientRect();
-    setMenu({ x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) });
-  }, []);
-  useEffect(() => {
-    if (!menu) return;
-    const close = () => setMenu(null);
-    const onKey = (event: KeyboardEvent) => event.key === "Escape" && close();
-    window.addEventListener("pointerdown", close);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("pointerdown", close);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [menu]);
-
   const changeSelectedColor = useCallback(
     (color: string) => {
       const selected = new Set(lastSelected.map((s) => s.id));
@@ -549,7 +522,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
 
   const handleAIConvert = async () => {
     const texts = lastSelected
-      .filter((n) => !isTaskNode(n.id))
+      .filter((n) => !isTaskNode(n))
       .map((n) => (n.data as NoteData).content?.trim())
       .filter((text): text is string => Boolean(text));
     if (texts.length === 0) {
@@ -564,31 +537,8 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div ref={container} className="relative h-full w-full" onDoubleClick={handleDoubleClick}>
-      {menu && (
-        <div
-          role="menu"
-          className="absolute z-50 min-w-44 rounded-md border border-border bg-popover p-1 text-sm text-popover-foreground shadow-md"
-          style={{ left: menu.x, top: menu.y }}
-          // The window listener closes the menu on any pointerdown; a click inside must still reach the item.
-          onPointerDown={(event) => event.stopPropagation()}
-        >
-          <button
-            type="button"
-            role="menuitem"
-            autoFocus
-            className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-left hover:bg-accent focus:bg-accent focus:outline-none"
-            onClick={() => {
-              setMenu(null);
-              void toggleTasks();
-            }}
-          >
-            <ClipboardList className="size-4" aria-hidden />
-            {tasksVisible ? t("hideTasks") : t("showTasks")}
-          </button>
-        </div>
-      )}
-      {board?.canEdit && !nodes.some((node) => !isTaskNode(node.id)) && (
+    <div className="relative h-full w-full" onDoubleClick={handleDoubleClick}>
+      {board?.canEdit && !nodes.some((node) => !isTaskNode(node)) && (
         <div className="pointer-events-none absolute inset-0 z-10 grid place-items-center p-6">
           <div className="pointer-events-auto max-w-sm rounded-2xl border border-border bg-background/90 p-5 text-center shadow-lg backdrop-blur">
             <p className="mb-1 font-medium">{t("templateTitle")}</p>
@@ -624,7 +574,6 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         onEdgesChange={onEdgesChange}
         onConnect={onConnect}
         onSelectionChange={onSelectionChange}
-        onPaneContextMenu={onPaneContextMenu}
         nodeTypes={nodeTypes}
         nodesDraggable={Boolean(board?.canEdit)}
         nodesConnectable={Boolean(board?.canEdit)}
@@ -634,6 +583,8 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         connectionMode={ConnectionMode.Loose}
         fitView
         fitViewOptions={{ padding: 0.25 }}
+        // A full board (drawing + task columns) is wide; fit view must be able to show all of it.
+        minZoom={0.1}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1} className="opacity-60" />
         {/* Phones: zoom buttons at the top (Gido and the AI button own the bottom corners), no minimap. */}
@@ -648,8 +599,6 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         onAddRectangle={() => createNode("shape", "rectangle")}
         onAddCircle={() => createNode("shape", "circle")}
         onAdd={(type) => createNode(type)}
-        tasksVisible={tasksVisible}
-        onToggleTasks={toggleTasks}
         selectedNodes={lastSelected}
         onDeleteSelected={deleteSelected}
         onColorChange={changeSelectedColor}

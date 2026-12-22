@@ -3203,8 +3203,6 @@
     "addSticky": "Dodaj karteczkę",
     "addRectangle": "Dodaj prostokąt",
     "addCircle": "Dodaj okrąg",
-    "showTasks": "Pokaż zadania",
-    "hideTasks": "Ukryj zadania",
     "convertToTasks": "Zamień na zadania (AI)",
     "aiNeedsSelection": "Zaznacz co najmniej jedną karteczkę z tekstem",
     "aiError": "Konwersja AI nie powiodła się",
@@ -3267,7 +3265,8 @@
     "statusInProgress": "W toku",
     "statusAiWorking": "AI pracuje",
     "statusReview": "Do sprawdzenia",
-    "statusDone": "Zrobione"
+    "statusDone": "Zrobione",
+    "taskNode": "Karta zadania"
   },
   "companion": {
     "name": "Gido",

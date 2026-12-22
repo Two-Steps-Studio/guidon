@@ -3158,8 +3158,6 @@
     "addSticky": "Notizzettel hinzufügen",
     "addRectangle": "Rechteck hinzufügen",
     "addCircle": "Kreis hinzufügen",
-    "showTasks": "Aufgaben zeigen",
-    "hideTasks": "Aufgaben ausblenden",
     "convertToTasks": "KI → Aufgaben",
     "aiNeedsSelection": "Markiere mindestens einen Notizzettel mit Text",
     "aiError": "KI-Konvertierung fehlgeschlagen",
@@ -3222,7 +3220,8 @@
     "statusInProgress": "In Arbeit",
     "statusAiWorking": "KI arbeitet",
     "statusReview": "Prüfung",
-    "statusDone": "Erledigt"
+    "statusDone": "Erledigt",
+    "taskNode": "Aufgabenkarte"
   },
   "companion": {
     "name": "Gido",

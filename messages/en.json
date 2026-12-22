@@ -3203,8 +3203,6 @@
     "addSticky": "Add sticky",
     "addRectangle": "Add rectangle",
     "addCircle": "Add circle",
-    "showTasks": "Show tasks",
-    "hideTasks": "Hide tasks",
     "convertToTasks": "AI convert to tasks",
     "aiNeedsSelection": "Select at least one note with text",
     "aiError": "AI conversion failed",
@@ -3267,7 +3265,8 @@
     "statusInProgress": "In progress",
     "statusAiWorking": "AI working",
     "statusReview": "Review",
-    "statusDone": "Done"
+    "statusDone": "Done",
+    "taskNode": "Task card"
   },
   "companion": {
     "name": "Gido",

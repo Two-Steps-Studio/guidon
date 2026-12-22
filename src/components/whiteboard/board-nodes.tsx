@@ -76,7 +76,7 @@ function Editable({
 }
 
 /** The dots arrows start and end at (any dot connects to any, ConnectionMode.Loose). */
-function Handles({ editable, quiet = false }: { editable: boolean; quiet?: boolean }) {
+export function Handles({ editable, quiet = false }: { editable: boolean; quiet?: boolean }) {
   // Quiet: on marker writing the dots show only on hover or selection, like a clean whiteboard.
   const className = quiet
     ? "!opacity-0 [.react-flow__node:hover_&]:!opacity-100 [.react-flow__node.selected_&]:!opacity-100"

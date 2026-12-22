@@ -8,7 +8,7 @@ import { isValidUuid } from "@/lib/api/validate-id";
  * przeglądarki nigdy nie wystarcza.
  */
 
-export const ELEMENT_TYPES = ["sticky", "shape", "heading", "text", "checklist", "section", "summary"] as const;
+export const ELEMENT_TYPES = ["sticky", "shape", "heading", "text", "checklist", "section", "summary", "task"] as const;
 export type WhiteboardElementType = (typeof ELEMENT_TYPES)[number];
 export type ShapeKind = "rectangle" | "circle";
 export interface ChecklistItem {
@@ -21,6 +21,8 @@ export interface ElementContent {
   color?: string;
   /** A checklist's lines (type "checklist"); its title is `text`. */
   items?: ChecklistItem[];
+  /** The task a task card shows (type "task"); its title and status are read live, never stored. */
+  taskId?: string;
 }
 
 export interface WhiteboardElement {
@@ -74,7 +76,9 @@ function parseElement(raw: ElementInput): ElementInput {
         .slice(0, ITEMS_MAX)
         .map((item) => ({ text: typeof item?.text === "string" ? item.text.slice(0, ITEM_MAX) : "", done: item?.done === true }))
     : undefined;
-  const parsed: ElementInput = { id, type, x, y, content: { text, shape, color, items } };
+  const taskId = type === "task" ? content?.taskId : undefined;
+  if (type === "task" && (typeof taskId !== "string" || !isValidUuid(taskId))) throw new Error("Invalid task card");
+  const parsed: ElementInput = { id, type, x, y, content: { text, shape, color, items, taskId } };
   // Only a section is resized by hand; the rest fit their content.
   if (type === "section") {
     parsed.width = size(raw.width);

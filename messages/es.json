@@ -3158,8 +3158,6 @@
     "addSticky": "Añadir nota",
     "addRectangle": "Añadir rectángulo",
     "addCircle": "Añadir círculo",
-    "showTasks": "Mostrar tareas",
-    "hideTasks": "Ocultar tareas",
     "convertToTasks": "Convertir en tareas (IA)",
     "aiNeedsSelection": "Selecciona al menos una nota con texto",
     "aiError": "La conversión con IA falló",
@@ -3222,7 +3220,8 @@
     "statusInProgress": "En curso",
     "statusAiWorking": "IA trabajando",
     "statusReview": "Revisión",
-    "statusDone": "Hecho"
+    "statusDone": "Hecho",
+    "taskNode": "Tarjeta de tarea"
   },
   "companion": {
     "name": "Gido",
