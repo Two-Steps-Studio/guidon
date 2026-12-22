@@ -13,6 +13,10 @@ on tasks. It's the JetBrains counterpart of the
 
 ## Build and install
 
+A ready build is on the [editor-plugins release](https://github.com/Two-Steps-Studio/guidon/releases/tag/editor-plugins)
+(`guidon-jetbrains.zip`, rebuilt from `main` by `.github/workflows/editor-plugins.yml`).
+Install it as below without unzipping. To build it yourself:
+
 Requires JDK 17+ (21 recommended) and network access to Maven Central and
 JetBrains' repositories.
 

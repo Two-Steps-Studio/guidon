@@ -1,0 +1,58 @@
+# Builds the VS Code (.vsix) and JetBrains (.zip) plugins and attaches them
+# to the `editor-plugins` GitHub release under fixed names, so /plugins can
+# link a ready-to-install file instead of only the source (both need a
+# toolchain to build). The release is a prerelease on purpose: Guidon
+# Desktop's updater reads releases/latest, which must stay a desktop-v* one.
+name: Editor plugins
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "plugins/vscode/**"
+      - "plugins/jetbrains/**"
+      - ".github/workflows/editor-plugins.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: editor-plugins
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: VS Code extension
+        working-directory: plugins/vscode
+        run: |
+          npm ci
+          npm run build
+          npx vsce package --no-dependencies --skip-license -o "$RUNNER_TEMP/guidon-vscode.vsix"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: JetBrains plugin
+        working-directory: plugins/jetbrains
+        run: |
+          ./gradlew --no-daemon buildPlugin
+          cp build/distributions/*.zip "$RUNNER_TEMP/guidon-jetbrains.zip"
+
+      - name: Upload to the editor-plugins release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view editor-plugins >/dev/null 2>&1 || gh release create editor-plugins \
+            --prerelease --title "Editor plugins (VS Code, JetBrains)" \
+            --notes "Ready-to-install builds of the VS Code and JetBrains plugins, rebuilt from main whenever they change. Install steps: https://useguidon.com/plugins"
+          gh release upload editor-plugins --clobber \
+            "$RUNNER_TEMP/guidon-vscode.vsix" "$RUNNER_TEMP/guidon-jetbrains.zip"
