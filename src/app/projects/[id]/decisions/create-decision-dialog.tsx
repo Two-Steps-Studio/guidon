@@ -66,7 +66,7 @@ export function CreateDecisionDialog({
       <DialogTrigger asChild>
         {trigger ?? (
           <Button style={projectColorFill(projectColor)}>
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4" />
             {t("newDecision")}
           </Button>
         )}
@@ -100,7 +100,7 @@ export function CreateDecisionDialog({
             <Button type="submit" disabled={pending}>
               {pending ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   {t("creating")}
                 </>
               ) : (

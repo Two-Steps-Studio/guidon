@@ -48,5 +48,14 @@ for (const file of (await readdir(dir)).filter((name) => name.endsWith(".json"))
   check(`${file}: no empty translations`, empty.length === 0, empty.map(([k]) => k).slice(0, 5).join(" | "));
 }
 
+// The activity log shows an action without a label as a bare "Activity".
+const apiTypes = await readFile(path.join(ROOT, "src", "types", "api.ts"), "utf8");
+const actions = [...apiTypes.match(/export type ActivityAction =([^;]+);/)[1].matchAll(/"(\w+)"/g)].map((match) => match[1]);
+for (const file of (await readdir(path.join(ROOT, "messages"))).filter((name) => name.endsWith(".json"))) {
+  const { activity } = JSON.parse(await readFile(path.join(ROOT, "messages", file), "utf8"));
+  const missing = actions.filter((action) => !activity.action.includes(` ${action} {`));
+  check(`${file}: every activity action has a label`, missing.length === 0, missing.join(" | "));
+}
+
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);

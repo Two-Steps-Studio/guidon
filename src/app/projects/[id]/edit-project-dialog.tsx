@@ -52,7 +52,7 @@ export function EditProjectDialog({ project }: { project: EditableProject }) {
     >
       <DialogTrigger asChild>
         <Button variant="outline" className="self-end sm:self-auto">
-          <Settings className="h-4 w-4 mr-2" />
+          <Settings className="h-4 w-4" />
           {t("trigger")}
         </Button>
       </DialogTrigger>
@@ -113,7 +113,7 @@ function EditProjectForm({ project, onClose }: { project: EditableProject; onClo
         <Button type="submit" disabled={pending}>
           {pending ? (
             <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               {t("saving")}
             </>
           ) : (

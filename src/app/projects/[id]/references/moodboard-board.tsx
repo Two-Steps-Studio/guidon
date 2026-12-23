@@ -220,7 +220,7 @@ export function MoodboardBoard({
                 key={`uploading-${i}`}
                 className="mb-3 flex aspect-[4/3] break-inside-avoid items-center justify-center rounded-lg border border-dashed border-border bg-muted text-sm text-muted-foreground"
               >
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 {t("uploading")}
               </div>
             ))}

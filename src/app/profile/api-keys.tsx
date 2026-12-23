@@ -138,7 +138,7 @@ export function ApiKeysSection({ initialKeys }: { initialKeys: ApiKeyRow[] }) {
             </div>
           )}
           <Button type="submit" disabled={creating}>
-            <KeyRound className="h-4 w-4 mr-2" />
+            <KeyRound className="h-4 w-4" />
             {creating ? t("creating") : t("createApiKeyButton")}
           </Button>
         </form>

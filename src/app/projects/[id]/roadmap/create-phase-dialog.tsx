@@ -43,7 +43,7 @@ export function CreatePhaseDialog({ projectId, trigger, projectColor }: { projec
       <DialogTrigger asChild>
         {trigger ?? (
           <Button style={projectColorFill(projectColor)}>
-            <Plus className="h-4 w-4 mr-2" />
+            <Plus className="h-4 w-4" />
             {t("newPhase")}
           </Button>
         )}
@@ -71,7 +71,7 @@ export function CreatePhaseDialog({ projectId, trigger, projectColor }: { projec
             <Button type="submit" disabled={pending}>
               {pending ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   {t("creating")}
                 </>
               ) : (

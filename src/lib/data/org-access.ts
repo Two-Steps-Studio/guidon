@@ -6,6 +6,7 @@ import { getAuthUser } from "@/lib/data/auth-user";
 import { createClient } from "@/lib/supabase-server";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { withUser } from "@/lib/db/session";
+import { isValidUuid } from "@/lib/api/validate-id";
 import { getLocalSessionUserId } from "@/lib/auth/local-auth";
 import type { OrganizationRole } from "@/types/project";
 
@@ -48,6 +49,9 @@ export function canManageOrg(role: OrganizationRole | null): boolean {
 export const getOrgAccess = cache(async function getOrgAccess(
   orgId: string
 ): Promise<OrgAccess | null> {
+  // A cut-off or mistyped link: Postgres rejects the id with an error, which would be a 500 instead of "not found".
+  if (!isValidUuid(orgId)) return null;
+
   if (hasDirectDatabase()) {
     const userId = await getLocalSessionUserId();
     if (!userId) return null;

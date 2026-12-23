@@ -42,7 +42,7 @@ export function CreateRelationDialog({ projectId }: { projectId: string }) {
     >
       <DialogTrigger asChild>
         <Button>
-          <Plus className="h-4 w-4 mr-2" />
+          <Plus className="h-4 w-4" />
           {t("newRelation")}
         </Button>
       </DialogTrigger>
@@ -139,7 +139,7 @@ function RelationForm({ projectId, onClose }: { projectId: string; onClose: () =
         <Button type="submit" disabled={pending}>
           {pending ? (
             <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               {t("creating")}
             </>
           ) : (

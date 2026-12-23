@@ -229,7 +229,7 @@ export default async function OrganizationMembersPage({
                   isOwner={access.role === "owner"}
                   trigger={
                     <Button>
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4" />
                       {t("addMember")}
                     </Button>
                   }

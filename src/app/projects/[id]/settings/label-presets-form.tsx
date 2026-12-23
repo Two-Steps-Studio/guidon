@@ -159,7 +159,7 @@ export function LabelPresetsForm({
       <CardContent className="space-y-4">
         {canManage && aiEnabled && <div className="space-y-3 rounded-lg border p-3">
           <Button type="button" variant="outline" onClick={suggest} disabled={pending}>
-            <Sparkles className="mr-2 size-4" aria-hidden />{pending ? t("labelAiWorking") : t("labelAiSuggest")}
+            <Sparkles className="size-4" aria-hidden />{pending ? t("labelAiWorking") : t("labelAiSuggest")}
           </Button>
           <p className="text-xs text-muted-foreground">{t("labelAiHelp")}</p>
           {suggestions !== null && <div className="space-y-3" aria-live="polite">
@@ -223,7 +223,7 @@ export function LabelPresetsForm({
                 className="min-w-0 flex-1 basis-48"
               />
               <Button type="submit" disabled={pending || !newName.trim()}>
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 {t("labelAdd")}
               </Button>
             </div>

@@ -81,7 +81,7 @@ export default async function MyTasksPage() {
       <div className="container mx-auto max-w-4xl px-6 py-8">
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+            <h1 className="text-3xl font-bold">{t("title")}</h1>
             <p className="text-sm text-muted-foreground">{t("subtitle", { count: tasks.length })}</p>
           </div>
           <QuickAdd userId={user.id} projects={quickAddProjects} />

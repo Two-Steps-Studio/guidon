@@ -35,11 +35,11 @@ export function KnowledgeList({
   const sources = initialSources;
 
   return (
-    <div className="mx-auto max-w-5xl p-6">
+    <div className="mx-auto max-w-5xl px-6 py-8">
       <header className="mb-6 flex flex-wrap items-end gap-4">
         <div className="flex-1">
-          <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+          <h1 className="text-3xl font-bold">{t("title")}</h1>
+          <p className="text-muted-foreground">
             {t("subtitle")}
           </p>
         </div>

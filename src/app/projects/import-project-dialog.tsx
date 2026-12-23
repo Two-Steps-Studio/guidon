@@ -118,7 +118,7 @@ export function ImportProjectDialog({ organizations, projects }: ImportProjectDi
     >
       <DialogTrigger asChild>
         <Button variant="outline">
-          <Upload className="h-4 w-4 mr-2" />
+          <Upload className="h-4 w-4" />
           {t("trigger")}
         </Button>
       </DialogTrigger>
@@ -284,7 +284,7 @@ export function ImportProjectDialog({ organizations, projects }: ImportProjectDi
             {t("cancel")}
           </Button>
           <Button type="button" onClick={handleImport} disabled={!preview || importing || !overwriteConfirmed}>
-            {importing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
+            {importing ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
             {t("import")}
           </Button>
         </DialogFooter>

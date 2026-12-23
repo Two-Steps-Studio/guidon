@@ -104,7 +104,7 @@ export function AiPermissionsForm({
           )}
 
           <Button type="submit" disabled={saving}>
-            <Check className="h-4 w-4 mr-2" />
+            <Check className="h-4 w-4" />
             {saving ? t("saving") : t("saveAiSettings")}
           </Button>
         </form>

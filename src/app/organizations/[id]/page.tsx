@@ -76,27 +76,27 @@ export default async function OrganizationDetailPage({
           <div className="flex w-full flex-wrap gap-2 sm:w-auto">
             <Button variant="outline" asChild>
               <Link href={`/organizations/${orgId}/members`}>
-                <Users className="h-4 w-4 mr-2" />
+                <Users className="h-4 w-4" />
                 {t("members")}
               </Link>
             </Button>
             <Button variant="outline" asChild>
               {/* The wall-screen view: opens in its own tab, to be left on a TV. */}
               <Link href={`/organizations/${orgId}/screen`} target="_blank" rel="noopener">
-                <Monitor className="h-4 w-4 mr-2" />
+                <Monitor className="h-4 w-4" />
                 {t("screen")}
               </Link>
             </Button>
             <Button variant="outline" asChild>
               <Link href={`/organizations/${orgId}/billing`}>
-                <CreditCard className="h-4 w-4 mr-2" />
+                <CreditCard className="h-4 w-4" />
                 {t("billing")}
               </Link>
             </Button>
             {canManageOrg(access.role) && (
               <Button variant="outline" asChild>
                 <Link href={`/organizations/${orgId}/ai-accounts`}>
-                  <Bot className="h-4 w-4 mr-2" />
+                  <Bot className="h-4 w-4" />
                   {t("aiAccounts")}
                 </Link>
               </Button>
@@ -104,7 +104,7 @@ export default async function OrganizationDetailPage({
             {canManageOrg(access.role) && (
               <Button variant="outline" asChild>
                 <Link href={`/organizations/${orgId}/settings`}>
-                  <Settings className="h-4 w-4 mr-2" />
+                  <Settings className="h-4 w-4" />
                   {t("settings")}
                 </Link>
               </Button>
@@ -147,7 +147,7 @@ export default async function OrganizationDetailPage({
                   orgName={organization.name}
                   trigger={
                     <Button>
-                      <Plus className="h-4 w-4 mr-2" />
+                      <Plus className="h-4 w-4" />
                       {t("createProject")}
                     </Button>
                   }

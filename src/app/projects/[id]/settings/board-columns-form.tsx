@@ -269,7 +269,7 @@ function ListEditor({
 
         <div className="flex items-center gap-3">
           <Button type="button" onClick={save} disabled={saving}>
-            <Check className="mr-2 h-4 w-4" />
+            <Check className="h-4 w-4" />
             {saving ? t("saving") : saveLabel}
           </Button>
           {saved && !saving && <span role="status" className="text-sm text-success">{t("saved")}</span>}

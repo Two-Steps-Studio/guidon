@@ -93,7 +93,7 @@ export function GithubRepoPanel({ projectId, repoInfo, canManage, canWrite }: Gi
             <div className="flex items-center gap-2">
               <Button asChild size="sm" variant={repoInfo ? "outline" : "default"}>
                 <a href={`/api/github/connect?projectId=${projectId}`}>
-                  <Github className="h-4 w-4 mr-2" />
+                  <Github className="h-4 w-4" />
                   {repoInfo ? t("changeRepo") : t("connectRepo")}
                 </a>
               </Button>

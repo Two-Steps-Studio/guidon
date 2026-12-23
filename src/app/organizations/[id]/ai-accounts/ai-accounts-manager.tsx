@@ -82,7 +82,7 @@ export function AiAccountsManager({
           {t("responsibility")}
         </p>
         <Button onClick={() => setCreating(true)}>
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="h-4 w-4" />
           {t("create")}
         </Button>
       </div>
@@ -358,7 +358,7 @@ function CreateAiAccountDialog({
               {t("cancel")}
             </Button>
             <Button type="submit" disabled={pending || !accepted || !name.trim()}>
-              {pending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {pending && <Loader2 className="h-4 w-4 animate-spin" />}
               {t("createSubmit")}
             </Button>
           </DialogFooter>

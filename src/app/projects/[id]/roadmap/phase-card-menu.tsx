@@ -61,11 +61,11 @@ export function PhaseCardMenu({ projectId, phase }: { projectId: string; phase: 
                 setSession((s) => s + 1);
               }}
             >
-              <Edit className="h-4 w-4 mr-2" />
+              <Edit className="h-4 w-4" />
               {t("edit")}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={handleDelete} className="text-destructive">
-              <Trash2 className="h-4 w-4 mr-2" />
+              <Trash2 className="h-4 w-4" />
               {t("delete")}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -131,7 +131,7 @@ function EditPhaseForm({
         <Button type="submit" disabled={pending}>
           {pending ? (
             <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               {t("saving")}
             </>
           ) : (

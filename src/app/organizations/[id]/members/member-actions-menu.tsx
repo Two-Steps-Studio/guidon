@@ -66,7 +66,7 @@ export function MemberActionsMenu({
             <DropdownMenuItem onClick={() => runRoleChange("owner")}>{t("makeOwner")}</DropdownMenuItem>
           )}
           <DropdownMenuItem onClick={runRemove} className="text-destructive">
-            <Trash2 className="h-4 w-4 mr-2" />
+            <Trash2 className="h-4 w-4" />
             {t("remove")}
           </DropdownMenuItem>
         </DropdownMenuContent>

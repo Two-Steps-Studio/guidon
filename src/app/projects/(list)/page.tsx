@@ -137,7 +137,7 @@ export default async function ProjectsPage() {
             {organizations.length > 0 && (
               <Button asChild>
                 <Link href="/organizations">
-                  <Plus className="h-4 w-4 mr-2" />
+                  <Plus className="h-4 w-4" />
                   {t("newProject")}
                 </Link>
               </Button>
@@ -204,14 +204,14 @@ export default async function ProjectsPage() {
               organizations.length === 0 ? (
                 <Button asChild>
                   <Link href="/organizations">
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4" />
                     {t("createOrganization")}
                   </Link>
                 </Button>
               ) : (
                 <Button asChild>
                   <Link href="/organizations">
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4" />
                     {t("createProject")}
                   </Link>
                 </Button>

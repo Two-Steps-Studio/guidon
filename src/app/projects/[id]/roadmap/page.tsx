@@ -55,7 +55,7 @@ export default async function ProjectRoadmapPage({
   return (
     <div className="container mx-auto max-w-7xl px-6 py-8">
       <div className="flex items-center gap-4 mb-8">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold">{t("title")}</h1>
           <p className="text-muted-foreground">{t("subtitle")}</p>
         </div>
@@ -78,7 +78,7 @@ export default async function ProjectRoadmapPage({
                 projectId={projectId}
                 trigger={
                   <Button>
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4" />
                     {t("createPhase")}
                   </Button>
                 }
@@ -105,8 +105,8 @@ export default async function ProjectRoadmapPage({
 
                 <CardHeader className="pl-12">
                   <div className="flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-2">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                         <CardTitle className="text-xl">{phase.name}</CardTitle>
                         <Badge className={config.color}>
                           <Icon className="h-3 w-3 mr-1" />

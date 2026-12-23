@@ -5,6 +5,17 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.13
+
+- **Activity says what changed.** Every entry names the task, decision or
+  roadmap phase it is about, and a click opens it.
+- **Better on small windows.** Cards and names no longer run off the edge,
+  and Gido steps aside while you scroll down a page.
+- **Broken links are handled.** A cut-off project link takes you to your
+  projects instead of an error page.
+- **Tidier look.** Even spacing in buttons and the same headings on every
+  page.
+
 ## 1.0.12
 
 - **Tasks open without a flash.** The first task you open no longer replaces
