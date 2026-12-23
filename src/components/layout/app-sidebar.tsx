@@ -63,6 +63,7 @@ import {
   TrendingUp,
   Search,
   LayoutTemplate,
+  MessagesSquare,
 } from "lucide-react";
 
 export const GLOBAL_NAV = [
@@ -120,6 +121,7 @@ export const PROJECT_NAV = [
       { href: "calendar", labelKey: "calendar", icon: CalendarDays },
       { href: "roadmap", labelKey: "roadmap", icon: GitBranch },
       { href: "files", labelKey: "files", icon: FolderOpen },
+      { href: "messages", labelKey: "agentMessages", icon: MessagesSquare },
     ],
   },
   {
@@ -206,6 +208,8 @@ export interface AppSidebarProps {
    * is the badge.
    */
   approvals?: { pending: number } | null;
+  /** Messages between agents: only where AI is on and there is someone to write to. */
+  showMessages?: boolean;
   /** Sections collapsed earlier (sidebar_groups cookie, read in app-shell.tsx). */
   collapsedGroups?: string[];
 }
@@ -280,6 +284,7 @@ export function AppSidebar({
   moduleLinks = [],
   showCustomModules = true,
   approvals = null,
+  showMessages = false,
   collapsedGroups = [],
   adminPages = [],
 }: AppSidebarProps) {
@@ -369,7 +374,7 @@ export function AppSidebar({
         {projectId &&
           PROJECT_NAV.map((group, groupIndex) => {
             const items = visibleNavItems(group.items, disabledModules, showCustomModules).filter(
-              (item) => item.href !== "approvals" || approvals !== null
+              (item) => (item.href !== "approvals" || approvals !== null) && (item.href !== "messages" || showMessages)
             );
             if (items.length === 0) return null;
             const section = group.labelKey ? fold(group.labelKey, `project-nav-group-${groupIndex}`, t(group.labelKey)) : null;

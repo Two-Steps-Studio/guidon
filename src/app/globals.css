@@ -622,6 +622,14 @@ html[data-desktop] :is(a, img) { -webkit-user-drag: none; }
   100% { transform: translateY(0) scale(1); }
 }
 
+/* A live agent's cursor (components/work/agent-presence.tsx) drifts a little while it works. */
+.agent-cursor-live { animation: agent-cursor-live 2.4s ease-in-out infinite; }
+@keyframes agent-cursor-live {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(3px, -2px); }
+  65% { transform: translate(-2px, 2px); }
+}
+
 /* <RollingNumber>: each digit column rolls from 0 to its digit (--digit). */
 .number-roll {
   transform: translateY(calc(var(--digit) * -1em));

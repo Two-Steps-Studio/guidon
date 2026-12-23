@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { UNREAD_MESSAGES_HEADER } from "@/lib/api/api-route";
 import { attachmentToolResult } from "./attachment-content";
 
 /**
@@ -89,6 +90,10 @@ export function createDispatch(origin: string, authorization: string): Dispatch 
     if (!response.ok) {
       return { content: [{ type: "text", text: describeError(response.status, text) }], isError: true };
     }
-    return { content: [{ type: "text", text: text || "OK" }] };
+    const [, unread, projectId] = /^(\d+); project=(.+)$/.exec(response.headers.get(UNREAD_MESSAGES_HEADER) ?? "") ?? [];
+    const waiting = unread && !/\/messages$/.test(options.path)
+      ? [{ type: "text" as const, text: `[Guidon] ${unread} unread message(s) from teammates or their agents. Read them with read_messages (project_id ${projectId}) before you go on.` }]
+      : [];
+    return { content: [{ type: "text", text: text || "OK" }, ...waiting] };
   };
 }

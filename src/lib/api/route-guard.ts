@@ -3,7 +3,7 @@ import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { authenticateApiKey, type ApiKeyIdentity } from "./api-key-auth";
 import { isRateLimitExempt, isRateLimited, rateLimitStatus, recordRequest } from "./rate-limit";
-import { noteRateLimit } from "./api-route";
+import { noteIdentity, noteRateLimit } from "./api-route";
 import type { ApiKeyScope } from "./api-keys";
 import { isOriginAllowed } from "./key-origins";
 import { bearerChallenge } from "@/lib/oauth/oauth-core";
@@ -74,6 +74,7 @@ export async function guardApiRequest(
     return NextResponse.json({ error: "This API key can't be used from this website." }, { status: 403 });
   }
 
+  noteIdentity(identity);
   return identity;
 }
 

@@ -5,8 +5,14 @@
  */
 export const SIDEBAR_GROUPS_COOKIE = "sidebar_groups";
 
+/**
+ * Folded until the person opens them: a new project shows the everyday places
+ * by name, and the reference sections as a row of icons under their heading.
+ */
+const DEFAULT_COLLAPSED = ["knowledgeGroup", "contextGroup"];
+
 export function parseCollapsedGroups(value: string | undefined): string[] {
-  if (!value) return [];
+  if (value === undefined) return DEFAULT_COLLAPSED;
   try {
     const parsed: unknown = JSON.parse(value);
     return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === "string").slice(0, 50) : [];

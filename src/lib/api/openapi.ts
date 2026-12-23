@@ -263,6 +263,7 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
       { name: "Projects", description: "Projects the key's user belongs to, their board columns and moodboard." },
       { name: "Tasks", description: "Board cards: read, create, edit, claim, move and complete." },
       { name: "Comments", description: "Task comments." },
+      { name: "Messages", description: "Who is at work, and messages between members and their agents." },
       { name: "Attempts", description: "What was tried on a task and how it went, so later work learns from it." },
       { name: "Reports", description: "Bug reports from shipped games and websites." },
       { name: "Project knowledge", description: "Everything around the board: decisions, knowledge sources, roadmap phases, project memory and the tech stack." },
@@ -485,6 +486,35 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
         post: op("recordAttempt", "Record an attempt (including failed and partial ones)", "attempts:write", ok("The attempt", wrap("attempt", ref("Attempt"))), {
           tags: ["Attempts"],
           requestBody: { required: true, content: json(body(recordAttemptFields)) },
+        }),
+      },
+      "/projects/{projectId}/team": {
+        parameters: [projectIdParam],
+        get: op("listTeam", "Members, and the AI agents at work now with the task each is on", "tasks:read", ok("The team", {
+          type: "object",
+          properties: { members: { type: "array", items: { type: "object" } }, agents: { type: "array", items: { type: "object" } } },
+          required: ["members", "agents"],
+        }), { tags: ["Messages"] }),
+      },
+      "/projects/{projectId}/messages": {
+        parameters: [projectIdParam],
+        get: op("readMessages", "Messages between members and their agents, newest first; marks them read for the calling app", "tasks:read", ok("Messages", wrap("messages", { type: "array", items: { type: "object" } })), {
+          tags: ["Messages"],
+          parameters: [
+            { name: "unread", in: "query", required: false, description: "`true`: only the ones this app hasn't read.", schema: { type: "boolean" } },
+            { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 30 } },
+          ],
+        }),
+        post: op("sendMessage", "Write to everyone's agents in the project, or to one member and their agents", "comments:write", { "201": ok("The message", wrap("message", { type: "object" }))["200"] }, {
+          tags: ["Messages"],
+          requestBody: {
+            required: true,
+            content: json(body({
+              message: z.string().min(1).max(4000),
+              to: z.string().optional().describe("A member's name, email or id; left out: everyone."),
+              task_id: z.string().optional(),
+            }, ["message"])),
+          },
         }),
       },
       "/tasks/{taskId}/approval-requests": {

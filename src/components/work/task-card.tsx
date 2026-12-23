@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useRef } from "react";
 import { initialsFor } from "@/lib/people";
 import { useLocale, useTranslations } from "next-intl";
+import { TaskAgents } from "@/components/work/agent-presence";
 import { cn } from "@/lib/utils";
 import {
   DUE_STATE_CLASSES,
@@ -574,6 +575,7 @@ function TaskCardComponent({
           )}
         </span>
       </div>
+      <TaskAgents taskId={task.id} />
     </article>
   );
 }

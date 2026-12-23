@@ -125,5 +125,45 @@ check("database refusals are told apart", () => {
   assert.equal(decisionRefusal(undefined), "unknown");
 });
 
+const { agentColor, liveAgents, presenceTarget } = await import("../src/lib/work/agent-presence-core.ts");
+const T = "11111111-1111-4111-8111-111111111111", P = "22222222-2222-4222-8222-222222222222";
+check("an API call says which task the agent is on and what it does", () => {
+  assert.deepEqual(presenceTarget("GET", `/api/v1/tasks/${T}/context`), { taskId: T, projectId: null, activity: "reading" });
+  assert.equal(presenceTarget("POST", `/api/v1/tasks/${T}/start`).activity, "starting");
+  assert.equal(presenceTarget("POST", `/api/v1/tasks/${T}/comment`).activity, "commenting");
+  assert.equal(presenceTarget("POST", `/api/v1/tasks/${T}/attempts`).activity, "recording");
+  assert.deepEqual(presenceTarget("POST", `/api/v1/projects/${P}/tasks`), { taskId: null, projectId: P, activity: "editing" });
+  assert.equal(presenceTarget("GET", "/api/v1/projects"), null);
+  assert.equal(presenceTarget("GET", "/api/v1/tasks/not-an-id"), null);
+});
+check("a cursor rests on the task the agent holds, and leaves when it goes quiet", () => {
+  const at = now.getTime(), ago = (ms) => new Date(at - ms).toISOString();
+  const seen = (ms) => ({ key_id: "k", task_id: "read", label: "Claude", activity: "reading", seen_at: ago(ms), wrote_at: null });
+  const claim = { task_id: "held", holder_key_id: "k", holder_label: "Claude", expires_at: ago(-60_000) };
+  assert.deepEqual(liveAgents([seen(1000)], [claim], at), [{ id: "k", label: "Claude", taskId: "read", activity: "reading" }]);
+  assert.deepEqual(liveAgents([seen(120_000)], [claim], at), [{ id: "k", label: "Claude", taskId: "held", activity: null }]);
+  assert.deepEqual(liveAgents([seen(3_600_000)], [claim], at), [{ id: "k", label: "Claude", taskId: "held", activity: null }]);
+  assert.deepEqual(liveAgents([seen(3_600_000)], [{ ...claim, expires_at: ago(1) }], at), []);
+  assert.equal(agentColor("k"), agentColor("k"));
+});
+
+const { findRecipient, isUnread } = await import("../src/lib/work/agent-messages-core.ts");
+check("an agent can name a teammate the way people do", () => {
+  const team = [{ id: "1", name: "Kuba Nowak", email: "kuba@x.test", role: "developer" }, { id: "2", name: "Maya Chen", email: "maya@x.test", role: "owner" }, { id: "3", name: "Maya Lis", email: "m@x.test", role: "tester" }];
+  assert.equal(findRecipient("kuba", team).id, "1");
+  assert.equal(findRecipient("Maya Chen", team).id, "2");
+  assert.equal(findRecipient("M@x.test", team).id, "3");
+  assert.match(findRecipient("Maya", team).error, /Several members match/);
+  assert.match(findRecipient("Zoe", team).error, /No member/);
+});
+check("a message waits for the others it is meant for, until read", () => {
+  const message = { id: "m", task_id: null, sender_id: "1", sender_label: "Claude", recipient_id: null, body: "x", created_at: "2026-10-28T10:00:00Z" };
+  assert.equal(isUnread(message, { userId: "1", label: "Claude" }, null), false);
+  assert.equal(isUnread(message, { userId: "1", label: "Codex" }, null), true);
+  assert.equal(isUnread(message, { userId: "2", label: "Claude" }, null), true);
+  assert.equal(isUnread(message, { userId: "2", label: "Claude" }, "2026-10-28T10:00:00.001Z"), false);
+  assert.equal(isUnread({ ...message, recipient_id: "3" }, { userId: "2", label: "Claude" }, null), false);
+});
+
 console.log(`\n  ${passed} pass / ${failed} fail\n`);
 process.exit(failed ? 1 : 0);

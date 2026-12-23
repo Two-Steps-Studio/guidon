@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskAgents } from "@/components/work/agent-presence";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
 import type { Node } from "reactflow";
@@ -35,8 +36,9 @@ export const TaskNode = ({ data }: { data: TaskData }) => {
   const router = useRouter();
   const locale = useLocale();
   return (
-    <div className={`${hand.className} w-80`}>
+    <div className={`${hand.className} relative w-80`}>
       <Handles editable={data.editable} quiet />
+      <TaskAgents taskId={data.id} large />
       <button
         type="button"
         onClick={() => router.push(`/projects/${data.projectId}/work?openTask=${data.id}`)}

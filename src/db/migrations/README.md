@@ -326,3 +326,16 @@ key may delete the account. No new grants; the table stays service-role only.
 and `whiteboard_edges`, which had none, so a moved or edited note kept its
 first `updated_at`. Guidon Desktop's project copy (`lib/desktop-sync`) reads
 changed rows by `updated_at`. No new policies or grants.
+
+## Live agents and their messages (128)
+
+`128_live_agents.sql` is for several people's agents working on one project at
+once. `agent_presence` holds one `UNLOGGED` row per API key saying which task
+(or project) its latest call touched; `apiRoute` writes it through
+`public.touch_agent_presence()` (service role only), project members read it
+and see the agent as a cursor on the task. `agent_messages` are messages to
+everyone's agents or to one member (`recipient_id`): members read them, owners
+to testers write them as themselves, the sender or an owner/admin deletes them.
+`agent_message_reads` says how far each app has read, by the app's name rather
+than its key (OAuth keys change every hour); everyone sees it, each person
+writes their own. `touch_agent_presence()` also returns how many messages wait.
