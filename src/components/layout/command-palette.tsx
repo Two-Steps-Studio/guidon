@@ -15,10 +15,12 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { OPEN_COMMAND_PALETTE_EVENT } from "@/components/layout/keyboard-shortcuts";
+import { contextItemHref } from "@/lib/context/context-item-href";
+import type { ContextEntityType } from "@/types/context";
 import { PROJECT_NAV, visibleGlobalNav, visibleNavItems } from "@/components/layout/app-sidebar";
 
 interface SearchResult {
-  type: string;
+  type: ContextEntityType;
   id: string;
   title: string | null;
   description: string | null;
@@ -36,32 +38,9 @@ interface CommandPaletteProps {
   adminUserDirectory?: boolean;
 }
 
-/**
- * Where selecting a search result of each type navigates. Tasks are special
- * (see MIN_QUERY_LENGTH's neighbour below) - they open the task detail
- * dialog in place via a query param, everything else just lands on the
- * list page that contains it (none of these have their own detail route).
- */
 function resultHref(result: SearchResult, currentProjectId?: string): string {
-  if (result.type === "project") return `/projects/${result.id}`;
-
-  const projectId = (result.metadata.project_id as string | undefined) ?? currentProjectId;
-  if (!projectId) return "#";
-
-  switch (result.type) {
-    case "task":
-      return `/projects/${projectId}/work?openTask=${result.id}`;
-    case "decision":
-      return `/projects/${projectId}/decisions`;
-    case "memory":
-      return `/projects/${projectId}/memory`;
-    case "file":
-      return `/projects/${projectId}/files`;
-    case "source":
-      return `/projects/${projectId}/knowledge`;
-    default:
-      return "#";
-  }
+  const projectId = (result.metadata.project_id as string | undefined) ?? currentProjectId ?? (result.type === "project" ? result.id : undefined);
+  return projectId ? contextItemHref(projectId, result.type, result.id) : "#";
 }
 
 const MIN_QUERY_LENGTH = 2;
@@ -163,7 +142,9 @@ export function CommandPalette({ currentProjectId, disabledModules, showCustomMo
 
   function go(href: string) {
     changeOpen(false);
-    router.push(href);
+    // Only a full navigation scrolls to the card and highlights it (:target); router.push does neither.
+    if (href.includes("#")) window.location.assign(href);
+    else router.push(href);
   }
 
   return (

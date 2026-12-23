@@ -3,7 +3,7 @@
 import { LabelPresetsProvider } from "@/components/work/label-presets-context";
 import { WorkflowProvider } from "@/components/work/workflow-context";
 import type { LabelPreset } from "@/lib/work/label-presets";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Bot, Columns3, ListChecks, ListTree, Loader2, Plus, Settings, Upload, X } from "lucide-react";
@@ -905,26 +905,29 @@ export function WorkBoard({
       )}
 
       {openTask && (
-        <TaskDetailDialog
-          key={openTask.id}
-          projectId={projectId}
-          task={openTask}
-          subtasks={subtasksByParent[openTask.id] ?? []}
-          members={members}
-          canEdit={canEdit}
-          canDelete={canDelete}
-          canComment={canComment}
-          currentUserId={userId}
-          columns={columns}
-          aiEnabled={aiEnabled}
-          onClose={() => setOpenTask(null)}
-          onSaved={upsertTask}
-          onDeleted={removeTask}
-          onNavigateToTask={(taskId) => {
-            const target = state.tasks.find((t) => t.id === taskId);
-            if (target) setOpenTask(target);
-          }}
-        />
+        // Own boundary: without it the first open swaps the whole board for loading.tsx's skeleton.
+        <Suspense fallback={null}>
+          <TaskDetailDialog
+            key={openTask.id}
+            projectId={projectId}
+            task={openTask}
+            subtasks={subtasksByParent[openTask.id] ?? []}
+            members={members}
+            canEdit={canEdit}
+            canDelete={canDelete}
+            canComment={canComment}
+            currentUserId={userId}
+            columns={columns}
+            aiEnabled={aiEnabled}
+            onClose={() => setOpenTask(null)}
+            onSaved={upsertTask}
+            onDeleted={removeTask}
+            onNavigateToTask={(taskId) => {
+              const target = state.tasks.find((t) => t.id === taskId);
+              if (target) setOpenTask(target);
+            }}
+          />
+        </Suspense>
       )}
 
       {canEdit && (

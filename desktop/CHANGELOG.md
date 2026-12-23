@@ -5,6 +5,16 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.12
+
+- **Tasks open without a flash.** The first task you open no longer replaces
+  the whole board with a grey loading screen.
+- **Search takes you to the exact item.** Picking a decision, a memory or a
+  knowledge source scrolls to it and highlights it.
+- **Clearer whiteboard on smaller windows.** The zoom buttons moved to the
+  top, the minimap no longer covers your tasks, and a new layout opens with
+  the whole top of the board in view.
+
 ## 1.0.11
 
 - **A whiteboard that looks like one.** Titles, notes, checklists and
