@@ -23,6 +23,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { getCurrentUser } from "@/lib/data/current-user";
 import { redirect } from "next/navigation";
 import { dataClient } from "@/lib/data-client";
+import { getActivitySubjects } from "@/lib/data/activity";
 import { getPinnedProjectIds, pinnedFirst } from "@/lib/data/pinned-projects";
 import { displayName } from "@/lib/people";
 import { PROJECT_LIST_SAFETY_CAP } from "@/lib/limits";
@@ -46,6 +47,9 @@ interface ActivityRow {
   project_id: string | null;
   user_id: string | null;
   action: string;
+  entity_type: string | null;
+  entity_id: string | null;
+  details: Record<string, unknown> | null;
   created_at: string | Date;
   actor_label: string | null;
 }
@@ -104,7 +108,7 @@ async function loadDashboard(userId: string) {
         db.from("tasks").in("project_id", projectIds).eq("is_done", true).gte("updated_at", weekAgo).count(),
         db
           .from<ActivityRow>("activity_logs")
-          .select("id, project_id, user_id, action, created_at, actor_label")
+          .select("id, project_id, user_id, action, entity_type, entity_id, details, created_at, actor_label")
           .in("project_id", projectIds)
           .order("created_at", { ascending: false })
           .limit(ACTIVITY_ITEMS),
@@ -147,6 +151,7 @@ async function loadDashboard(userId: string) {
     upcoming,
     priorities,
     activity,
+    subjects: await getActivitySubjects(db, activity),
     actors: new Map((actors ?? []).map((actor) => [actor.id, actor])),
   };
 }
@@ -221,14 +226,14 @@ export default async function DashboardPage() {
           <div className="flex gap-2">
             <Button variant="outline" asChild>
               <Link href="/my-tasks">
-                <ListChecks className="mr-2 h-4 w-4" />
+                <ListChecks className="h-4 w-4" />
                 {tNav("myTasks")}
               </Link>
             </Button>
             {data.totalProjects > 0 && (
               <Button asChild>
                 <Link href="/organizations">
-                  <Building2 className="mr-2 h-4 w-4" />
+                  <Building2 className="h-4 w-4" />
                   {t("chooseProjectOrganization")}
                 </Link>
               </Button>
@@ -264,7 +269,7 @@ export default async function DashboardPage() {
               action={
                 <Button asChild>
                   <Link href="/organizations">
-                    <Building2 className="mr-2 h-4 w-4" />
+                    <Building2 className="h-4 w-4" />
                     {t("chooseProjectOrganization")}
                   </Link>
                 </Button>
@@ -281,7 +286,7 @@ export default async function DashboardPage() {
             </div>
 
             {/* items-start: an empty card stays as tall as its content, not as the activity list beside it. */}
-            <div className="mb-10 grid items-start gap-6 lg:grid-cols-3">
+            <div className="mb-10 grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
               <Card className="lg:col-span-2">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0">
                   <CardTitle className="text-lg">{t("upcomingTitle")}</CardTitle>
@@ -347,11 +352,12 @@ export default async function DashboardPage() {
                       {data.activity.map((entry) => {
                         const Icon = configFor(entry.action).icon ?? ActivityIcon;
                         const project = entry.project_id ? data.projectNames.get(entry.project_id) : undefined;
+                        const subject = data.subjects.get(entry.id);
                         const actor = entry.user_id ? data.actors.get(entry.user_id) : undefined;
                         return (
                           <li key={entry.id}>
                             <Link
-                              href={project ? `/projects/${project.id}/activity` : "#"}
+                              href={subject?.href ?? (project ? `/projects/${project.id}/activity` : "#")}
                               className="flex items-start gap-3 px-6 py-2.5 hover:bg-accent/50"
                             >
                               <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
@@ -359,6 +365,7 @@ export default async function DashboardPage() {
                                 {/* "Name · Action": the action labels are impersonal ("Zmieniono status"), so they don't read as a sentence after a name in every language. */}
                                 <span className="font-medium">{entry.actor_label || displayName(actor, tActivity("someone"))}</span>
                                 <span className="text-muted-foreground"> · {tActivity("action", { action: entry.action })}</span>
+                                {subject && <span className="block truncate">{subject.title}</span>}
                                 <span className="block truncate text-xs text-muted-foreground">
                                   {project?.name} · {ago(entry.created_at)}
                                 </span>

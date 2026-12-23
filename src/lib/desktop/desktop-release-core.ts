@@ -37,9 +37,17 @@ const KINDS: [InstallerKind, RegExp][] = [
   ["rpm", /\.rpm$/i],
 ];
 
-/** The newest published (not draft, not pre-release) desktop release with its installers; null when there is none yet. */
+const versionOf = (release: Release) => release.tag_name.slice("desktop-v".length);
+
+/**
+ * The highest published (not draft, not pre-release) desktop version with its
+ * installers; null when there is none yet. By version, not list order: GitHub
+ * lists releases by the date of the tagged commit, which put 1.0.9 before 1.0.10.
+ */
 export function pickDesktopDownloads(releases: readonly Release[]): DesktopDownloads | null {
-  const release = releases.find((item) => !item.draft && !item.prerelease && item.tag_name.startsWith("desktop-v"));
+  const [release] = releases
+    .filter((item) => !item.draft && !item.prerelease && item.tag_name.startsWith("desktop-v"))
+    .sort((a, b) => versionOf(b).localeCompare(versionOf(a), "en", { numeric: true }));
   if (!release) return null;
   const installers: DesktopDownloads["installers"] = {};
   for (const asset of release.assets) {
@@ -49,5 +57,5 @@ export function pickDesktopDownloads(releases: readonly Release[]): DesktopDownl
     if (kind && !installers[kind]) installers[kind] = { url: asset.browser_download_url, name: asset.name, size: asset.size };
   }
   if (Object.keys(installers).length === 0) return null;
-  return { version: release.tag_name.slice("desktop-v".length), notesUrl: release.html_url, publishedAt: release.published_at, installers };
+  return { version: versionOf(release), notesUrl: release.html_url, publishedAt: release.published_at, installers };
 }

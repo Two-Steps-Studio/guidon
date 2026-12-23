@@ -215,7 +215,7 @@ function ConnectionStatus({ keyId }: { keyId: string }) {
       </p>
       {status !== "revoked" && (
         <Button type="button" size="sm" variant="outline" onClick={revoke} disabled={revoking}>
-          {revoking ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+          {revoking ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
           {t("mcpRevoke")}
         </Button>
       )}
@@ -322,7 +322,7 @@ export function McpConnect({ projectId, projectName, embedded = false }: { proje
             </label>
           )}
           <Button type="button" size="sm" onClick={handleCreate} disabled={pending}>
-            {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden /> : null}
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
             {pending ? t("mcpCreating") : t("mcpCreateButton", { client: clientName(client) })}
           </Button>
           {error && (

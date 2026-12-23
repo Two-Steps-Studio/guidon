@@ -106,7 +106,7 @@ export function TaskProposalModal({
             {tCommon("cancel")}
           </Button>
           <Button onClick={confirm} disabled={loading || edited.length === 0}>
-            {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             {t("proposalsCreate", { count: edited.length })}
           </Button>
         </div>

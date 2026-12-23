@@ -179,7 +179,7 @@ export async function deletePhase(
     .delete()
     .eq("id", phaseId)
     .eq("project_id", projectId)
-    .select("id");
+    .select<{ name: string }>("name");
 
   if (error) return { error: error.message };
   if (data.length === 0) return { error: NOT_IN_PROJECT };
@@ -190,6 +190,7 @@ export async function deletePhase(
     projectId,
     entityType: "phase",
     entityId: phaseId,
+    details: { name: data[0].name },
   });
 
   revalidatePath(`/projects/${projectId}/roadmap`);

@@ -423,7 +423,7 @@ export async function deleteTask(
     .delete()
     .eq("id", taskId)
     .eq("project_id", projectId)
-    .select("id");
+    .select<{ title: string }>("title");
 
   if (error) return { error: error.message };
   if (deleted.length === 0) return { error: await tr("This task could not be found in this project.") };
@@ -434,6 +434,7 @@ export async function deleteTask(
     projectId,
     entityType: "task",
     entityId: taskId,
+    details: { title: deleted[0].title },
   });
 
   revalidatePath(`/projects/${projectId}/work`);

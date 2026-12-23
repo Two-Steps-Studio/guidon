@@ -4,7 +4,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Activity as ActivityIcon } from "lucide-react";
 import { requireProjectAccess } from "@/lib/data/project-access";
-import { getRecentActivity } from "@/lib/data/activity";
+import { getActivitySubjects, getRecentActivity } from "@/lib/data/activity";
+import { dataClient } from "@/lib/data-client";
 import { createClient } from "@/lib/supabase-server";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { withUser } from "@/lib/db/session";
@@ -72,6 +73,7 @@ export default async function ProjectActivityPage({
     profilesData = (data ?? []) as ActorProfile[];
   }
 
+  const subjects = await getActivitySubjects(dataClient(access.userId), entries);
   const profilesById = new Map(profilesData.map((p) => [p.id, p]));
 
   return (
@@ -99,7 +101,7 @@ export default async function ProjectActivityPage({
                 const config = configFor(entry.action);
                 const Icon = config.icon;
                 const actor = entry.user_id ? profilesById.get(entry.user_id) : undefined;
-                const actionLabel = t("action", { action: entry.action });
+                const subject = subjects.get(entry.id);
 
                 return (
                   <li key={entry.id} className="flex items-start gap-3 px-4 py-3">
@@ -109,12 +111,14 @@ export default async function ProjectActivityPage({
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-sm">
-                        <span className="font-medium">{entry.actor_label || displayName(actor, t("someone"))}</span>{" "}
-                        <span className="text-muted-foreground">{actionLabel.toLowerCase()}</span>
-                        {entry.entity_type && (
-                          <span className="text-muted-foreground"> · {entry.entity_type}</span>
-                        )}
+                        <span className="font-medium">{entry.actor_label || displayName(actor, t("someone"))}</span>
+                        <span className="text-muted-foreground"> · {t("action", { action: entry.action })}</span>
                       </p>
+                      {subject && (
+                        <p className="truncate text-sm">
+                          {subject.href ? <Link href={subject.href} className="hover:underline">{subject.title}</Link> : subject.title}
+                        </p>
+                      )}
                       <p className="text-xs text-muted-foreground">
                         {new Date(entry.created_at).toLocaleString(locale)}
                       </p>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { TaskDetailDialog } from "@/components/work/task-detail-dialog";
 import { loadTaskById } from "@/app/projects/[id]/work/relations-actions";
@@ -128,7 +129,7 @@ export function CalendarView({
         </div>
       </div>
 
-      <div className="mb-4 flex items-center gap-2 text-sm"><label htmlFor="calendar-view">{t("viewLabel")}</label><select id="calendar-view" className="rounded-md border bg-background px-3 py-2" value={view} onChange={event => setView(event.target.value)}><option value="auto">{t("automatic")}</option><option value="month">{t("monthView")}</option><option value="agenda">{t("agenda")}</option></select></div>
+      <div className="mb-4 flex items-center gap-2 text-sm"><label htmlFor="calendar-view">{t("viewLabel")}</label><Select id="calendar-view" className="w-auto" value={view} onChange={event => setView(event.target.value)}><option value="auto">{t("automatic")}</option><option value="month">{t("monthView")}</option><option value="agenda">{t("agenda")}</option></Select></div>
       <section aria-label={t("agenda")} className={view === "month" ? "hidden" : view === "auto" ? "space-y-4 md:hidden" : "space-y-4"}>
         {Array.from(tasksByDay.entries()).filter(([day]) => day.startsWith(thisMonth)).sort(([a],[b]) => a.localeCompare(b)).map(([day,dayTasks]) => <div key={day} className="rounded-lg border bg-card p-4"><h3 className="mb-2 font-semibold">{formatDay(day)}</h3><ul className="space-y-1">{dayTasks.map(task => <li key={task.id}><button type="button" className="min-h-11 w-full break-words rounded px-3 py-2 text-left text-sm hover:bg-accent focus-visible:outline-2" onClick={() => setOpenTask(task)}>{task.title}</button></li>)}</ul></div>)}
         {!Array.from(tasksByDay.keys()).some(day => day.startsWith(thisMonth)) && <p className="rounded-lg border bg-card p-6 text-sm text-muted-foreground">{t("noDatedTasks")}</p>}

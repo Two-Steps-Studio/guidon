@@ -6,6 +6,7 @@ import { getAuthUser } from "@/lib/data/auth-user";
 import { createClient } from "@/lib/supabase-server";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { withUser } from "@/lib/db/session";
+import { isValidUuid } from "@/lib/api/validate-id";
 import { getLocalSessionUserId } from "@/lib/auth/local-auth";
 import type { ProjectRole, ProjectMethodology } from "@/types/project";
 import { roleCan } from "@/lib/project-permissions";
@@ -76,6 +77,9 @@ export function canCommentOnProject(role: ProjectRole | null): boolean {
 export const getProjectAccess = cache(async function getProjectAccess(
   projectId: string
 ): Promise<ProjectAccess | null> {
+  // A cut-off or mistyped link: Postgres rejects the id with an error, which would be a 500 instead of "not found".
+  if (!isValidUuid(projectId)) return null;
+
   if (hasDirectDatabase()) {
     const userId = await getLocalSessionUserId();
     if (!userId) return null;

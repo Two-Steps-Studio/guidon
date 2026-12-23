@@ -333,7 +333,8 @@
       "footerLegal": "Rechtliches",
       "footerCompare": "Vergleiche",
       "footerAllComparisons": "Alle Vergleiche",
-      "footerDescription": "Projektmanagement, das das Warum bei der Arbeit hält."
+      "footerDescription": "Projektmanagement, das das Warum bei der Arbeit hält.",
+      "gameReportsLink": "So funktionieren Berichte aus dem Spiel"
     },
     "heroTitle": "Jede Aufgabe übernehmen, ohne nachzufragen.",
     "heroSubtitle": "Plant, verteilt und erledigt Aufgaben gemeinsam - Entscheidungen und Verlauf jeder Aufgabe liegen direkt daneben. Wenn du Hilfe willst, verbinde Claude, ChatGPT, Cursor, Codex oder jede MCP-App: Sie arbeitet mit denselben Aufgaben, und du prüfst, was sie tut.",
@@ -404,6 +405,24 @@
           "Drag-and-Drop-Board pro Projekt",
           "Spaltenanpassung pro Projekt",
           "Aufgaben filtern und durchsuchen"
+        ]
+      },
+      "gameReports": {
+        "title": "Fehlerberichte aus dem Spiel",
+        "description": "Spieler drücken in deinem Build eine Taste und schreiben, was passiert ist. Der Bericht landet mit Screenshot, aktuellem Log und Build-Details auf deinem Board. Für Godot, Unity und Unreal.",
+        "bullets": [
+          "Eine Taste im laufenden Build",
+          "Screenshot, Log und Build-Details im Anhang",
+          "Plugins für Godot, Unity und Unreal"
+        ]
+      },
+      "whiteboard": {
+        "title": "Whiteboard",
+        "description": "Dein ganzes Projekt auf einem Board. Ziele und Ideen schreibst du von Hand; Fortschritt, Termine, Roadmap und Aufgaben füllen sich aus dem Projekt von selbst.",
+        "bullets": [
+          "Ziele, Checklisten und Skizzen",
+          "Fortschritt und Termine aktualisieren sich selbst",
+          "Alle Aufgaben aus deinem Board"
         ]
       },
       "aiTaskApi": {
@@ -1710,7 +1729,7 @@
     "emptyTitle": "Noch keine Aktivität",
     "emptyDescription": "Änderungen an diesem Projekt werden hier angezeigt, sobald sie passieren.",
     "someone": "Jemand",
-    "action": "{action, select, project_created {Projekt erstellt} project_updated {Projekt aktualisiert} project_archived {Projekt archiviert} project_deleted {Projekt gelöscht} project_exported {Projekt exportiert} project_imported {Projekt importiert} task_created {Aufgabe erstellt} task_updated {Aufgabe aktualisiert} task_deleted {Aufgabe gelöscht} task_status_changed {Aufgabenstatus geändert} task_ai_started {KI hat Aufgabe gestartet} task_ai_commented {KI hat Kommentar hinzugefügt} task_ai_status_changed {KI hat Status geändert} task_ai_completed {KI hat Aufgabe abgeschlossen} phase_created {Phase erstellt} phase_updated {Phase aktualisiert} phase_deleted {Phase gelöscht} decision_created {Entscheidung erstellt} decision_updated {Entscheidung aktualisiert} decision_approved {Entscheidung genehmigt} decision_rejected {Entscheidung abgelehnt} relation_created {Beziehung erstellt} relation_deleted {Beziehung gelöscht} source_created {Quelle hinzugefügt} source_updated {Quelle aktualisiert} memory_created {Gedächtniseintrag erstellt} memory_updated {Gedächtniseintrag aktualisiert} memory_verified {Gedächtniseintrag verifiziert} file_uploaded {Datei hochgeladen} file_deleted {Datei gelöscht} github_repo_connected {GitHub-Repository verbunden} github_repo_disconnected {GitHub-Repository getrennt} github_file_committed {Datei zu GitHub committet} member_added {Mitglied hinzugefügt} member_removed {Mitglied entfernt} member_role_changed {Mitgliedsrolle geändert} invite_sent {Einladung gesendet} invite_accepted {Einladung angenommen} invite_rejected {Einladung abgelehnt} ai_account_created {KI-Konto erstellt} ai_account_disabled {KI-Konto deaktiviert} tasks_imported {Aufgaben importiert} module_builder_attempt {KI-Modulversuch} module_code_saved {Modulcode gespeichert} other {Aktivität}}",
+    "action": "{action, select, project_created {Projekt erstellt} project_updated {Projekt aktualisiert} project_archived {Projekt archiviert} project_deleted {Projekt gelöscht} project_exported {Projekt exportiert} project_imported {Projekt importiert} task_created {Aufgabe erstellt} task_updated {Aufgabe aktualisiert} task_deleted {Aufgabe gelöscht} task_status_changed {Aufgabenstatus geändert} task_ai_started {KI hat Aufgabe gestartet} task_ai_commented {KI hat Kommentar hinzugefügt} task_ai_status_changed {KI hat Status geändert} task_ai_completed {KI hat Aufgabe abgeschlossen} phase_created {Phase erstellt} phase_updated {Phase aktualisiert} phase_deleted {Phase gelöscht} decision_created {Entscheidung erstellt} decision_updated {Entscheidung aktualisiert} decision_approved {Entscheidung genehmigt} decision_rejected {Entscheidung abgelehnt} relation_created {Beziehung erstellt} relation_deleted {Beziehung gelöscht} source_created {Quelle hinzugefügt} source_updated {Quelle aktualisiert} memory_created {Gedächtniseintrag erstellt} memory_updated {Gedächtniseintrag aktualisiert} memory_verified {Gedächtniseintrag verifiziert} file_uploaded {Datei hochgeladen} file_deleted {Datei gelöscht} github_repo_connected {GitHub-Repository verbunden} github_repo_disconnected {GitHub-Repository getrennt} github_file_committed {Datei zu GitHub committet} member_added {Mitglied hinzugefügt} member_removed {Mitglied entfernt} member_role_changed {Mitgliedsrolle geändert} invite_sent {Einladung gesendet} invite_accepted {Einladung angenommen} invite_rejected {Einladung abgelehnt} ai_account_created {KI-Konto erstellt} ai_account_disabled {KI-Konto deaktiviert} tasks_imported {Aufgaben importiert} module_builder_attempt {KI-Modulversuch} module_code_saved {Modulcode gespeichert} tasks_bulk_updated {Mehrere Aufgaben geändert} tasks_import_undone {Aufgabenimport rückgängig gemacht} task_attachment_uploaded {Anhang hochgeladen} task_attachment_deleted {Anhang gelöscht} reference_added {Moodboard-Bild hinzugefügt} reference_deleted {Moodboard-Bild gelöscht} other {Aktivität}}",
     "moduleBuilderLog": "{stage} · {outcome} · {requestId}"
   },
   "files": {

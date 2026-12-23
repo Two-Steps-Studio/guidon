@@ -108,6 +108,20 @@ export function Companion() {
     };
   }, []);
 
+  // Out of the way while reading down a page, back on the first scroll up: it covers the bottom-left corner of the content.
+  const [scrolledAway, setScrolledAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setScrolledAway(y > last && y > 0);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const close = () => {
     setOpen(false);
     buttonRef.current?.focus();
@@ -204,7 +218,10 @@ export function Companion() {
           onClick={toggle}
           aria-expanded={open}
           aria-label={hasNews ? t("buttonNews") : t("button")}
-          className="relative size-10 rounded-full [@media(min-height:800px)]:size-14 transition-transform duration-100 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          className={cn(
+            "relative size-10 rounded-full [@media(min-height:800px)]:size-14 transition-[transform,opacity] duration-150 ease-out active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+            scrolledAway && !open && "pointer-events-none translate-y-4 opacity-0 focus-visible:pointer-events-auto focus-visible:translate-y-0 focus-visible:opacity-100"
+          )}
         >
           <Gido mood={mood} className={cn("size-full drop-shadow-sm", cheering && !sleeping && "gido-cheer")} />
           {hasNews && <span aria-hidden className="absolute right-1 top-1 size-3 rounded-full border-2 border-background bg-primary" />}

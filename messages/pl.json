@@ -333,7 +333,8 @@
       "footerLegal": "Informacje prawne",
       "footerCompare": "Porównania",
       "footerAllComparisons": "Wszystkie porównania",
-      "footerDescription": "Zarządzanie projektami, które zachowuje kontekst pracy."
+      "footerDescription": "Zarządzanie projektami, które zachowuje kontekst pracy.",
+      "gameReportsLink": "Jak działają zgłoszenia z gry"
     },
     "motion": {
       "example": "Przykładowy przebieg pracy",
@@ -415,6 +416,24 @@
           "Tablica przeciągnij i upuść dla każdego projektu",
           "Personalizacja kolumn dla każdego projektu",
           "Filtrowanie i wyszukiwanie w zadaniach"
+        ]
+      },
+      "gameReports": {
+        "title": "Zgłoszenia błędów z gry",
+        "description": "Gracz naciska jeden klawisz w Twojej grze i pisze, co się stało. Zgłoszenie trafia na tablicę ze zrzutem ekranu, ostatnim logiem i danymi o wersji. Działa z Godotem, Unity i Unrealem.",
+        "bullets": [
+          "Jeden klawisz w działającej grze",
+          "Zrzut ekranu, log i dane o wersji w załączniku",
+          "Wtyczki do Godota, Unity i Unreala"
+        ]
+      },
+      "whiteboard": {
+        "title": "Whiteboard",
+        "description": "Cały projekt na jednej tablicy. Cele i pomysły piszesz odręcznie, a postęp, terminy, roadmapa i zadania uzupełniają się same z projektu.",
+        "bullets": [
+          "Cele, listy i szkice",
+          "Postęp i terminy aktualizują się same",
+          "Wszystkie zadania z tablicy zadań"
         ]
       },
       "aiTaskApi": {
@@ -1721,7 +1740,7 @@
     "emptyTitle": "Brak aktywności",
     "emptyDescription": "Zmiany w tym projekcie pojawią się tutaj, gdy tylko nastąpią.",
     "someone": "Ktoś",
-    "action": "{action, select, project_created {Utworzono projekt} project_updated {Zaktualizowano projekt} project_archived {Zarchiwizowano projekt} project_deleted {Usunięto projekt} project_exported {Wyeksportowano projekt} project_imported {Zaimportowano projekt} task_created {Utworzono zadanie} task_updated {Zaktualizowano zadanie} task_deleted {Usunięto zadanie} task_status_changed {Zmieniono status zadania} task_ai_started {AI rozpoczęła zadanie} task_ai_commented {AI dodała komentarz} task_ai_status_changed {AI zmieniła status} task_ai_completed {AI ukończyła zadanie} phase_created {Utworzono fazę} phase_updated {Zaktualizowano fazę} phase_deleted {Usunięto fazę} decision_created {Utworzono decyzję} decision_updated {Zaktualizowano decyzję} decision_approved {Zatwierdzono decyzję} decision_rejected {Odrzucono decyzję} relation_created {Utworzono relację} relation_deleted {Usunięto relację} source_created {Dodano źródło} source_updated {Zaktualizowano źródło} memory_created {Utworzono pamięć} memory_updated {Zaktualizowano pamięć} memory_verified {Zweryfikowano pamięć} file_uploaded {Przesłano plik} file_deleted {Usunięto plik} github_repo_connected {Połączono repozytorium GitHub} github_repo_disconnected {Odłączono repozytorium GitHub} github_file_committed {Zatwierdzono plik do GitHub} member_added {Dodano członka} member_removed {Usunięto członka} member_role_changed {Zmieniono rolę członka} invite_sent {Wysłano zaproszenie} invite_accepted {Zaakceptowano zaproszenie} invite_rejected {Odrzucono zaproszenie} ai_account_created {Utworzono konto AI} ai_account_disabled {Wyłączono konto AI} tasks_imported {Zaimportowano zadania} module_builder_attempt {Próba kreatora modułów AI} module_code_saved {Zapisano kod modułu} other {Aktywność}}",
+    "action": "{action, select, project_created {Utworzono projekt} project_updated {Zaktualizowano projekt} project_archived {Zarchiwizowano projekt} project_deleted {Usunięto projekt} project_exported {Wyeksportowano projekt} project_imported {Zaimportowano projekt} task_created {Utworzono zadanie} task_updated {Zaktualizowano zadanie} task_deleted {Usunięto zadanie} task_status_changed {Zmieniono status zadania} task_ai_started {AI rozpoczęła zadanie} task_ai_commented {AI dodała komentarz} task_ai_status_changed {AI zmieniła status} task_ai_completed {AI ukończyła zadanie} phase_created {Utworzono fazę} phase_updated {Zaktualizowano fazę} phase_deleted {Usunięto fazę} decision_created {Utworzono decyzję} decision_updated {Zaktualizowano decyzję} decision_approved {Zatwierdzono decyzję} decision_rejected {Odrzucono decyzję} relation_created {Utworzono relację} relation_deleted {Usunięto relację} source_created {Dodano źródło} source_updated {Zaktualizowano źródło} memory_created {Utworzono pamięć} memory_updated {Zaktualizowano pamięć} memory_verified {Zweryfikowano pamięć} file_uploaded {Przesłano plik} file_deleted {Usunięto plik} github_repo_connected {Połączono repozytorium GitHub} github_repo_disconnected {Odłączono repozytorium GitHub} github_file_committed {Zatwierdzono plik do GitHub} member_added {Dodano członka} member_removed {Usunięto członka} member_role_changed {Zmieniono rolę członka} invite_sent {Wysłano zaproszenie} invite_accepted {Zaakceptowano zaproszenie} invite_rejected {Odrzucono zaproszenie} ai_account_created {Utworzono konto AI} ai_account_disabled {Wyłączono konto AI} tasks_imported {Zaimportowano zadania} module_builder_attempt {Próba kreatora modułów AI} module_code_saved {Zapisano kod modułu} tasks_bulk_updated {Zmieniono wiele zadań} tasks_import_undone {Cofnięto import zadań} task_attachment_uploaded {Dodano załącznik} task_attachment_deleted {Usunięto załącznik} reference_added {Dodano obraz do moodboardu} reference_deleted {Usunięto obraz z moodboardu} other {Aktywność}}",
     "moduleBuilderLog": "{stage} · {outcome} · {requestId}"
   },
   "files": {

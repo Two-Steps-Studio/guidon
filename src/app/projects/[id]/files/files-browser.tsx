@@ -137,12 +137,12 @@ export function FilesBrowser({
             >
               {uploading ? (
                 <>
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   {t("uploading")}
                 </>
               ) : (
                 <>
-                  <Upload className="h-4 w-4 mr-2" />
+                  <Upload className="h-4 w-4" />
                   {t("uploadFile")}
                 </>
               )}
@@ -196,7 +196,7 @@ export function FilesBrowser({
                 onClick={() => fileInputRef.current?.click()}
                 style={projectColorFill(projectColor)}
               >
-                <Upload className="h-4 w-4 mr-2" />
+                <Upload className="h-4 w-4" />
                 {t("uploadFile")}
               </Button>
             ) : undefined
@@ -302,12 +302,12 @@ function FileCard({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={handleDownload}>
-                <Download className="h-4 w-4 mr-2" />
+                <Download className="h-4 w-4" />
                 {t("download")}
               </DropdownMenuItem>
               {canManage && (
                 <DropdownMenuItem onClick={handleDelete} className="text-destructive">
-                  <Trash2 className="h-4 w-4 mr-2" />
+                  <Trash2 className="h-4 w-4" />
                   {t("delete")}
                 </DropdownMenuItem>
               )}

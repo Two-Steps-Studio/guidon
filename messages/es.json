@@ -333,7 +333,8 @@
       "footerLegal": "Legal",
       "footerCompare": "Comparativas",
       "footerAllComparisons": "Todas las comparativas",
-      "footerDescription": "Gestión de proyectos que mantiene el porqué junto al trabajo."
+      "footerDescription": "Gestión de proyectos que mantiene el porqué junto al trabajo.",
+      "gameReportsLink": "Cómo funcionan los informes desde el juego"
     },
     "heroTitle": "Toma cualquier tarea sin tener que preguntar.",
     "heroSubtitle": "Planificad, asignad y terminad tareas juntos, con las decisiones y el historial de cada una justo al lado. Cuando quieras ayuda, conecta Claude, ChatGPT, Cursor, Codex o cualquier app MCP: trabaja con las mismas tareas y tú revisas lo que hace.",
@@ -404,6 +405,24 @@
           "Tablero de arrastrar y soltar por proyecto",
           "Personalización de columnas por proyecto",
           "Filtra y busca entre las tareas"
+        ]
+      },
+      "gameReports": {
+        "title": "Informes de errores desde el juego",
+        "description": "Los jugadores pulsan una tecla en tu build y escriben qué ha pasado. El informe llega a tu tablero con una captura, el registro reciente y los datos de la build. Funciona con Godot, Unity y Unreal.",
+        "bullets": [
+          "Una tecla en la build en marcha",
+          "Captura, registro y datos de la build adjuntos",
+          "Plugins para Godot, Unity y Unreal"
+        ]
+      },
+      "whiteboard": {
+        "title": "Pizarra",
+        "description": "Todo tu proyecto en una pizarra. Escribe objetivos e ideas a mano; el progreso, los plazos, la hoja de ruta y las tareas se rellenan solos desde el proyecto.",
+        "bullets": [
+          "Objetivos, listas y bocetos",
+          "El progreso y los plazos se actualizan solos",
+          "Todas las tareas de tu tablero"
         ]
       },
       "aiTaskApi": {
@@ -1710,7 +1729,7 @@
     "emptyTitle": "Aún no hay actividad",
     "emptyDescription": "Los cambios en este proyecto aparecerán aquí en cuanto ocurran.",
     "someone": "Alguien",
-    "action": "{action, select, project_created {Proyecto creado} project_updated {Proyecto actualizado} project_archived {Proyecto archivado} project_deleted {Proyecto eliminado} project_exported {Proyecto exportado} project_imported {Proyecto importado} task_created {Tarea creada} task_updated {Tarea actualizada} task_deleted {Tarea eliminada} task_status_changed {Estado de la tarea cambiado} task_ai_started {La IA inició la tarea} task_ai_commented {La IA añadió un comentario} task_ai_status_changed {La IA cambió el estado} task_ai_completed {La IA completó la tarea} phase_created {Fase creada} phase_updated {Fase actualizada} phase_deleted {Fase eliminada} decision_created {Decisión creada} decision_updated {Decisión actualizada} decision_approved {Decisión aprobada} decision_rejected {Decisión rechazada} relation_created {Relación creada} relation_deleted {Relación eliminada} source_created {Fuente añadida} source_updated {Fuente actualizada} memory_created {Memoria creada} memory_updated {Memoria actualizada} memory_verified {Memoria verificada} file_uploaded {Archivo subido} file_deleted {Archivo eliminado} github_repo_connected {Repositorio de GitHub conectado} github_repo_disconnected {Repositorio de GitHub desconectado} github_file_committed {Archivo confirmado en GitHub} member_added {Miembro añadido} member_removed {Miembro eliminado} member_role_changed {Rol del miembro cambiado} invite_sent {Invitación enviada} invite_accepted {Invitación aceptada} invite_rejected {Invitación rechazada} ai_account_created {Cuenta de IA creada} ai_account_disabled {Cuenta de IA desactivada} tasks_imported {Tareas importadas} module_builder_attempt {Intento del creador de módulos con IA} module_code_saved {Código del módulo guardado} other {Actividad}}",
+    "action": "{action, select, project_created {Proyecto creado} project_updated {Proyecto actualizado} project_archived {Proyecto archivado} project_deleted {Proyecto eliminado} project_exported {Proyecto exportado} project_imported {Proyecto importado} task_created {Tarea creada} task_updated {Tarea actualizada} task_deleted {Tarea eliminada} task_status_changed {Estado de la tarea cambiado} task_ai_started {La IA inició la tarea} task_ai_commented {La IA añadió un comentario} task_ai_status_changed {La IA cambió el estado} task_ai_completed {La IA completó la tarea} phase_created {Fase creada} phase_updated {Fase actualizada} phase_deleted {Fase eliminada} decision_created {Decisión creada} decision_updated {Decisión actualizada} decision_approved {Decisión aprobada} decision_rejected {Decisión rechazada} relation_created {Relación creada} relation_deleted {Relación eliminada} source_created {Fuente añadida} source_updated {Fuente actualizada} memory_created {Memoria creada} memory_updated {Memoria actualizada} memory_verified {Memoria verificada} file_uploaded {Archivo subido} file_deleted {Archivo eliminado} github_repo_connected {Repositorio de GitHub conectado} github_repo_disconnected {Repositorio de GitHub desconectado} github_file_committed {Archivo confirmado en GitHub} member_added {Miembro añadido} member_removed {Miembro eliminado} member_role_changed {Rol del miembro cambiado} invite_sent {Invitación enviada} invite_accepted {Invitación aceptada} invite_rejected {Invitación rechazada} ai_account_created {Cuenta de IA creada} ai_account_disabled {Cuenta de IA desactivada} tasks_imported {Tareas importadas} module_builder_attempt {Intento del creador de módulos con IA} module_code_saved {Código del módulo guardado} tasks_bulk_updated {Varias tareas modificadas} tasks_import_undone {Importación de tareas deshecha} task_attachment_uploaded {Archivo adjunto subido} task_attachment_deleted {Archivo adjunto eliminado} reference_added {Imagen añadida al moodboard} reference_deleted {Imagen eliminada del moodboard} other {Actividad}}",
     "moduleBuilderLog": "{stage} · {outcome} · {requestId}"
   },
   "files": {

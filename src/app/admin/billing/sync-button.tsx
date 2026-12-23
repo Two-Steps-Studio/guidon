@@ -17,7 +17,7 @@ export function SyncPricesButton({ disabled }: { disabled: boolean }) {
         disabled={disabled || pending}
         onClick={() => startTransition(async () => setResult(await syncPricesFromStripe()))}
       >
-        {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />}
+        {pending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" aria-hidden="true" />}
         {t("pricesApply")}
       </Button>
       {result?.error && (

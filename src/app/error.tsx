@@ -42,7 +42,7 @@ export default function GlobalError({
             {error.message || t("defaultMessage")}
           </p>
           <Button onClick={reset}>
-            <RotateCcw className="h-4 w-4 mr-2" />
+            <RotateCcw className="h-4 w-4" />
             {t("retry")}
           </Button>
         </CardContent>

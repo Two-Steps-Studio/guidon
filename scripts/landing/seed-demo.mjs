@@ -54,7 +54,7 @@ try {
   );
   const [project] = await q(
     `INSERT INTO public.projects (organization_id, name, description, color, project_type)
-     VALUES ($1, 'Emberfall', 'Roguelite deckbuilder about a lighthouse keeper holding back the dark.', '#e05d2b', 'game')
+     VALUES ($1, 'Emberfall', 'Roguelite deckbuilder about a lighthouse keeper holding back the dark.', NULL, 'game')
      RETURNING id`,
     [org.id]
   );
@@ -147,7 +147,7 @@ try {
     ["Steam Deck performance profile", "backlog", "medium", ["performance", "steam-deck"], 25, null],
     ["Polish translation - UI strings", "todo", "low", ["localisation"], 30, null],
     ["Night 6-8 difficulty curve", "backlog", "high", ["balance"], 14, null],
-    ["Crash report: null light source on restart", "ai_working", "high", ["bug"], 3, null],
+    ["Crash report: null light source on restart", "in_progress", "high", ["bug"], 3, null],
     ["Store page capsule art", "done", "medium", ["marketing", "art"], -10, null],
   ];
   const taskIds = [];
@@ -226,20 +226,20 @@ try {
   }
   // actor_label: activity by teammates and an AI agent, without real accounts.
   const minutes = (n) => new Date(Date.now() - n * 60_000).toISOString();
-  for (const [project, actor, action, entity, ago] of [
-    ["Emberfall", "Maya Chen", "task_status_changed", "task", 12],
-    ["Companion App", "Claude (AI)", "task_ai_completed", "task", 40],
-    ["Emberfall", "Jonas Weber", "decision_approved", "decision", 120],
-    ["Studio Website", null, "task_created", "task", 180],
-    ["Emberfall", "Maya Chen", "file_uploaded", "file", 300],
-    ["Companion App", "Priya Patel", "task_updated", "task", 420],
-    ["Emberfall", "Claude (AI)", "task_ai_commented", "task", 540],
-    ["Studio Website", "Jonas Weber", "phase_created", "phase", 1500],
+  for (const [project, actor, action, entity, ago, title] of [
+    ["Emberfall", "Maya Chen", "task_status_changed", "task", 12, "Lighthouse beam upgrade tooltip"],
+    ["Companion App", "Claude (AI)", "task_ai_completed", "task", 40, "Draft patch notes for 0.4"],
+    ["Emberfall", "Jonas Weber", "decision_approved", "decision", 120, "Cut online co-op from 1.0"],
+    ["Studio Website", null, "task_created", "task", 180, "Devlog #14: lighting rework"],
+    ["Emberfall", "Maya Chen", "file_uploaded", "file", 300, "tide-cards-v3.png"],
+    ["Companion App", "Priya Patel", "task_updated", "task", 420, "Build planner: share link"],
+    ["Emberfall", "Claude (AI)", "task_ai_commented", "task", 540, "Night 6-8 difficulty curve"],
+    ["Studio Website", "Jonas Weber", "phase_created", "phase", 1500, "Press kit"],
   ]) {
     await q(
-      `INSERT INTO public.activity_logs (project_id, user_id, actor_label, action, entity_type, created_at)
-       VALUES ($1,$2,$3,$4,$5,$6)`,
-      [projectIds[project], userId, actor, action, entity, minutes(ago)]
+      `INSERT INTO public.activity_logs (project_id, user_id, actor_label, action, entity_type, created_at, details)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [projectIds[project], userId, actor, action, entity, minutes(ago), { title }]
     );
   }
 

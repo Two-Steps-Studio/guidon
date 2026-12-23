@@ -47,7 +47,7 @@ export function ContextTabs({
   ];
 
   return (
-    <div className="container mx-auto p-6 max-w-7xl">
+    <div className="container mx-auto max-w-7xl px-6 py-8">
       <div className="mb-8">
         <h1 className="text-3xl font-bold">{t("title")}</h1>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -98,7 +98,7 @@ export function ContextTabs({
                     projectId={projectId}
                     trigger={
                       <Button>
-                        <Plus className="h-4 w-4 mr-2" />
+                        <Plus className="h-4 w-4" />
                         {t("createDecision")}
                       </Button>
                     }
@@ -116,8 +116,8 @@ export function ContextTabs({
                   <Card key={decision.id}>
                     <CardHeader>
                       <div className="flex items-start justify-between gap-4">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-3 mb-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                             <CardTitle className="text-lg">{decision.title}</CardTitle>
                             <Badge className={DECISION_TYPE_COLORS[decision.decision_type]}>
                               {tCommon("decisionType", { type: decision.decision_type })}
@@ -205,7 +205,7 @@ export function ContextTabs({
                     projectId={projectId}
                     trigger={
                       <Button>
-                        <Plus className="h-4 w-4 mr-2" />
+                        <Plus className="h-4 w-4" />
                         {t("createSource")}
                       </Button>
                     }
@@ -219,8 +219,8 @@ export function ContextTabs({
                 <Card key={source.id}>
                   <CardHeader>
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-center gap-3 mb-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                           <CardTitle className="text-lg">{source.title}</CardTitle>
                           <Badge variant="outline">{tCommon("sourceType", { type: source.source_type })}</Badge>
                         </div>

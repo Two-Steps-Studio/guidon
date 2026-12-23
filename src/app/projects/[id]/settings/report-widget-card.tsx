@@ -107,7 +107,7 @@ export function ReportWidgetCard({
             />
             <p className="text-xs text-muted-foreground">{t("reportWidgetOriginsHint")}</p>
             <Button type="submit" disabled={pending}>
-              <KeyRound className="mr-2 h-4 w-4" />
+              <KeyRound className="h-4 w-4" />
               {t("reportWidgetCreateKey")}
             </Button>
           </form>

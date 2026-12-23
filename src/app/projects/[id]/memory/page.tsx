@@ -161,7 +161,7 @@ export default async function ProjectMemoryPage({
                 projectId={projectId}
                 trigger={
                   <Button>
-                    <Plus className="h-4 w-4 mr-2" />
+                    <Plus className="h-4 w-4" />
                     {t("createMemory")}
                   </Button>
                 }

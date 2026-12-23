@@ -206,7 +206,7 @@ function CorrectInsightForm({
         <Button type="submit" disabled={correctPending}>
           {correctPending ? (
             <>
-              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
               {t("saving")}
             </>
           ) : (

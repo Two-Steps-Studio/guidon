@@ -241,12 +241,12 @@ export async function appleDesignCoverage({page,context,origin,fixture,client,br
     await workGroup.click();await sidebar.getByRole('link',{name:'Task board',exact:true}).waitFor();
 
     await navigate(`${origin}/projects/${owner.projectId}/calendar`);
-    await page.getByLabel('View',{exact:true}).selectOption('month');
+    await page.getByLabel('View',{exact:true}).click();await page.getByRole('menuitem',{name:'Month',exact:true}).click();
     await page.getByRole('button',{name:/Show all tasks for/}).click();
     const dayDialog=page.getByRole('dialog',{name:/Tasks for/});
     for(const task of inserted.rows)await dayDialog.getByRole('button',{name:task.title,exact:true}).waitFor();
     await page.keyboard.press('Escape');await page.setViewportSize({width:375,height:812});
-    await page.getByLabel('View',{exact:true}).selectOption('auto');
+    await page.getByLabel('View',{exact:true}).click();await page.getByRole('menuitem',{name:'Automatic',exact:true}).click();
     for(const task of inserted.rows)await page.getByRole('region',{name:'Agenda',exact:true}).getByRole('button',{name:task.title,exact:true}).waitFor();
     await page.screenshot({path:path.join(artifacts,`${browserName}-apple-calendar.png`)});
 

@@ -53,7 +53,7 @@ export function DangerZoneCard({ projectId }: { projectId: string }) {
           <Dialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
             <DialogTrigger asChild>
               <Button variant="destructive" type="button">
-                <Trash2 className="h-4 w-4 mr-2" />
+                <Trash2 className="h-4 w-4" />
                 {t("deleteProjectButton")}
               </Button>
             </DialogTrigger>
@@ -82,7 +82,7 @@ export function DangerZoneCard({ projectId }: { projectId: string }) {
                 <Button type="button" variant="destructive" onClick={handleDelete} disabled={deleting}>
                   {deleting ? (
                     <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      <Loader2 className="h-4 w-4 animate-spin" />
                       {t("deleting")}
                     </>
                   ) : (

@@ -81,6 +81,7 @@ console.log("\n  source (web widget)");
   check("web: tagged web, not in-game", web.ok && JSON.stringify(web.value.tags) === '["bug","web"]', JSON.stringify(web.value?.tags));
   check("web: footer says website", web.ok && web.value.description.includes("Reported from the website by **ana@example.com**"));
   const game = buildReport({ title: "x" });
+  check("no body: no divider on top", game.value.description.startsWith("Reported from the game"));
   check("no source: still a game report", game.ok && game.value.tags.includes("in-game") && game.value.description.includes("Reported from the game"));
   const odd = buildReport({ title: "x", source: "<script>" });
   check("unknown source falls back to game", odd.ok && odd.value.tags.includes("in-game"));

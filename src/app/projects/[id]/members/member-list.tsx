@@ -138,11 +138,11 @@ export function MemberList({
 
   return (
     <>
-      <div className="mx-auto w-full min-w-0 max-w-3xl p-6">
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-6 py-8">
         <header className="mb-6 flex flex-wrap items-end gap-4">
           <div className="flex-1">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
+            <h1 className="text-3xl font-bold">{t("title")}</h1>
+            <p className="text-muted-foreground">
               {t("subtitle")}
               {" · "}
               <span className="tabular-nums">
@@ -215,7 +215,7 @@ export function MemberList({
                   {member.profile ? initialsFor(member.profile) : "?"}
                 </span>
 
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 grow basis-40">
                   <p className="truncate text-sm font-medium text-foreground">
                     {name}
                     {isAiAccountEmail(member.profile?.email) && (
