@@ -333,7 +333,8 @@
       "footerLegal": "Legal",
       "footerCompare": "Compare",
       "footerAllComparisons": "All comparisons",
-      "footerDescription": "Project management that keeps the why with the work."
+      "footerDescription": "Project management that keeps the why with the work.",
+      "gameReportsLink": "How in-game reports work"
     },
     "motion": {
       "example": "Illustrative workflow",
@@ -415,6 +416,24 @@
           "Drag-and-drop board per project",
           "Per-project column customization",
           "Filter and search across tasks"
+        ]
+      },
+      "gameReports": {
+        "title": "In-game bug reports",
+        "description": "Players press one key in your build and type what happened. The report lands on your board with a screenshot, the recent log and build details. Works with Godot, Unity and Unreal.",
+        "bullets": [
+          "One key in a running build",
+          "Screenshot, log and build details attached",
+          "Godot, Unity and Unreal plugins"
+        ]
+      },
+      "whiteboard": {
+        "title": "Whiteboard",
+        "description": "Your whole project on one board. Write goals and ideas by hand; progress, deadlines, roadmap and tasks fill themselves in from the project.",
+        "bullets": [
+          "Goals, checklists and sketches",
+          "Progress and deadlines update themselves",
+          "Every task from your board"
         ]
       },
       "aiTaskApi": {

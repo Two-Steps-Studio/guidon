@@ -149,7 +149,9 @@ export function buildReport(fields: {
 
   const parts: string[] = [];
   if (body) parts.push(body, "");
-  parts.push("---", `Reported from ${SOURCE_LABEL[source]}${reporter ? ` by **${cell(reporter)}**` : ""}.`);
+  // The rule divides the player's own text from the details; a one-line report has no text to divide.
+  if (parts.length > 0) parts.push("---");
+  parts.push(`Reported from ${SOURCE_LABEL[source]}${reporter ? ` by **${cell(reporter)}**` : ""}.`);
   if (metadata.value.length > 0) {
     parts.push("", "| Field | Value |", "|---|---|");
     for (const [key, value] of metadata.value) parts.push(`| ${cell(key)} | ${cell(value)} |`);

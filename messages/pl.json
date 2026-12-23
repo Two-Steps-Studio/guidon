@@ -333,7 +333,8 @@
       "footerLegal": "Informacje prawne",
       "footerCompare": "Porównania",
       "footerAllComparisons": "Wszystkie porównania",
-      "footerDescription": "Zarządzanie projektami, które zachowuje kontekst pracy."
+      "footerDescription": "Zarządzanie projektami, które zachowuje kontekst pracy.",
+      "gameReportsLink": "Jak działają zgłoszenia z gry"
     },
     "motion": {
       "example": "Przykładowy przebieg pracy",
@@ -415,6 +416,24 @@
           "Tablica przeciągnij i upuść dla każdego projektu",
           "Personalizacja kolumn dla każdego projektu",
           "Filtrowanie i wyszukiwanie w zadaniach"
+        ]
+      },
+      "gameReports": {
+        "title": "Zgłoszenia błędów z gry",
+        "description": "Gracz naciska jeden klawisz w Twojej grze i pisze, co się stało. Zgłoszenie trafia na tablicę ze zrzutem ekranu, ostatnim logiem i danymi o wersji. Działa z Godotem, Unity i Unrealem.",
+        "bullets": [
+          "Jeden klawisz w działającej grze",
+          "Zrzut ekranu, log i dane o wersji w załączniku",
+          "Wtyczki do Godota, Unity i Unreala"
+        ]
+      },
+      "whiteboard": {
+        "title": "Whiteboard",
+        "description": "Cały projekt na jednej tablicy. Cele i pomysły piszesz odręcznie, a postęp, terminy, roadmapa i zadania uzupełniają się same z projektu.",
+        "bullets": [
+          "Cele, listy i szkice",
+          "Postęp i terminy aktualizują się same",
+          "Wszystkie zadania z tablicy zadań"
         ]
       },
       "aiTaskApi": {

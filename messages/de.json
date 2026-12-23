@@ -333,7 +333,8 @@
       "footerLegal": "Rechtliches",
       "footerCompare": "Vergleiche",
       "footerAllComparisons": "Alle Vergleiche",
-      "footerDescription": "Projektmanagement, das das Warum bei der Arbeit hält."
+      "footerDescription": "Projektmanagement, das das Warum bei der Arbeit hält.",
+      "gameReportsLink": "So funktionieren Berichte aus dem Spiel"
     },
     "heroTitle": "Jede Aufgabe übernehmen, ohne nachzufragen.",
     "heroSubtitle": "Plant, verteilt und erledigt Aufgaben gemeinsam - Entscheidungen und Verlauf jeder Aufgabe liegen direkt daneben. Wenn du Hilfe willst, verbinde Claude, ChatGPT, Cursor, Codex oder jede MCP-App: Sie arbeitet mit denselben Aufgaben, und du prüfst, was sie tut.",
@@ -404,6 +405,24 @@
           "Drag-and-Drop-Board pro Projekt",
           "Spaltenanpassung pro Projekt",
           "Aufgaben filtern und durchsuchen"
+        ]
+      },
+      "gameReports": {
+        "title": "Fehlerberichte aus dem Spiel",
+        "description": "Spieler drücken in deinem Build eine Taste und schreiben, was passiert ist. Der Bericht landet mit Screenshot, aktuellem Log und Build-Details auf deinem Board. Für Godot, Unity und Unreal.",
+        "bullets": [
+          "Eine Taste im laufenden Build",
+          "Screenshot, Log und Build-Details im Anhang",
+          "Plugins für Godot, Unity und Unreal"
+        ]
+      },
+      "whiteboard": {
+        "title": "Whiteboard",
+        "description": "Dein ganzes Projekt auf einem Board. Ziele und Ideen schreibst du von Hand; Fortschritt, Termine, Roadmap und Aufgaben füllen sich aus dem Projekt von selbst.",
+        "bullets": [
+          "Ziele, Checklisten und Skizzen",
+          "Fortschritt und Termine aktualisieren sich selbst",
+          "Alle Aufgaben aus deinem Board"
         ]
       },
       "aiTaskApi": {

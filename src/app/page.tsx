@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowRight, Bot, Check, CheckSquare, Code2, Cpu, FileText, BookOpen, Brain, GitBranch, Github, Globe, MessageSquare, Users, type LucideIcon } from "lucide-react";
+import { ArrowRight, Bot, Bug, Check, CheckSquare, Code2, Cpu, FileText, BookOpen, Brain, GitBranch, Github, Globe, MessageSquare, Presentation, Users, type LucideIcon } from "lucide-react";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { isBillingConfigured } from "@/lib/billing/stripe";
 import { PricingSection } from "./pricing-section";
@@ -22,7 +22,7 @@ import { CtaLink } from "@/components/landing/cta-link";
 
 interface FeatureSection {
   icon: LucideIcon;
-  key: "taskBoard" | "aiTaskApi" | "decisions" | "knowledgeBase" | "memoryContext" | "roadmap";
+  key: "taskBoard" | "gameReports" | "whiteboard" | "aiTaskApi" | "decisions" | "knowledgeBase" | "memoryContext" | "roadmap";
 }
 
 // Mirrors the in-app nav (src/components/layout/app-sidebar.tsx) so a visitor
@@ -32,6 +32,8 @@ interface FeatureSection {
 // what a team uses every day, then what an AI app adds.
 const FEATURE_SECTIONS: FeatureSection[] = [
   { icon: CheckSquare, key: "taskBoard" },
+  { icon: Bug, key: "gameReports" },
+  { icon: Presentation, key: "whiteboard" },
   { icon: FileText, key: "decisions" },
   { icon: BookOpen, key: "knowledgeBase" },
   { icon: Brain, key: "memoryContext" },
@@ -160,11 +162,11 @@ export default async function Home() {
                 <p>{t("features.taskBoard.description")}</p>
                 <ul>{(t.raw("features.taskBoard.bullets") as string[]).map(item=><li key={item}><Check size={14} aria-hidden />{item}</li>)}</ul>
               </div>
-              <div className={styles.featureImage}>{["light","dark"].map(theme=><Image key={theme} src={`/landing/taskBoard-${theme}.webp`} alt={t("features.taskBoard.title")} width={1600} height={1000} sizes="(min-width: 960px) 650px, 100vw" className={theme==="light"?"dark:hidden":"hidden dark:block"}/>)}</div>
+              <div className={styles.featureImage}>{["light","dark"].map(theme=><Image key={theme} src={`/landing/board-${theme}.webp`} alt={t("features.taskBoard.title")} width={1600} height={1000} sizes="(min-width: 960px) 650px, 100vw" className={theme==="light"?"dark:hidden":"hidden dark:block"}/>)}</div>
             </div>
             <RevealGroup className={styles.featureGrid}>
-              {(["decisions","knowledgeBase"] as const).map(key=><article key={key} className={styles.featureCard}>
-                <div className={styles.featureCopy}><h3>{t(`features.${key}.title`)}</h3><p>{t(`features.${key}.description`)}</p></div>
+              {(["gameReports","whiteboard","decisions","knowledgeBase"] as const).map(key=><article key={key} className={styles.featureCard}>
+                <div className={styles.featureCopy}><h3>{t(`features.${key}.title`)}</h3><p>{t(`features.${key}.description`)}</p>{key==="gameReports"&&<Link href="/for/game-bug-reports" className={styles.textLink}>{d("gameReportsLink")}<ArrowRight size={16} aria-hidden/></Link>}</div>
                 <div className={styles.featureImage}>{["light","dark"].map(theme=><Image key={theme} src={`/landing/${key}-${theme}.webp`} alt={t(`features.${key}.title`)} width={1600} height={1000} sizes="(min-width: 768px) 540px, 100vw" className={theme==="light"?"dark:hidden":"hidden dark:block"}/>)}</div>
               </article>)}
             </RevealGroup>

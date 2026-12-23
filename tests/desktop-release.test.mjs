@@ -20,6 +20,10 @@ check("drafts, pre-releases and other tags are skipped", () => {
   ]);
   assert.equal(result.version, "1.0.0");
 });
+check("the highest version wins, whatever order GitHub lists them in", () => {
+  const result = pickDesktopDownloads(["1.0.9", "1.0.10", "1.0.8"].map((v) => release(`desktop-v${v}`, { assets: [asset(`Guidon Desktop_${v}_x64-setup.exe`)] })));
+  assert.equal(result.version, "1.0.10");
+});
 check("every installer kind is found, signatures and latest.json are not", () => {
   const result = pickDesktopDownloads([release("desktop-v1.0.0", { assets: [
     "Guidon Desktop_1.0.0_x64-setup.exe", "Guidon Desktop_1.0.0_x64-setup.exe.sig", "Guidon Desktop_1.0.0_x64_en-US.msi",

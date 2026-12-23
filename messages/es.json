@@ -333,7 +333,8 @@
       "footerLegal": "Legal",
       "footerCompare": "Comparativas",
       "footerAllComparisons": "Todas las comparativas",
-      "footerDescription": "Gestión de proyectos que mantiene el porqué junto al trabajo."
+      "footerDescription": "Gestión de proyectos que mantiene el porqué junto al trabajo.",
+      "gameReportsLink": "Cómo funcionan los informes desde el juego"
     },
     "heroTitle": "Toma cualquier tarea sin tener que preguntar.",
     "heroSubtitle": "Planificad, asignad y terminad tareas juntos, con las decisiones y el historial de cada una justo al lado. Cuando quieras ayuda, conecta Claude, ChatGPT, Cursor, Codex o cualquier app MCP: trabaja con las mismas tareas y tú revisas lo que hace.",
@@ -404,6 +405,24 @@
           "Tablero de arrastrar y soltar por proyecto",
           "Personalización de columnas por proyecto",
           "Filtra y busca entre las tareas"
+        ]
+      },
+      "gameReports": {
+        "title": "Informes de errores desde el juego",
+        "description": "Los jugadores pulsan una tecla en tu build y escriben qué ha pasado. El informe llega a tu tablero con una captura, el registro reciente y los datos de la build. Funciona con Godot, Unity y Unreal.",
+        "bullets": [
+          "Una tecla en la build en marcha",
+          "Captura, registro y datos de la build adjuntos",
+          "Plugins para Godot, Unity y Unreal"
+        ]
+      },
+      "whiteboard": {
+        "title": "Pizarra",
+        "description": "Todo tu proyecto en una pizarra. Escribe objetivos e ideas a mano; el progreso, los plazos, la hoja de ruta y las tareas se rellenan solos desde el proyecto.",
+        "bullets": [
+          "Objetivos, listas y bocetos",
+          "El progreso y los plazos se actualizan solos",
+          "Todas las tareas de tu tablero"
         ]
       },
       "aiTaskApi": {

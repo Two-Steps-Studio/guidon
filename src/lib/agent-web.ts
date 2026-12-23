@@ -112,6 +112,8 @@ export interface LandingMessages {
 /** Same order as FEATURE_SECTIONS in src/app/page.tsx. */
 export const LANDING_FEATURE_KEYS = [
   "taskBoard",
+  "gameReports",
+  "whiteboard",
   "decisions",
   "knowledgeBase",
   "memoryContext",
