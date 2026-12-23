@@ -19,32 +19,8 @@ import { Badge } from "@/components/ui/badge";
 import { STATUS_CONFIG as DECISION_STATUS_CONFIG } from "@/app/projects/[id]/decisions/decision-config";
 import type { TaskCardMember } from "@/components/work/task-card";
 import type { TaskWhyContext, TaskWhyRelatedItem } from "@/lib/context/task-why";
-import type { ContextEntityType, DecisionStatus } from "@/types/context";
-
-/**
- * Where each linked item lives, so the panel leads to the original instead of
- * a copy. List pages give each card an id of `<type>-<uuid>`; the browser
- * scrolls to it and :target highlights it.
- */
-function hrefFor(projectId: string, type: ContextEntityType, id: string): string {
-  const base = `/projects/${projectId}`;
-  switch (type) {
-    case "decision":
-      return `${base}/decisions#decision-${id}`;
-    case "source":
-      return `${base}/knowledge#source-${id}`;
-    case "memory":
-      return `${base}/memory#memory-${id}`;
-    case "phase":
-      return `${base}/roadmap#phase-${id}`;
-    case "task":
-      return `${base}/work?openTask=${id}`;
-    case "file":
-      return `${base}/files`;
-    case "project":
-      return `/projects/${id}`;
-  }
-}
+import { contextItemHref } from "@/lib/context/context-item-href";
+import type { DecisionStatus } from "@/types/context";
 
 /**
  * A link to the original. Links to a card on a list page are plain anchors:
@@ -111,7 +87,7 @@ function RelatedItemRow({
           {item.missing ? (
             <p className="mt-1 text-sm italic text-muted-foreground">{item.title}</p>
           ) : (
-            <OriginLink href={hrefFor(projectId, item.entityType, item.entityId)}>{item.title}</OriginLink>
+            <OriginLink href={contextItemHref(projectId, item.entityType, item.entityId)}>{item.title}</OriginLink>
           )}
           {item.unconfirmedAi && (
             <p className="mt-1 flex items-center gap-1 text-xs text-warning">
@@ -187,7 +163,7 @@ export function TaskWhyPanel({
                   {tCommon("decisionStatus", { status: decision.status })}
                 </Badge>
               </div>
-              <OriginLink href={hrefFor(projectId, "decision", decision.id)}>{decision.title}</OriginLink>
+              <OriginLink href={contextItemHref(projectId, "decision", decision.id)}>{decision.title}</OriginLink>
               {decision.description && (
                 <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{decision.description}</p>
               )}

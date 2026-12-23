@@ -139,6 +139,12 @@ function remember<T extends { id: string }>(items: T[], saved: Map<string, strin
 
 function WhiteboardFlow({ projectId }: { projectId: string }) {
   const { screenToFlowPosition, fitView } = useReactFlow();
+  /** Shows the top of the board: a long Done column would shrink everything to dots. */
+  const showTop = useCallback((all: Node[]) => {
+    const top = Math.min(...all.map((node) => node.position.y));
+    // Once React Flow has measured the new nodes.
+    setTimeout(() => fitView({ padding: 0.1, nodes: all.filter((node) => node.position.y < top + OPENING_HEIGHT) }), 50);
+  }, [fitView]);
   const t = useTranslations("whiteboard");
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -248,9 +254,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         setNodes(initialNodes);
         setEdges(initialEdges);
         setBoard({ id: loaded.boardId, canEdit: loaded.canEdit, ai: loaded.ai, projectName: loaded.projectName });
-        // Open on the top of the board: a long Done column would shrink everything to dots.
-        const top = Math.min(...initialNodes.map((node) => node.position.y));
-        setTimeout(() => fitView({ padding: 0.1, nodes: initialNodes.filter((node) => node.position.y < top + OPENING_HEIGHT) }), 50);
+        showTop(initialNodes);
       })
       .catch((e) => {
         if (cancelled) return;
@@ -352,7 +356,9 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         branches: [t("templateBranchIdeas"), t("templateBranchTeam"), t("templateBranchRelease")],
       },
     });
-    setNodes((nds) => [...nds, ...template.elements.map((el) => toNode(el, true))]);
+    const added = template.elements.map((el) => toNode(el, true));
+    setNodes((nds) => [...nds, ...added]);
+    showTop([...nodes, ...added]);
     setEdges((eds) => [
       ...eds,
       ...template.edges.map((edge) => ({
@@ -364,7 +370,7 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         type: "default",
       })),
     ]);
-  }, [board, setNodes, setEdges, t, toNode]);
+  }, [board, nodes, setNodes, setEdges, showTop, t, toNode]);
 
   /**
    * Podwójne kliknięcie po pustym tle tworzy karteczkę bezpośrednio pod
@@ -505,11 +511,11 @@ function WhiteboardFlow({ projectId }: { projectId: string }) {
         minZoom={0.1}
       >
         <Background variant={BackgroundVariant.Dots} gap={24} size={1} className="opacity-60" />
-        {/* Phones: zoom buttons at the top (Gido and the AI button own the bottom corners), no minimap. */}
-        <Controls className="max-sm:!bottom-auto max-sm:!top-12 [&_button]:!border-border [&_button]:!bg-background [&_button]:!fill-foreground [&_button:hover]:!bg-accent" />
+        {/* Zoom buttons at the top: Gido and the toolbar own the bottom edge. Phones: below the hint, no minimap. */}
+        <Controls position="top-left" className="max-sm:!top-12 [&_button]:!border-border [&_button]:!bg-background [&_button]:!fill-foreground [&_button:hover]:!bg-accent" />
         <MiniMap
           pannable
-          className="!bottom-16 !rounded-lg !border !border-border !bg-background max-sm:!hidden"
+          className="!bottom-16 !rounded-lg !border !border-border !bg-background max-xl:!hidden"
         />
       </ReactFlow>
 
