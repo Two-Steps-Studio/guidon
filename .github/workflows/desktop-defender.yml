@@ -11,7 +11,7 @@ permissions:
 jobs:
   scan:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - name: Scan
         shell: pwsh
@@ -26,7 +26,7 @@ jobs:
           Get-MpComputerStatus | Select-Object AMRunningMode, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion | Format-List
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
           & $mp -ValidateMapsConnection
-          foreach ($v in "1.0.9", "1.0.13") {
+          foreach ($v in "1.0.14", "1.0.13") {
             $dir = "C:\scan\$v"; New-Item -ItemType Directory -Force $dir | Out-Null
             gh release download "desktop-v$v" -R $env:GITHUB_REPOSITORY -p "*x64-setup.exe" -D $dir
             $setup = (Get-ChildItem "$dir\*.exe").FullName
@@ -35,10 +35,8 @@ jobs:
             foreach ($f in $setup, "$dir\x\desktop.exe") {
               Write-Host "=== $f"; & $mp -Scan -ScanType 3 -File $f -DisableRemediation; Write-Host "exit $LASTEXITCODE"
             }
-            Start-Process $setup -ArgumentList "/S" -Wait -ErrorAction Continue
-            $app = "$env:LOCALAPPDATA\Guidon Desktop\desktop.exe"
-            Write-Host "installed: $(Test-Path $app)"
-            $p = Start-Process $app -PassThru -ErrorAction Continue; Start-Sleep 25
+            $app = "$dir\x\desktop.exe"
+            $p = Start-Process $app -PassThru -ErrorAction Continue; Start-Sleep 20
             Write-Host "running: $($p -and -not $p.HasExited); file still there: $(Test-Path $app)"
             Get-Process desktop, guidon-node -ErrorAction SilentlyContinue | Stop-Process -Force
           }
