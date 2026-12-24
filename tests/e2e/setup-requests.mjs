@@ -24,8 +24,10 @@ export async function setupRequestCoverage({ page, context, origin, fixture, cli
     await context.clearCookies(); await page.goto(`${origin}/auth/login`); await page.waitForLoadState("networkidle");
     await page.locator("#email").fill(address); await page.locator("#password").fill(fixture.password);
     await page.locator('button[type="submit"]').click();
-    // A new account goes on from /dashboard to /start; leaving in between aborts the next goto (Firefox).
+    // A new account goes on from /dashboard to /start; leaving in between aborts the next goto.
     await page.waitForURL((url) => url.pathname === landing); await page.getByRole("heading", { level: 1 }).waitFor();
+    // WebKit can still be finishing that redirect after the heading shows.
+    await page.waitForLoadState("networkidle");
   };
   try {
     assert.equal((await api({ action: "create_project", name })).status, 400, "Without an organization the agent is told to name one");

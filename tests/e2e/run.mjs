@@ -55,6 +55,9 @@ const accessibilityMode=process.argv.includes("--accessibility-audit");
 const mobileMode=process.argv.includes("--mobile-audit");
 const includeAccessibility=process.argv.includes("--with-accessibility");
 const onlyBrowser=process.argv.find(arg=>arg.startsWith("--browser="))?.slice("--browser=".length);
+// --part=1|2 runs half of the full pass (CI splits Chromium over two jobs); without it, all of it.
+const part=Number(process.argv.find(arg=>arg.startsWith("--part="))?.slice("--part=".length)??0);
+assert.ok([0,1,2].includes(part),"--part must be 1 or 2");
 const runId=randomBytes(6).toString("hex");
 const artifacts=path.join(root,"output/e2e",runId);
 await mkdir(artifacts,{recursive:true});
@@ -223,57 +226,61 @@ try{
         const {designAudit}=await import("./design-audit.mjs");
         await designAudit({page,context,origin,fixture,browserName:name,artifacts});
       }else{
-      await releaseSmoke({page,context,origin,fixture});
-      await authenticationCoverage({page,context,origin,fixture,browserName:name,invalidSessions});
-      if(name==="chromium") {
-        const { searchDiagnosticsCoverage } = await import("./search-diagnostics.mjs");
-        await searchDiagnosticsCoverage({page,origin,fixture,client,browserName:name,artifacts});
-        await page.goto(origin+"/dashboard");
+      if(part!==2){
+        await releaseSmoke({page,context,origin,fixture});
+        await authenticationCoverage({page,context,origin,fixture,browserName:name,invalidSessions});
+        if(name==="chromium") {
+          const { searchDiagnosticsCoverage } = await import("./search-diagnostics.mjs");
+          await searchDiagnosticsCoverage({page,origin,fixture,client,browserName:name,artifacts});
+          await page.goto(origin+"/dashboard");
+        }
+        await onboardingCoverage({page,context,origin,fixture,client,browserName:name});
+        await setupRequestCoverage({page,context,origin,fixture,client,browserName:name});
+        await agentClaimCoverage({page,context,origin,fixture,client,connectionString,browserName:name,artifacts});
+        await feedbackCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        await boardLayoutCoverage({page,origin,fixture,client,browserName:name,artifacts});
+        if(name==="chromium")await uiPolishCoverage({page,context,origin,fixture,client,artifacts});
+        if(name==="chromium") {
+          const {taskQueueCoverage}=await import("./task-queue.mjs");
+          await taskQueueCoverage({page,context,origin,fixture,client,browserName:name,artifacts,storagePath:environment.STORAGE_PATH,authSecret:environment.AUTH_SECRET});
+          await page.goto(origin+"/auth/logout");
+          await page.waitForURL(url=>url.pathname==="/");
+        }
+        if(name==="chromium")await auditFollowupCoverage({page,origin,fixture,client,artifacts});
+        assert.equal((await client.query("SELECT 1 FROM auth.users WHERE email=$1",[`weak-${name}@guidon.example.test`])).rowCount,0,"Rejected signup must not create a database user");
+        assert.equal((await client.query("SELECT 1 FROM auth.users WHERE email=$1",[`signup-${name}@guidon.example.test`])).rowCount,1,"Real signup must create exactly one user");
       }
-      await onboardingCoverage({page,context,origin,fixture,client,browserName:name});
-      await setupRequestCoverage({page,context,origin,fixture,client,browserName:name});
-      await agentClaimCoverage({page,context,origin,fixture,client,connectionString,browserName:name,artifacts});
-      await feedbackCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      await boardLayoutCoverage({page,origin,fixture,client,browserName:name,artifacts});
-      if(name==="chromium")await uiPolishCoverage({page,context,origin,fixture,client,artifacts});
-      if(name==="chromium") {
-        const {taskQueueCoverage}=await import("./task-queue.mjs");
-        await taskQueueCoverage({page,context,origin,fixture,client,browserName:name,artifacts,storagePath:environment.STORAGE_PATH,authSecret:environment.AUTH_SECRET});
-        await page.goto(origin+"/auth/logout");
-        await page.waitForURL(url=>url.pathname==="/");
+      if(part!==1){
+        await projectModuleCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        await projectSectionCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        // Registry rules are server-side; one browser keeps the run inside its time budget.
+        if(name==="chromium")await marketplaceCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        if(name==="chromium")await moduleAutomationCoverage({page,context,origin,fixture,client,browserName:name});
+        if(name==="chromium")await smartLinkingCoverage({page,context,origin,fixture,client,browserName:name,webhookSecret:environment.GITHUB_APP_WEBHOOK_SECRET});
+        // The whole agent loop over MCP, webhook and dialog; server-side rules, one browser.
+        if(name==="chromium")await agentLoopCoverage({page,context,origin,fixture,client,browserName:name,webhookSecret:environment.GITHUB_APP_WEBHOOK_SECRET});
+        // Worker/iframe isolation is the browser's, so this one runs everywhere.
+        await moduleSandboxCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        await taskEditingCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        // Offline and lost responses differ per browser engine, so all three run it.
+        await writeSafetyCoverage({context,origin,fixture,client,browserName:name,artifacts});
+        // The setting and what it hides are server-side; one browser covers it.
+        if(name==="chromium")await hideAiCoverage({context,origin,fixture,client,browserName:name,artifacts});
+        await quickAddCoverage({context,origin,fixture,client,browserName:name,artifacts});
+        await calendarEditingCoverage({page,context,origin,fixture,client,browserName:name});
+        await connectedAppsCoverage({page,context,origin,fixture,client,browserName:name});
+        // Key status and starter tasks are server-side; one browser covers the dialog.
+        if(name==="chromium")await agentOnboardingCoverage({page,context,origin,fixture,client,browserName:name});
+        await aiChatBoundaryCoverage({page,context,origin,fixture,client});
+        const {appleDesignCoverage}=await import("./apple-design.mjs");
+        await appleDesignCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
+        if(includeAccessibility){
+          const {accessibilityCoverage}=await import("./accessibility.mjs");
+          await accessibilityCoverage({page,context,origin,fixture,browserName:name,artifacts});
+        }
       }
-      if(name==="chromium")await auditFollowupCoverage({page,origin,fixture,client,artifacts});
-      await projectModuleCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      await projectSectionCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      // Registry rules are server-side; one browser keeps the run inside its time budget.
-      if(name==="chromium")await marketplaceCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      if(name==="chromium")await moduleAutomationCoverage({page,context,origin,fixture,client,browserName:name});
-      if(name==="chromium")await smartLinkingCoverage({page,context,origin,fixture,client,browserName:name,webhookSecret:environment.GITHUB_APP_WEBHOOK_SECRET});
-      // The whole agent loop over MCP, webhook and dialog; server-side rules, one browser.
-      if(name==="chromium")await agentLoopCoverage({page,context,origin,fixture,client,browserName:name,webhookSecret:environment.GITHUB_APP_WEBHOOK_SECRET});
-      // Worker/iframe isolation is the browser's, so this one runs everywhere.
-      await moduleSandboxCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      await taskEditingCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      // Offline and lost responses differ per browser engine, so all three run it.
-      await writeSafetyCoverage({context,origin,fixture,client,browserName:name,artifacts});
-      // The setting and what it hides are server-side; one browser covers it.
-      if(name==="chromium")await hideAiCoverage({context,origin,fixture,client,browserName:name,artifacts});
-      await quickAddCoverage({context,origin,fixture,client,browserName:name,artifacts});
-      await calendarEditingCoverage({page,context,origin,fixture,client,browserName:name});
-      await connectedAppsCoverage({page,context,origin,fixture,client,browserName:name});
-      // Key status and starter tasks are server-side; one browser covers the dialog.
-      if(name==="chromium")await agentOnboardingCoverage({page,context,origin,fixture,client,browserName:name});
-      await aiChatBoundaryCoverage({page,context,origin,fixture,client});
-      const {appleDesignCoverage}=await import("./apple-design.mjs");
-      await appleDesignCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
-      if(includeAccessibility){
-        const {accessibilityCoverage}=await import("./accessibility.mjs");
-        await accessibilityCoverage({page,context,origin,fixture,browserName:name,artifacts});
       }
-      assert.equal((await client.query("SELECT 1 FROM auth.users WHERE email=$1",[`weak-${name}@guidon.example.test`])).rowCount,0,"Rejected signup must not create a database user");
-      assert.equal((await client.query("SELECT 1 FROM auth.users WHERE email=$1",[`signup-${name}@guidon.example.test`])).rowCount,1,"Real signup must create exactly one user");
-      }
-      results.push({browser:name,outcome:designAuditMode?"evidence-collected":"passed",durationMs:Date.now()-started,blockedOrigins:[...new Set(blocked)]});console.log(`${designAuditMode?"collected":"pass"} ${name}`);
+      results.push({browser:name,...(part?{part}:{}),outcome:designAuditMode?"evidence-collected":"passed",durationMs:Date.now()-started,blockedOrigins:[...new Set(blocked)]});console.log(`${designAuditMode?"collected":"pass"} ${name}`);
     }
     catch(error){await page.screenshot({path:path.join(artifacts,`${name}-failed.png`),fullPage:true});results.push({browser:name,outcome:"failed",error:error.message,durationMs:Date.now()-started});throw error;}
     finally{await context.tracing.stop({path:path.join(artifacts,`${name}-trace.zip`)});await context.close();await browser.close();await writeFile(path.join(artifacts,"app.log"),appLog);}

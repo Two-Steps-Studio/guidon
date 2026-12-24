@@ -47,7 +47,6 @@ jobs:
             [ -n "${!name}" ] || missing+=("NEXT_PUBLIC_$name")
           done
           if [ ${#missing[@]} -eq 3 ]; then
-            echo "::notice::Image not built: set the repository variables from docs/truenas-app.md to turn it on."
             echo "build=false" >> "$GITHUB_OUTPUT"
           elif [ ${#missing[@]} -gt 0 ]; then
             echo "::error::Repository variables not set: ${missing[*]} (docs/truenas-app.md)"
@@ -55,6 +54,10 @@ jobs:
           else
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
+      # The studio's pipeline panel shows this step's name.
+      - name: "Not set up: add the repository variables from docs/truenas-app.md"
+        if: steps.config.outputs.build == 'false'
+        run: echo "::notice::Image not built."
       - if: steps.config.outputs.build == 'true'
         uses: docker/setup-buildx-action@v3
       - if: steps.config.outputs.build == 'true'
