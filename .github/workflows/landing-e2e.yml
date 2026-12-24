@@ -28,6 +28,10 @@ jobs:
   landing:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,11 +43,12 @@ jobs:
       - run: npm ci
       - uses: ./.github/actions/playwright
         timeout-minutes: 15
-      - run: npm run test:billing
-      - run: node tests/e2e/run.mjs --landing
+      - if: matrix.browser == 'chromium'
+        run: npm run test:billing
+      - run: node tests/e2e/run.mjs --landing --browser=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: landing-evidence
+          name: landing-evidence-${{ matrix.browser }}
           path: output/e2e/
           retention-days: 7
