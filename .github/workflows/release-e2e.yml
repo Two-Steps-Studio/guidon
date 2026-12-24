@@ -50,6 +50,7 @@ jobs:
       - run: npm ci
       - run: node tests/e2e/npm-command.test.mjs
       - run: npx playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 5
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run test:dependencies
       - run: npm run test:package
@@ -142,6 +143,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 5
       - run: node tests/e2e/npm-command.test.mjs
       - run: node tests/e2e/run.mjs --accessibility-audit
       - uses: actions/upload-artifact@v4
@@ -165,6 +167,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 5
       - run: node tests/e2e/npm-command.test.mjs
       - run: node tests/e2e/run.mjs --mobile-audit
       - uses: actions/upload-artifact@v4
@@ -190,6 +193,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 5
       - run: node tests/e2e/run.mjs --write-safety
       - uses: actions/upload-artifact@v4
         if: always()
@@ -217,6 +221,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium firefox webkit
+        timeout-minutes: 5
       - run: node tests/e2e/run.mjs --browser=${{ matrix.browser }}
       - uses: actions/upload-artifact@v4
         if: always()
