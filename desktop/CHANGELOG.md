@@ -23,6 +23,7 @@ version being released into the GitHub Release and the updater's
   plans, in the same morning review as your game.
 - **Simpler start.** Shorter tour, quieter sidebar, no walls of zeros in a
   new project.
+- **No more black strip.** The background stays whole while you scroll.
 
 ## 1.0.13
 
