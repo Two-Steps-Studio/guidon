@@ -374,6 +374,7 @@ func _build_column(column_info: Dictionary) -> Control:
 	add.text = "+"
 	_p.style_button(add, "ghost")
 	add.tooltip_text = "Create a task in this column"
+	add.mouse_filter = Control.MOUSE_FILTER_PASS
 	add.pressed.connect(func():
 		adding_in_status = "" if adding_in_status == status else status
 		_schedule_rebuild())
@@ -381,6 +382,7 @@ func _build_column(column_info: Dictionary) -> Control:
 	var divider := ColorRect.new()
 	divider.color = _p.c("border")
 	divider.custom_minimum_size.y = 1
+	divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	outer.add_child(divider)
 	var body_margin := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
@@ -396,6 +398,7 @@ func _build_column(column_info: Dictionary) -> Control:
 		var field := LineEdit.new()
 		_p.style_input(field)
 		field.placeholder_text = "Task title, Enter to create"
+		field.mouse_filter = Control.MOUSE_FILTER_PASS
 		field.text_submitted.connect(func(text):
 			if text.strip_edges() != "":
 				adding_in_status = ""
@@ -427,6 +430,7 @@ func _build_card(task: Dictionary) -> Control:
 	card.hover_style = _p.box("card_hover", "primary" if selected else "border_hover", 8, 12)
 	card.add_theme_stylebox_override("panel", card.normal_style)
 	card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	card.mouse_filter = Control.MOUSE_FILTER_PASS  # a card dropped on this one lands in the column
 
 	var body := VBoxContainer.new()
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE

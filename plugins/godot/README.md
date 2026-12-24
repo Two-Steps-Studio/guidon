@@ -132,6 +132,11 @@ Run in **Godot 4.3** against a real local Guidon instance
   real browser login (a scripted browser clicked Authorize), custom
   columns, click-to-open, drag-and-drop with real mouse events, create,
   subtasks, comments, edit and save, date validation, delete and log out.
+- **Dropping anywhere in a column** (fixed later): in the 4.3 editor under
+  Xvfb with real X11 mouse input and a mock API, a card dropped on another
+  card (title, dot, description, tag, footer, padding), the header, **+**, the
+  divider, the new-task field or empty space moved to that column, with the
+  column outlined; clicking a card still opened it.
 - **Moodboard** (added later): parses and loads with the panel in the
   editor (checked with the 2.0 merge); showing real images in Godot hasn't
   been run yet.
