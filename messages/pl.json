@@ -243,7 +243,8 @@
     "desktopUpdates": "Sprawdź aktualizacje",
     "sidebarLabel": "Nawigacja główna",
     "agentMessages": "Wiadomości",
-    "today": "Poranny przegląd"
+    "today": "Poranny przegląd",
+    "desktopAi": "Twoje własne AI"
   },
   "commandPalette": {
     "noResultsHint": "Spróbuj pełnego tytułu lub ID zadania albo sprawdź wybrany projekt.",
@@ -3583,6 +3584,34 @@
         "version": "Wersja",
         "icon_slug": "Ikona"
       }
+    }
+  },
+  "desktopAi": {
+    "title": "Twoje własne AI",
+    "subtitle": "Używaj w czacie, na tablicy, w etykietach i wnioskach Guidona planu AI, za który już płacisz. Bez klucza API.",
+    "explain": "Zaloguj się kontem ChatGPT, a AI w Guidonie będzie działać na Twoim planie. Wlicza się to do Twojego zużycia w ChatGPT.",
+    "connect": "Kontynuuj z ChatGPT",
+    "waiting": "Dokończ logowanie w przeglądarce. Ta strona odświeży się sama.",
+    "usingPlan": "Używasz swojego planu ChatGPT.",
+    "usingPlanAs": "Używasz planu ChatGPT konta {email}.",
+    "manageUsage": "Zarządzaj zużyciem",
+    "model": "Model",
+    "chooseModel": "Wybierz model",
+    "disconnect": "Wyloguj",
+    "offline": "Nie można teraz połączyć się z ChatGPT. Spróbuj ponownie, gdy będziesz online.",
+    "notRevoked": "Wylogowano na tym komputerze, ale nie udało się powiadomić OpenAI. Możesz odłączyć Guidona w ustawieniach ChatGPT.",
+    "privacy": "Twoje logowanie zostaje na tym komputerze. Gdy używasz AI, potrzebna treść projektu idzie stąd prosto do OpenAI.",
+    "browserDone": "Zalogowano. Możesz zamknąć tę kartę i wrócić do Guidona.",
+    "errors": {
+      "expired": "Ten link logowania już nie działa. Wróć do Guidona i spróbuj ponownie.",
+      "denied": "Nie wyrażono zgody, więc nic nie zostało połączone.",
+      "failed": "Logowanie się nie udało. Wróć do Guidona i spróbuj ponownie.",
+      "no_plan": "Zalogowano, ale bez zgody na używanie planu ChatGPT. Spróbuj ponownie i zezwól na to."
+    },
+    "failures": {
+      "chatgpt_limit": "Limit Twojego planu ChatGPT się skończył. Spróbuj później albo sprawdź zużycie w ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT wylogował ten komputer. Zaloguj się ponownie z menu konta, w „Twoje własne AI”.",
+      "chatgpt_not_eligible": "To konto ChatGPT nie może używać swojego planu w innych aplikacjach."
     }
   }
 }

@@ -243,7 +243,8 @@
     "desktopUpdates": "Buscar actualizaciones",
     "sidebarLabel": "Navegación principal",
     "agentMessages": "Mensajes",
-    "today": "Repaso de la mañana"
+    "today": "Repaso de la mañana",
+    "desktopAi": "Tu propia IA"
   },
   "commandPalette": {
     "noResultsHint": "Prueba el título completo o el ID de la tarea y comprueba el proyecto seleccionado.",
@@ -3538,6 +3539,34 @@
         "version": "Versión",
         "icon_slug": "Icono"
       }
+    }
+  },
+  "desktopAi": {
+    "title": "Tu propia IA",
+    "subtitle": "Usa el plan de IA que ya pagas en el chat, la pizarra, las etiquetas y las ideas de Guidon. Sin clave API.",
+    "explain": "Inicia sesión con tu cuenta de ChatGPT y la IA de Guidon funcionará con tu plan. Cuenta para tu uso de ChatGPT.",
+    "connect": "Continuar con ChatGPT",
+    "waiting": "Termina de iniciar sesión en el navegador. Esta página se actualiza sola.",
+    "usingPlan": "Usando tu plan de ChatGPT.",
+    "usingPlanAs": "Usando el plan de ChatGPT de {email}.",
+    "manageUsage": "Gestionar uso",
+    "model": "Modelo",
+    "chooseModel": "Elige un modelo",
+    "disconnect": "Cerrar sesión",
+    "offline": "No se puede conectar con ChatGPT ahora. Inténtalo de nuevo cuando tengas conexión.",
+    "notRevoked": "Se cerró la sesión en este ordenador, pero no se pudo avisar a OpenAI. Puedes desconectar Guidon en los ajustes de ChatGPT.",
+    "privacy": "Tu sesión se queda en este ordenador. Cuando usas la IA, el contenido necesario del proyecto va de aquí directamente a OpenAI.",
+    "browserDone": "Sesión iniciada. Puedes cerrar esta pestaña y volver a Guidon.",
+    "errors": {
+      "expired": "Este enlace ya no es válido. Vuelve a Guidon e inténtalo de nuevo.",
+      "denied": "No diste permiso, así que no se conectó nada.",
+      "failed": "No se pudo iniciar sesión. Vuelve a Guidon e inténtalo de nuevo.",
+      "no_plan": "Sesión iniciada, pero Guidon no tiene permiso para usar tu plan de ChatGPT. Inténtalo de nuevo y permítelo."
+    },
+    "failures": {
+      "chatgpt_limit": "Has alcanzado el límite de uso de tu plan de ChatGPT. Inténtalo más tarde o revisa tu uso en ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT cerró la sesión en este ordenador. Vuelve a entrar desde el menú de tu cuenta, en «Tu propia IA».",
+      "chatgpt_not_eligible": "Esta cuenta de ChatGPT no puede usar su plan en otras aplicaciones."
     }
   }
 }

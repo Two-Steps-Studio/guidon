@@ -28,6 +28,8 @@
 import "server-only";
 
 export type AIProviderName =
+  /** The person's own ChatGPT plan, only on Guidon Desktop's local server (chatgpt/session.ts) - never set by AI_PROVIDER. */
+  | "chatgpt"
   | "anthropic"
   | "openai"
   | "openrouter"
@@ -141,7 +143,9 @@ export function requireModel(providerName: AIProviderName): string {
 // FACTORY
 // ============================================
 
-const VALID_PROVIDER_NAMES: readonly AIProviderName[] = [
+type EnvProviderName = Exclude<AIProviderName, "chatgpt">;
+
+const VALID_PROVIDER_NAMES: readonly EnvProviderName[] = [
   "anthropic",
   "openai",
   "openrouter",
@@ -162,13 +166,13 @@ const VALID_PROVIDER_NAMES: readonly AIProviderName[] = [
  * silently assume a local daemon that may not even be running. The
  * operator opts in explicitly by setting AI_PROVIDER.
  */
-export function resolveProviderName(): AIProviderName | null {
+export function resolveProviderName(): EnvProviderName | null {
   const configured = process.env.AI_PROVIDER?.trim().toLowerCase();
 
   if (!configured) return null;
 
   if ((VALID_PROVIDER_NAMES as readonly string[]).includes(configured)) {
-    return configured as AIProviderName;
+    return configured as EnvProviderName;
   }
 
   throw new Error(

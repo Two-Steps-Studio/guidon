@@ -17,6 +17,8 @@ version being released into the GitHub Release and the updater's
   only after you approve exactly what it will be.
 - **Tidy up a whole project.** One command for your agent goes through
   everything and proposes one plan. You untick what should stay, approve, done.
+- **Your ChatGPT plan in Guidon.** Working offline or on this computer? Sign in
+  with ChatGPT and the AI runs on the plan you already pay for, no API key.
 - **Personal life template.** A plain list and calendar for school, home and
   plans, in the same morning review as your game.
 - **Simpler start.** Shorter tour, quieter sidebar, no walls of zeros in a

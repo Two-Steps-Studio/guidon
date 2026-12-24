@@ -243,7 +243,8 @@
     "desktopUpdates": "Nach Updates suchen",
     "sidebarLabel": "Hauptnavigation",
     "agentMessages": "Nachrichten",
-    "today": "Morgenüberblick"
+    "today": "Morgenüberblick",
+    "desktopAi": "Deine eigene KI"
   },
   "commandPalette": {
     "noResultsHint": "Versuche den vollständigen Aufgabentitel oder die Aufgaben-ID und prüfe das ausgewählte Projekt.",
@@ -3538,6 +3539,34 @@
         "version": "Version",
         "icon_slug": "Symbol"
       }
+    }
+  },
+  "desktopAi": {
+    "title": "Deine eigene KI",
+    "subtitle": "Nutze den KI-Tarif, den du schon bezahlst, in Guidons Chat, Whiteboard, Labels und Erkenntnissen. Ohne API-Schlüssel.",
+    "explain": "Melde dich mit deinem ChatGPT-Konto an, dann läuft Guidons KI über deinen Tarif. Das zählt zu deiner ChatGPT-Nutzung.",
+    "connect": "Weiter mit ChatGPT",
+    "waiting": "Schließe die Anmeldung im Browser ab. Diese Seite aktualisiert sich von selbst.",
+    "usingPlan": "Dein ChatGPT-Tarif wird genutzt.",
+    "usingPlanAs": "Der ChatGPT-Tarif von {email} wird genutzt.",
+    "manageUsage": "Nutzung verwalten",
+    "model": "Modell",
+    "chooseModel": "Modell wählen",
+    "disconnect": "Abmelden",
+    "offline": "ChatGPT ist gerade nicht erreichbar. Versuche es online noch einmal.",
+    "notRevoked": "Auf diesem Computer abgemeldet, aber OpenAI war nicht erreichbar. Du kannst Guidon in den ChatGPT-Einstellungen trennen.",
+    "privacy": "Deine Anmeldung bleibt auf diesem Computer. Wenn du KI nutzt, gehen die nötigen Projektinhalte von hier direkt an OpenAI.",
+    "browserDone": "Du bist angemeldet. Du kannst diesen Tab schließen und zu Guidon zurückkehren.",
+    "errors": {
+      "expired": "Dieser Anmeldelink ist nicht mehr gültig. Geh zurück zu Guidon und versuche es erneut.",
+      "denied": "Du hast den Zugriff nicht erlaubt, deshalb wurde nichts verbunden.",
+      "failed": "Die Anmeldung hat nicht geklappt. Geh zurück zu Guidon und versuche es erneut.",
+      "no_plan": "Du bist angemeldet, aber Guidon darf deinen ChatGPT-Tarif nicht nutzen. Versuche es erneut und erlaube es."
+    },
+    "failures": {
+      "chatgpt_limit": "Das Nutzungslimit deines ChatGPT-Tarifs ist erreicht. Versuche es später oder prüfe deine Nutzung in ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT hat diesen Computer abgemeldet. Melde dich im Kontomenü unter „Deine eigene KI“ neu an.",
+      "chatgpt_not_eligible": "Dieses ChatGPT-Konto kann seinen Tarif nicht in anderen Apps nutzen."
     }
   }
 }

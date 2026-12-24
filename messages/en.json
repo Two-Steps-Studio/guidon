@@ -243,7 +243,8 @@
     "desktopUpdates": "Check for updates",
     "sidebarLabel": "Main navigation",
     "agentMessages": "Messages",
-    "today": "Morning review"
+    "today": "Morning review",
+    "desktopAi": "Your own AI"
   },
   "commandPalette": {
     "noResultsHint": "Try a full task title or task ID, or check the selected project.",
@@ -3583,6 +3584,34 @@
         "version": "Version",
         "icon_slug": "Icon"
       }
+    }
+  },
+  "desktopAi": {
+    "title": "Your own AI",
+    "subtitle": "Use the AI plan you already pay for in Guidon's chat, whiteboard, labels and insights. No API key.",
+    "explain": "Sign in with your ChatGPT account and Guidon's AI runs on your plan. It counts toward your ChatGPT usage.",
+    "connect": "Continue with ChatGPT",
+    "waiting": "Finish signing in in your browser. This page updates by itself.",
+    "usingPlan": "Using your ChatGPT plan.",
+    "usingPlanAs": "Using the ChatGPT plan of {email}.",
+    "manageUsage": "Manage usage",
+    "model": "Model",
+    "chooseModel": "Choose a model",
+    "disconnect": "Sign out",
+    "offline": "ChatGPT can't be reached right now. Try again when you're online.",
+    "notRevoked": "Signed out on this computer, but OpenAI could not be told. You can disconnect Guidon in ChatGPT's settings.",
+    "privacy": "Your sign-in stays on this computer. When you use AI, the project content it needs goes from here straight to OpenAI.",
+    "browserDone": "You're signed in. You can close this tab and go back to Guidon.",
+    "errors": {
+      "expired": "This sign-in link is no longer valid. Go back to Guidon and try again.",
+      "denied": "You didn't allow access, so nothing was connected.",
+      "failed": "Signing in didn't work. Go back to Guidon and try again.",
+      "no_plan": "You're signed in, but Guidon wasn't allowed to use your ChatGPT plan. Try again and allow it."
+    },
+    "failures": {
+      "chatgpt_limit": "Your ChatGPT plan's usage limit is reached. Try again later or check your usage in ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT signed this computer out. Sign in again from your account menu, under Your own AI.",
+      "chatgpt_not_eligible": "This ChatGPT account can't use its plan in other apps."
     }
   }
 }

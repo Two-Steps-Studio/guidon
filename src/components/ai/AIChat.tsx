@@ -11,6 +11,8 @@ import { Gido } from "@/components/companion/gido";
 import { cn } from "@/lib/utils";
 import { BOARD_COLUMNS } from "@/lib/work/task-board";
 import { newBrowserUuid } from "@/lib/work/task-drafts";
+import { isChatGptConnected } from "@/app/desktop/ai/actions";
+import { USAGE_URL } from "@/lib/ai/chatgpt/chatgpt-core";
 import { registerAiChat } from "./ai-chat-opener";
 
 interface FoundTask {
@@ -31,6 +33,8 @@ interface Message {
 
 export function AIChat({ projectId }: { projectId: string }) {
   const t = useTranslations("aiChat");
+  const tPlan = useTranslations("desktopAi");
+  const [ownPlan, setOwnPlan] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -51,6 +55,10 @@ export function AIChat({ projectId }: { projectId: string }) {
       }),
     []
   );
+  // Only Guidon Desktop's local server can run on the person's own ChatGPT plan; OpenAI asks to say so here.
+  useEffect(() => {
+    if (isOpen && document.documentElement.hasAttribute("data-desktop-local")) isChatGptConnected().then(setOwnPlan, () => {});
+  }, [isOpen]);
   function changeOpen(open: boolean) {
     if (!open) activeRequest.current?.abort();
     setIsOpen(open);
@@ -88,7 +96,12 @@ export function AIChat({ projectId }: { projectId: string }) {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "AI request failed");
+      if (!res.ok) {
+        // Limit reached, signed out: only the person can fix these, so say which it is.
+        const own = `failures.${data.code as "chatgpt_limit"}` as const;
+        setMessages((prev) => [...prev, { role: "assistant", content: tPlan.has(own) ? tPlan(own) : t("errorGeneric") }]);
+        return;
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -264,6 +277,11 @@ export function AIChat({ projectId }: { projectId: string }) {
                 <Send className="h-4 w-4" />
               </Button>}
             </form>
+            {ownPlan && (
+              <p className="mt-2 text-xs text-muted-foreground">
+                {tPlan("usingPlan")} <a href={USAGE_URL} target="_blank" rel="noreferrer" className="text-primary underline-offset-4 hover:underline">{tPlan("manageUsage")}</a>
+              </p>
+            )}
           </div>
         </SheetContent>
       </Sheet>
