@@ -1,0 +1,20 @@
+# One pull request a month per folder with the minor and patch updates
+# together; a major version comes on its own. CI has to pass on each.
+# mobile/ is left out: Expo sets the versions there (npx expo install --fix).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directories: [/, /discord-bot, /desktop, /plugins/vscode]
+    schedule: { interval: monthly }
+    groups:
+      npm: { update-types: [minor, patch] }
+  - package-ecosystem: cargo
+    directory: /desktop/src-tauri
+    schedule: { interval: monthly }
+    groups:
+      cargo: { update-types: [minor, patch] }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
