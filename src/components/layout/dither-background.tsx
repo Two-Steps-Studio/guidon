@@ -82,7 +82,9 @@ export function DitherBackground() {
   if (!isLandingPage && style === "solid") return null;
   return (
     <div data-app-background aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 min-h-lvh overflow-hidden"
-      style={isLandingPage ? { top: "-12rem", bottom: "-12rem" } : undefined}>
+      // The no-op filter gives the background its own surface. Without it Chromium skips what the opaque
+      // sticky header covers in the wrong place after a scroll, leaving a header-high black strip.
+      style={{ filter: "opacity(1)", ...(isLandingPage && { top: "-12rem", bottom: "-12rem" }) }}>
       <div ref={patternRef} data-background-pattern className={isLandingPage ? "absolute inset-0" : "absolute -inset-8"}>
       <Dither
         waveColor={WAVE_COLOR[theme]}

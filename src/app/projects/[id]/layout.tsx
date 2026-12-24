@@ -3,9 +3,12 @@ import { showAi } from "@/lib/data/ai-preference";
 import { canWriteProject, requireProjectAccess, getSwitchableProjects } from "@/lib/data/project-access";
 import { getCurrentUser } from "@/lib/data/current-user";
 import { AppShell } from "@/components/layout/app-shell";
+import { AgentPresence } from "@/components/work/agent-presence";
 import { AIChat } from "@/components/ai/AIChat";
 import { getProjectModuleLinks } from "@/lib/data/project-module-navigation";
 import { showCustomModuleNavigation } from "@/lib/data/custom-module-navigation";
+import { dataClient } from "@/lib/data-client";
+import { hasSomeoneToWriteTo } from "@/lib/data/agent-messages";
 import { approvalSummary } from "@/lib/data/agent-approvals";
 
 export async function generateMetadata({
@@ -36,10 +39,12 @@ export default async function ProjectLayout({
   // alongside it instead of after - getSwitchableProjects still has to wait,
   // since it needs access.project.organization_id.
   const [access, user] = await Promise.all([requireProjectAccess(id), getCurrentUser()]);
-  const [switchableProjects, moduleLinks, approvals] = await Promise.all([
+  const [ai, switchableProjects, moduleLinks, approvals, talks] = await Promise.all([
+    showAi(access.userId, access.project.ai_enabled),
     getSwitchableProjects(access.project.organization_id),
     showCustomModuleNavigation() ? getProjectModuleLinks(access.userId, id) : [],
     approvalSummary(access.userId, id),
+    hasSomeoneToWriteTo(dataClient(access.userId), id),
   ]);
 
   return (
@@ -52,9 +57,11 @@ export default async function ProjectLayout({
       disabledModules={access.project.disabled_modules}
       moduleLinks={moduleLinks}
       approvals={approvals}
+      showMessages={ai && talks}
     >
       {children}
-      {canWriteProject(access.role) && (await showAi(access.userId, access.project.ai_enabled)) && <AIChat projectId={id} />}
+      {ai && <AgentPresence projectId={id} />}
+      {canWriteProject(access.role) && ai && <AIChat projectId={id} />}
     </AppShell>
   );
 }

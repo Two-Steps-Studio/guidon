@@ -196,11 +196,8 @@ const GRANT_COLUMNS = "id, client_id, user_id, client_name, scopes, resource, re
 /** A fresh one-hour access token (an API key row) and a rotated refresh token for the grant. */
 async function issueTokens(grant: GrantRow, scopes: string[]): Promise<TokenResponse> {
   const db = serviceDataClient();
-  // Access tokens of this grant that have run out are of no use to anyone.
-  await db.from("api_keys").delete().eq("oauth_grant_id", grant.id).lt("expires_at", nowIso());
-
   const accessToken = generateApiKey();
-  const { error: keyError } = await db.from("api_keys").insert({
+  const { data: key, error: keyError } = await db.from<{ id: string }>("api_keys").insert({
     user_id: grant.user_id,
     name: `${grant.client_name} (OAuth)`.slice(0, 100),
     key_prefix: keyPrefix(accessToken),
@@ -210,8 +207,14 @@ async function issueTokens(grant: GrantRow, scopes: string[]): Promise<TokenResp
     bot_label: grant.client_name.slice(0, 60),
     oauth_grant_id: grant.id,
     expires_at: new Date(Date.now() + ACCESS_TOKEN_TTL_SECONDS * 1000).toISOString(),
-  });
-  if (keyError) throw new Error(`Could not issue the access token: ${keyError.message}`);
+  }).select("id").single();
+  if (keyError || !key) throw new Error(`Could not issue the access token: ${keyError?.message}`);
+
+  // The new token goes on with the tasks its predecessors claimed (task_claims
+  // goes with its key), then the ones that have run out are of no use to anyone.
+  const { data: earlier } = await db.from<{ id: string }>("api_keys").select("id").eq("oauth_grant_id", grant.id).neq("id", key.id);
+  if (earlier.length) await db.from("task_claims").update({ holder_key_id: key.id }).in("holder_key_id", earlier.map((row) => row.id));
+  await db.from("api_keys").delete().eq("oauth_grant_id", grant.id).lt("expires_at", nowIso());
 
   const refreshToken = newRefreshToken();
   const { error: refreshError } = await db.from("oauth_refresh_tokens").insert({

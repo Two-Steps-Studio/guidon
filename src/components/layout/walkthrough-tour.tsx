@@ -98,15 +98,9 @@ const POPOVER_WIDTH = 340;
 
 type StepKey =
   | "dashboard"
-  | "myTasks"
-  | "projects"
   | "board"
   | "newTask"
   | "agent"
-  | "decisions"
-  | "memory"
-  | "files"
-  | "organizations"
   | "search"
   | "replay";
 
@@ -125,15 +119,9 @@ const navLink = (href: string) => `a[data-sidebar="menu-button"][href="${href}"]
 
 const STEPS: TourStep[] = [
   { key: "dashboard", path: "/dashboard", selector: () => navLink("/dashboard"), inSidebar: true },
-  { key: "myTasks", path: "/my-tasks", selector: () => navLink("/my-tasks"), inSidebar: true },
-  { key: "projects", path: "/projects", selector: () => navLink("/projects"), inSidebar: true },
   { key: "board", path: (p) => `/projects/${p}/work`, selector: () => '[data-tour="board"]', needsProject: true },
   { key: "newTask", path: (p) => `/projects/${p}/work`, selector: () => '[data-tour="new-task"]', needsProject: true },
   { key: "agent", path: (p) => `/projects/${p}/work`, selector: () => '[data-tour="connect-agent"]', needsProject: true },
-  { key: "decisions", path: (p) => `/projects/${p}/decisions`, selector: (p) => navLink(`/projects/${p}/decisions`), needsProject: true, inSidebar: true },
-  { key: "memory", path: (p) => `/projects/${p}/memory`, selector: (p) => navLink(`/projects/${p}/memory`), needsProject: true, inSidebar: true },
-  { key: "files", path: (p) => `/projects/${p}/files`, selector: (p) => navLink(`/projects/${p}/files`), needsProject: true, inSidebar: true },
-  { key: "organizations", path: "/organizations", selector: () => navLink("/organizations"), inSidebar: true },
   { key: "search", path: null, selector: () => '[data-tour="command"]' },
   { key: "replay", path: null, selector: () => '[data-tour="walkthrough"]', inSidebar: true },
 ];

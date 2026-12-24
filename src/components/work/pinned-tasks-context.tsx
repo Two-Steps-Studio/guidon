@@ -15,6 +15,8 @@ interface PinnedTasksValue {
   tasks: PinnedTask[];
   isPinned: (taskId: string) => boolean;
   toggle: (task: { id: string; title: string; project_id: string }) => Promise<void>;
+  /** Takes over a list the server just answered (the morning review pins several at once). */
+  adopt: (tasks: PinnedTask[]) => void;
 }
 
 const PinnedTasksContext = createContext<PinnedTasksValue | null>(null);
@@ -41,7 +43,7 @@ export function PinnedTasksProvider({ initial, children }: { initial: PinnedTask
     [tasks, t]
   );
 
-  const value = useMemo(() => ({ tasks, isPinned, toggle }), [tasks, isPinned, toggle]);
+  const value = useMemo(() => ({ tasks, isPinned, toggle, adopt: setTasks }), [tasks, isPinned, toggle]);
   return <PinnedTasksContext.Provider value={value}>{children}</PinnedTasksContext.Provider>;
 }
 

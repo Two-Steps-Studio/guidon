@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import {
+  Bot,
   Cloud,
   ChevronsUpDown,
   Download,
@@ -158,6 +159,12 @@ export function AccountMenu({ user, currentTheme }: AccountMenuProps) {
                 <Link href="/desktop/cloud">
                   <Cloud />
                   {t("desktopCloud")}
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild className="hidden [html[data-desktop-local]_&]:flex">
+                <Link href="/desktop/ai">
+                  <Bot />
+                  {t("desktopAi")}
                 </Link>
               </DropdownMenuItem>
               {DESKTOP_ACTIONS.map(({ action, labelKey, icon: Icon }) => (

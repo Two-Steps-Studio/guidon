@@ -1,3 +1,5 @@
+import { SETUP_ACTIONS, SETUP_NAME_MAX, SETUP_PROJECT_TYPES, SETUP_TEXT_MAX } from "@/lib/work/setup-requests-core";
+import { ORGANIZE_FIELDS, ORGANIZE_MAX, ORGANIZE_TYPES } from "@/lib/work/organize-core";
 import { z } from "zod";
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/work/task-board";
 import { SUPPORT_EMAIL } from "@/lib/project-links";
@@ -263,6 +265,7 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
       { name: "Projects", description: "Projects the key's user belongs to, their board columns and moodboard." },
       { name: "Tasks", description: "Board cards: read, create, edit, claim, move and complete." },
       { name: "Comments", description: "Task comments." },
+      { name: "Messages", description: "Who is at work, and messages between members and their agents." },
       { name: "Attempts", description: "What was tried on a task and how it went, so later work learns from it." },
       { name: "Reports", description: "Bug reports from shipped games and websites." },
       { name: "Project knowledge", description: "Everything around the board: decisions, knowledge sources, roadmap phases, project memory and the tech stack." },
@@ -278,6 +281,98 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
           description: "Alphabetical by name.",
           parameters: [{ name: "limit", in: "query", required: false, description: "At most this many projects.", schema: { type: "integer", minimum: 1, maximum: 1000, default: 1000 } }],
         }),
+      },
+      "/organizations": {
+        get: op("listOrganizations", "List the organizations the key's user belongs to", "tasks:read", ok("Organizations", wrap("organizations", { type: "array", items: { type: "object" } })), { tags: ["Projects"] }),
+      },
+      "/setup-requests": {
+        get: op("listSetupRequests", "The key's user's setup requests, newest first", "tasks:read", ok("Requests", wrap("requests", { type: "array", items: { type: "object" } })), { tags: ["Projects"] }),
+        post: op(
+          "requestSetup",
+          "Ask the key's user to create or set up a project or organization",
+          "tasks:write",
+          ok("The pending request (201 when new, 200 when the same one was already waiting)", {
+            type: "object",
+            properties: { request: { type: "object" }, created: { type: "boolean" } },
+            required: ["request", "created"],
+          }),
+          {
+            tags: ["Projects"],
+            description:
+              "Nothing is created or changed until the person approves it in Guidon; it then runs as them, within their plan's limits. An approved request carries the new ids in result. Requests expire after 7 days.",
+            requestBody: {
+              required: true,
+              content: json(
+                body(
+                  {
+                    action: z.enum(SETUP_ACTIONS),
+                    name: z.string().max(SETUP_NAME_MAX).optional(),
+                    description: z.string().max(SETUP_TEXT_MAX).optional(),
+                    project_type: z.enum(SETUP_PROJECT_TYPES).optional(),
+                    template: z.string().optional(),
+                    organization_id: z.string().optional(),
+                    new_organization: z.string().max(SETUP_NAME_MAX).optional(),
+                    project_id: z.string().optional(),
+                    hidden_sections: z.array(z.string()).optional(),
+                    reason: z.string().max(SETUP_TEXT_MAX).optional(),
+                  },
+                  ["action"]
+                )
+              ),
+            },
+          }
+        ),
+      },
+      "/projects/{projectId}/organize": {
+        parameters: [projectIdParam],
+        get: op("readWholeProject", "The whole project as Markdown to tidy up from: what looks messy, then every item with its id", "tasks:read", { "200": { description: "One page", content: { "text/markdown": { schema: { type: "string" } } } } }, {
+          tags: ["Projects"],
+          description: "Everything beyond tasks also needs project:read.",
+          parameters: [{ name: "page", in: "query", schema: { type: "integer", minimum: 1 } }],
+        }),
+        post: op(
+          "askToOrganize",
+          "Ask the key's user to approve one plan of changes across the project",
+          "tasks:write",
+          ok("The pending request (201 when new, 200 when the same one was already waiting)", {
+            type: "object",
+            properties: { request: { type: "object" }, created: { type: "boolean" } },
+            required: ["request", "created"],
+          }),
+          {
+            tags: ["Projects"],
+            description:
+              "Nothing changes until the person approves it in Guidon, where they can leave out any change; it then runs as them. " +
+              `Each change has exactly one of set, duplicate_of (tasks) or delete (not tasks, files or references). Fields per type - ${ORGANIZE_FIELDS}. ` +
+              "Changes beyond tasks also need project:write. The outcome is in GET /setup-requests.",
+            requestBody: {
+              required: true,
+              content: json({
+                type: "object",
+                required: ["changes"],
+                properties: {
+                  reason: { type: "string", maxLength: 2000 },
+                  changes: {
+                    type: "array",
+                    minItems: 1,
+                    maxItems: ORGANIZE_MAX,
+                    items: {
+                      type: "object",
+                      required: ["type", "id"],
+                      properties: {
+                        type: { type: "string", enum: ORGANIZE_TYPES },
+                        id: { type: "string", format: "uuid" },
+                        set: { type: "object" },
+                        duplicate_of: { type: "string", format: "uuid" },
+                        delete: { type: "boolean" },
+                      },
+                    },
+                  },
+                },
+              }),
+            },
+          }
+        ),
       },
       "/projects/{projectId}/tasks": {
         parameters: [projectIdParam],
@@ -485,6 +580,35 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
         post: op("recordAttempt", "Record an attempt (including failed and partial ones)", "attempts:write", ok("The attempt", wrap("attempt", ref("Attempt"))), {
           tags: ["Attempts"],
           requestBody: { required: true, content: json(body(recordAttemptFields)) },
+        }),
+      },
+      "/projects/{projectId}/team": {
+        parameters: [projectIdParam],
+        get: op("listTeam", "Members, and the AI agents at work now with the task each is on", "tasks:read", ok("The team", {
+          type: "object",
+          properties: { members: { type: "array", items: { type: "object" } }, agents: { type: "array", items: { type: "object" } } },
+          required: ["members", "agents"],
+        }), { tags: ["Messages"] }),
+      },
+      "/projects/{projectId}/messages": {
+        parameters: [projectIdParam],
+        get: op("readMessages", "Messages between members and their agents, newest first; marks them read for the calling app", "tasks:read", ok("Messages", wrap("messages", { type: "array", items: { type: "object" } })), {
+          tags: ["Messages"],
+          parameters: [
+            { name: "unread", in: "query", required: false, description: "`true`: only the ones this app hasn't read.", schema: { type: "boolean" } },
+            { name: "limit", in: "query", required: false, schema: { type: "integer", minimum: 1, maximum: 100, default: 30 } },
+          ],
+        }),
+        post: op("sendMessage", "Write to everyone's agents in the project, or to one member and their agents", "comments:write", { "201": ok("The message", wrap("message", { type: "object" }))["200"] }, {
+          tags: ["Messages"],
+          requestBody: {
+            required: true,
+            content: json(body({
+              message: z.string().min(1).max(4000),
+              to: z.string().optional().describe("A member's name, email or id; left out: everyone."),
+              task_id: z.string().optional(),
+            }, ["message"])),
+          },
         }),
       },
       "/tasks/{taskId}/approval-requests": {

@@ -15,6 +15,8 @@ import {
   type RateLimitStatus,
 } from "./api-route-core";
 import { RATE_LIMIT_WINDOW_SECONDS } from "./rate-limit";
+import { recordAgentPresence, waitingMessages } from "./agent-presence";
+import type { ApiKeyIdentity } from "./api-key-auth";
 import { ipRateLimit } from "@/lib/ip-rate-limit";
 
 /**
@@ -36,6 +38,7 @@ import { ipRateLimit } from "@/lib/ip-rate-limit";
 
 interface RequestNotes {
   rate?: RateLimitStatus;
+  identity?: ApiKeyIdentity;
 }
 
 const notes = new AsyncLocalStorage<RequestNotes>();
@@ -45,6 +48,15 @@ export function noteRateLimit(status: RateLimitStatus): void {
   const store = notes.getStore();
   if (store) store.rate = status;
 }
+
+/** Called by guardApiRequest once the key may do what it asked. */
+export function noteIdentity(identity: ApiKeyIdentity): void {
+  const store = notes.getStore();
+  if (store) store.identity = identity;
+}
+
+/** Tells an agent that teammates' agents wrote to it; the MCP endpoint turns it into a line of text (dispatch.ts). */
+export const UNREAD_MESSAGES_HEADER = "X-Guidon-Unread-Messages";
 
 const DOCS_URL = `${SITE_URL}/developers#errors`;
 
@@ -70,7 +82,12 @@ export function apiRoute<C>(handler: Handler<C>): (request: NextRequest, context
       const response = await withIdempotency(request, (forwarded) => handler(forwarded, context));
       // No key got as far as the per-key limit (401, bad id): the caller's
       // address has a window of its own, so every answer carries the headers.
-      const rate = notes.getStore()?.rate ?? anonymousRate(request);
+      const { rate = anonymousRate(request), identity } = notes.getStore() ?? {};
+      if (identity && response.ok) {
+        const waiting = waitingMessages(identity.apiKeyId);
+        if (waiting) response.headers.set(UNREAD_MESSAGES_HEADER, `${waiting.unread}; project=${waiting.projectId}`);
+        recordAgentPresence(identity, request.method, request.nextUrl.pathname);
+      }
       return finish(response, rate);
     });
 }

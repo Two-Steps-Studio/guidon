@@ -1,6 +1,7 @@
 import "server-only";
 
 import { activeAIProviderName, getAIProvider, type AIProvider } from "@/lib/ai/provider";
+import { accessToken, chatGptConnection } from "@/lib/ai/chatgpt/session";
 import {
   getOrgAiSettingsSafe,
   getOrgAiSettingsWithKey,
@@ -28,7 +29,8 @@ async function buildFromOrgConfig(settings: OrgAiSettingsWithKey): Promise<AIPro
 }
 
 /**
- * Resolves the AI provider to use for a given organization: its own
+ * Resolves the AI provider to use for a given organization: on Guidon
+ * Desktop's local server the ChatGPT plan this person connected, else its own
  * configured provider/model/key if it has one (organization_ai_settings),
  * otherwise the instance-wide env-based provider, otherwise null (AI not
  * available at all).
@@ -37,6 +39,12 @@ export async function resolveAIProvider(
   organizationId: string,
   userId: string
 ): Promise<AIProvider | null> {
+  const own = await chatGptConnection(userId);
+  if (own?.model) {
+    const { ChatGptProvider } = await import("@/lib/ai/providers/chatgpt");
+    return new ChatGptProvider(own.model, accessToken);
+  }
+
   const orgSettings = await getOrgAiSettingsWithKey(organizationId, userId);
   if (orgSettings) return await buildFromOrgConfig(orgSettings);
 
@@ -47,6 +55,7 @@ export async function resolveAIProvider(
 
 /** Cheap "is AI usable for this org" check - no decryption, no provider construction. */
 export async function isAIAvailableForOrg(organizationId: string, userId: string): Promise<boolean> {
+  if ((await chatGptConnection(userId))?.model) return true;
   if (await getOrgAiSettingsSafe(organizationId, userId)) return true;
   return activeAIProviderName() !== null;
 }

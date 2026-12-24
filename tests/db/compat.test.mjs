@@ -202,8 +202,10 @@ for (const [label, sql, expected] of [
   // 62->63 and 150->151: agent_briefs (103) + agent_briefs_select.
   // 64->67 and 151->159: whiteboards, whiteboard_elements, whiteboard_edges (105/106) with the policies of 107 (4 + 2 + 2).
   // 77 public tables: migration 125 adds stripe_checkout_claims.
-  ["77 tabel", "SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'", 77],
-  ["159 polityk RLS", "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public'", 159],
+  // 77->80 and 159->166: agent_presence, agent_messages, agent_message_reads (128) with 1 + 3 + 3 policies.
+  // 80->81 and 166->169: agent_setup_requests (129) with 3 policies.
+  ["81 tabel", "SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'", 81],
+  ["169 polityk RLS", "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public'", 169],
 ]) {
   const { rows } = await db.query(sql);
   check(label, rows[0].n === expected, rows[0].n);
@@ -1006,14 +1008,14 @@ await expectRejected(
 );
 
 await expectRejected(
-  "owner projektu NIE moze zaktualizowac project_files (cala kolumna UPDATE odwolana)",
+  "owner projektu NIE moze zaktualizowac project_files poza nazwa i kategoria (017, 130)",
   () =>
     withUser(A, async () => {
       const file = await db.query(
         "INSERT INTO public.project_files (project_id, name, uploaded_by) VALUES ($1, 'a.txt', $2) RETURNING id",
         [projectId, A]
       );
-      await db.query("UPDATE public.project_files SET name = 'b.txt' WHERE id = $1", [
+      await db.query("UPDATE public.project_files SET file_url = 'https://example.test/b' WHERE id = $1", [
         file.rows[0].id,
       ]);
     }),
@@ -4692,6 +4694,115 @@ section("91. Project report: weekly finished tasks and workload, only for projec
     const r = (await db.query("SELECT public.project_report($1) AS r", [project])).rows[0].r;
     check("someone outside the project sees nothing", r.open === 0 && r.workload.length === 0 && r.finished_per_week.every((w) => w.finished === 0));
   });
+}
+section("92. Live agent presence: one row per key, written by the server, read by the project (128)");
+{
+  const dev = "92000000-0000-4000-8000-000000000001";
+  const { project, task } = await withUser(A, async () => {
+    const project = (await db.query("INSERT INTO public.projects (organization_id, name) VALUES ($1, 'Presence') RETURNING id", [orgId])).rows[0].id;
+    return { project, task: (await db.query("INSERT INTO public.tasks (project_id, title) VALUES ($1, 'Fix the jump') RETURNING id", [project])).rows[0].id };
+  });
+  const row = async () => (await db.query("SELECT * FROM public.agent_presence WHERE project_id = $1", [project])).rows;
+  let key;
+  await withServiceRole(async () => {
+    await db.query("INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, 'presence@example.test', '{}') ON CONFLICT DO NOTHING", [dev]);
+    key = (await db.query("INSERT INTO public.api_keys (user_id, name, key_prefix, key_hash, scopes) VALUES ($1, 'Claude Code', 'guidon_pres', 'pres1', ARRAY['tasks:write']) RETURNING id", [A])).rows[0].id;
+    const touch = (activity, taskId, projectId) => db.query("SELECT public.touch_agent_presence($1, 'Claude Code', $2, $3, $4)", [key, activity, taskId, projectId]);
+    await touch("editing", task, null);
+    check("a call about a task finds its project", (await row())[0]?.task_id === task);
+    await touch("reading", null, project);
+    const rows = await row();
+    check("the next call moves the same row and keeps the last write", rows.length === 1 && rows[0].task_id === null && rows[0].activity === "reading" && rows[0].wrote_at !== null);
+    await touch("reading", "92000000-0000-4000-8000-0000000000ff", null);
+    check("a task that is gone changes nothing", (await row())[0].project_id === project);
+  });
+  await withUser(A, async () => {
+    check("a project member sees the agent", (await row()).length === 1);
+    check("…but can't write presence", await throwsInSavepoint("UPDATE public.agent_presence SET label = 'x' WHERE key_id = $1", [key]));
+    check("…or call the server's function", await throwsInSavepoint("SELECT public.touch_agent_presence($1, 'x', 'reading', $2, null)", [key, task]));
+  });
+  await withUser(dev, async () => check("someone outside the project sees nothing", (await row()).length === 0));
+}
+section("93. Messages between people's agents (128)");
+{
+  const kuba = "93000000-0000-4000-8000-000000000001", viewer = "93000000-0000-4000-8000-000000000002", outsider = "93000000-0000-4000-8000-000000000003";
+  const { project, otherTask } = await withUser(A, async () => ({
+    project: (await db.query("INSERT INTO public.projects (organization_id, name) VALUES ($1, 'Two laptops') RETURNING id", [orgId])).rows[0].id,
+    otherTask: (await db.query("SELECT id FROM public.tasks LIMIT 1")).rows[0].id,
+  }));
+  let key, kubaKey;
+  await withServiceRole(async () => {
+    for (const [id, name] of [[kuba, "kuba"], [viewer, "msgviewer"], [outsider, "msgout"]]) await db.query("INSERT INTO auth.users (id, email, raw_user_meta_data) VALUES ($1, $2, '{}') ON CONFLICT DO NOTHING", [id, `${name}@example.test`]);
+    await db.query("INSERT INTO public.project_members (project_id, user_id, role) VALUES ($1, $2, 'developer'), ($1, $3, 'viewer')", [project, kuba, viewer]);
+    const add = async (user, hash) => (await db.query("INSERT INTO public.api_keys (user_id, name, key_prefix, key_hash, scopes) VALUES ($1, 'Claude', 'guidon_msg', $2, ARRAY['tasks:write']) RETURNING id", [user, hash])).rows[0].id;
+    [key, kubaKey] = [await add(A, "msg1"), await add(kuba, "msg2")];
+  });
+  const unread = (keyId, label = "Claude") => withServiceRole(async () => (await db.query("SELECT unread FROM public.touch_agent_presence($1, $2, 'reading', null, $3)", [keyId, label, project])).rows[0].unread);
+  const send = (columns, values) => db.query(`INSERT INTO public.agent_messages (project_id, body, ${columns.join(", ")}) VALUES ($1, 'I am in player.gd until lunch', ${columns.map((_, i) => `$${i + 2}`).join(", ")}) RETURNING id`, [project, ...values]);
+  let first;
+  await withUser(A, async () => {
+    first = (await send(["sender_label"], ["Claude"])).rows[0].id;
+    await send(["sender_label", "recipient_id"], ["Claude", viewer]);
+    check("only to a member of the project", await throwsInSavepoint("INSERT INTO public.agent_messages (project_id, body, recipient_id) VALUES ($1, 'hi', $2)", [project, outsider]));
+    check("…about a task of the project", await throwsInSavepoint("INSERT INTO public.agent_messages (project_id, body, task_id) VALUES ($1, 'hi', $2)", [project, otherTask]));
+    check("nobody writes as someone else", await throwsInSavepoint("INSERT INTO public.agent_messages (project_id, body, sender_id) VALUES ($1, 'hi', $2)", [project, kuba]));
+  });
+  check("the teammate's agent has one waiting (the one to someone else isn't its)", (await unread(kubaKey)) === 1);
+  check("the sender's own app has none", (await unread(key)) === 0);
+  check("another app of the same person does hear about it", (await unread(key, "Codex")) === 1);
+  await withUser(kuba, async () => {
+    await db.query("INSERT INTO public.agent_message_reads (project_id, user_id, reader_label) VALUES ($1, $2, 'Claude')", [project, kuba]);
+    check("nobody marks messages read for someone else", await throwsInSavepoint("INSERT INTO public.agent_message_reads (project_id, user_id, reader_label) VALUES ($1, $2, 'Claude')", [project, A]));
+    check("a developer can't delete a teammate's message", (await db.query("DELETE FROM public.agent_messages WHERE id = $1 RETURNING id", [first])).rows.length === 0);
+  });
+  check("read messages stop waiting", (await unread(kubaKey)) === 0);
+  await withUser(viewer, async () => {
+    check("a viewer reads the conversation", (await db.query("SELECT id FROM public.agent_messages WHERE project_id = $1", [project])).rows.length === 2);
+    check("…but can't write", await throwsInSavepoint("INSERT INTO public.agent_messages (project_id, body) VALUES ($1, 'hi')", [project]));
+  });
+  await withUser(outsider, async () => check("someone outside the project sees nothing",
+    (await db.query("SELECT id FROM public.agent_messages WHERE project_id = $1", [project])).rows.length === 0
+    && (await db.query("SELECT user_id FROM public.agent_message_reads WHERE project_id = $1", [project])).rows.length === 0));
+}
+section("94. An agent's setup requests belong to its person (129)");
+{
+  const ask = () => db.query("INSERT INTO public.agent_setup_requests (action, payload, app_name) VALUES ('create_project', '{\"values\":{\"name\":\"Home\"}}', 'Claude') RETURNING id, user_id, status");
+  const set = (assignments, id) => db.query(`UPDATE public.agent_setup_requests SET ${assignments} WHERE id = $1 RETURNING id`, [id]).then((r) => r.rows.length);
+  const outsider = "93000000-0000-4000-8000-000000000003";
+  let id, late;
+  await withUser(A, async () => {
+    const row = (await ask()).rows[0];
+    [id, late] = [row.id, (await ask()).rows[0].id];
+    check("asked as the key's own person, waiting", row.user_id === A && row.status === "pending");
+    check("nobody asks in someone else's name", await throwsInSavepoint("INSERT INTO public.agent_setup_requests (action, payload, user_id) VALUES ('create_project', '{}', $1)", [outsider]));
+    check("nobody inserts one already approved", await throwsInSavepoint("INSERT INTO public.agent_setup_requests (action, payload, status) VALUES ('create_project', '{}', 'approved')", []));
+    check("what was asked can't be rewritten", await throwsInSavepoint("UPDATE public.agent_setup_requests SET payload = '{}' WHERE id = $1", [id]));
+  });
+  await withUser(outsider, async () => {
+    check("someone else doesn't see it", (await db.query("SELECT id FROM public.agent_setup_requests")).rows.length === 0);
+    check("…or decide it", (await set("status = 'approved'", id)) === 0);
+  });
+  await withServiceRole(() => db.query("UPDATE public.agent_setup_requests SET expires_at = now() - interval '1 minute' WHERE id = $1", [late]));
+  await withUser(A, async () => {
+    check("an expired request can't be approved", (await set("status = 'approved'", late)) === 0);
+    check("its person approves it", (await set("status = 'approved', decided_at = now()", id)) === 1);
+    check("…the outcome is written once", (await set("result = '{\"project_id\":\"x\"}'", id)) === 1 && (await set("result = '{}'", id)) === 0);
+  });
+}
+section("95. One plan for a whole project (130)");
+{
+  const plan = (action, size) => ["INSERT INTO public.agent_setup_requests (action, payload) VALUES ($1, jsonb_build_object('changes', (SELECT jsonb_agg(md5(n::text)) FROM generate_series(1, $2::int) n)))", [action, size]];
+  await withUser(A, async () => {
+    await db.query(...plan("organize_project", 1000));
+    check("a plan may be larger than other requests", true);
+    check("…which keep their limit", await throwsInSavepoint(...plan("update_project", 1000)));
+    check("…and has its own", await throwsInSavepoint(...plan("organize_project", 20000)));
+    const file = (await db.query("INSERT INTO public.project_files (project_id, name, category, uploaded_by) SELECT id, 'a.png', 'other', $1 FROM public.projects WHERE name = 'Two laptops' RETURNING id", [A])).rows[0].id;
+    check("an owner renames and files a file", (await db.query("UPDATE public.project_files SET name = 'hero.png', category = 'graphics' WHERE id = $1 RETURNING id", [file])).rows.length === 1);
+    check("…but can't point it at another object", await throwsInSavepoint("UPDATE public.project_files SET storage_path = 'x' WHERE id = $1", [file]));
+  });
+  await withUser("93000000-0000-4000-8000-000000000001", async () =>
+    check("a developer can't rename files", (await db.query("UPDATE public.project_files SET name = 'x.png' WHERE name = 'hero.png' RETURNING id")).rows.length === 0));
 }
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);

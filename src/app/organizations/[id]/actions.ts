@@ -3,16 +3,13 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { canManageOrg, getOrgAccess } from "@/lib/data/org-access";
+import { insertProject } from "@/lib/data/create-workspace";
 import { dataClient } from "@/lib/data-client";
-import { logActivity } from "@/lib/data/log-activity";
-import { getUniqueProjectSlug } from "@/lib/data/project-slug";
-import { effectiveOrgProjectLimit, isHostedProjectLimitReached, hostedProjectLimitMessage } from "@/lib/limits";
 import { ensureBucketExists, uploadFile } from "@/lib/storage/storage";
 import { assertSafeStoragePath } from "@/lib/storage/provider";
 import { AVATAR_EXTENSION_BY_MIME, SAFE_INLINE_IMAGE_TYPES } from "@/lib/storage/storage-constants";
 import type { ProjectMethodology, ProjectType } from "@/types/project";
 import { PROJECT_MODULES, PROJECT_TEMPLATES, isProjectTemplate, type ProjectTemplate } from "@/lib/work/project-modules";
-import { addTemplateLabels } from "@/lib/work/template-labels";
 import { tr } from "@/lib/i18n/server-errors";
 
 export type CreateProjectState = {
@@ -80,56 +77,19 @@ export async function createProject(
     ? PROJECT_MODULES.filter((module) => !formData.getAll("module").includes(module))
     : template ? [...PROJECT_TEMPLATES[template].disabledModules] : null;
 
-  // The owner membership is created by private.handle_new_project(); do not
-  // insert it again here (see migration 005/README for the duplicate-key bug
-  // that caused). Requires migration 009 for the RETURNING select below.
-  // projects.slug is NOT NULL and unique per organization. Migration 004
-  // also derives it in a BEFORE INSERT trigger; computing it here keeps
-  // creation working if that migration has not been applied yet.
-  const { slug, siblingCount } = await getUniqueProjectSlug(orgId, access.userId, name);
-
-  // Guidon Cloud's per-organization project cap (src/lib/limits.ts) -
-  // self-hosted never hits it, see isHostedProjectLimitReached(). Checked
-  // here, not just hidden in the UI (organizations/[id]/page.tsx), because
-  // this Server Action is reachable directly regardless of what the page
-  // renders.
-  const projectLimit = await effectiveOrgProjectLimit(orgId, access.organization.project_limit);
-  if (isHostedProjectLimitReached(siblingCount, projectLimit)) {
-    return { error: hostedProjectLimitMessage(projectLimit) };
-  }
-
-  const { data: project, error } = await dataClient(access.userId)
-    .from<{ id: string }>("projects")
-    .insert({
-      organization_id: orgId,
-      name: name.trim(),
-      slug,
-      description: trimmedDescription,
-      project_type: projectType,
-      methodology,
-      ai_enabled: aiEnabled,
-      ...(disabledModules ? { disabled_modules: disabledModules } : {}),
-      created_by: access.userId,
-    })
-    .select("id")
-    .single();
-
-  if (error || !project) return { error: error?.message ?? "Failed to create project." };
-  const projectId = project.id;
-
-  if (template) await addTemplateLabels(access.userId, projectId, template);
-
-  await logActivity({
-    userId: access.userId,
-    action: "project_created",
-    projectId,
-    entityType: "project",
-    entityId: projectId,
-    details: { name: name.trim() },
+  const created = await insertProject(access.userId, access.organization, {
+    name: name.trim(),
+    description: trimmedDescription,
+    project_type: projectType,
+    methodology,
+    ai_enabled: aiEnabled,
+    disabled_modules: disabledModules,
+    template,
   });
+  if (created.error !== null) return { error: created.error };
 
   revalidatePath(`/organizations/${orgId}`);
-  redirect(`/projects/${projectId}`);
+  redirect(`/projects/${created.id}`);
 }
 
 export type OrgAvatarState = {

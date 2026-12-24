@@ -37,6 +37,8 @@ export const REPORT_SOURCES = ["game", "web"] as const;
 export type ReportSource = (typeof REPORT_SOURCES)[number];
 
 const SOURCE_TAG: Record<ReportSource, string> = { game: "in-game", web: "web" };
+/** Every report from a game or a website carries one of these. */
+export const REPORT_TAGS = Object.values(SOURCE_TAG);
 const SOURCE_LABEL: Record<ReportSource, string> = { game: "the game", web: "the website" };
 
 export interface ReportFileInfo {

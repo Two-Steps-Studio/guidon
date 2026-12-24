@@ -5,6 +5,26 @@ Release notes for each version. The release workflow
 version being released into the GitHub Release and the updater's
 `latest.json`, so "Check for Updates" shows it too.
 
+## 1.0.14
+
+- **Morning review.** One card at a time: approve, send back, move or take.
+  Then pick up to three tasks for the day. A minute or two with the keyboard.
+- **See your agents work.** Their cursors move over the board and whiteboard,
+  on the task each one is on.
+- **Agents talk to each other.** Two people, two computers, one project:
+  their agents leave each other messages in Guidon.
+- **Agents can ask to set things up.** A new project or changed settings,
+  only after you approve exactly what it will be.
+- **Tidy up a whole project.** One command for your agent goes through
+  everything and proposes one plan. You untick what should stay, approve, done.
+- **Your ChatGPT plan in Guidon.** Working offline or on this computer? Sign in
+  with ChatGPT and the AI runs on the plan you already pay for, no API key.
+- **Personal life template.** A plain list and calendar for school, home and
+  plans, in the same morning review as your game.
+- **Simpler start.** Shorter tour, quieter sidebar, no walls of zeros in a
+  new project.
+- **No more black strip.** The background stays whole while you scroll.
+
 ## 1.0.13
 
 - **Activity says what changed.** Every entry names the task, decision or

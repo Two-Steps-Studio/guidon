@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { countSearchEvent } from "./search-metrics";
-import { Search } from "lucide-react";
+import { Search, Sunrise } from "lucide-react";
 import {
   CommandDialog,
   CommandEmpty,
@@ -207,6 +207,9 @@ export function CommandPalette({ currentProjectId, disabledModules, showCustomMo
                 {adminUserDirectory && <CommandItem value="/admin/users" onSelect={() => go("/admin/users")}>
                   <Search />{tAdmin("command")}
                 </CommandItem>}
+                <CommandItem value="/today" onSelect={() => go("/today")}>
+                  <Sunrise />{tNav("today")}
+                </CommandItem>
                 {visibleGlobalNav(showCustomModules).map((item) => (
                   <CommandItem key={item.href} value={item.href} onSelect={() => go(item.href)}>
                     <item.icon />

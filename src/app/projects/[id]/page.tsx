@@ -22,6 +22,8 @@ import { getProjectStats } from "@/lib/data/project-stats";
 import { dataClient } from "@/lib/data-client";
 import { EditProjectDialog } from "./edit-project-dialog";
 import { ProjectReport, type ProjectReportData } from "@/components/projects/project-report";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
 import { RollingNumber } from "@/components/ui/rolling-number";
 
 /**
@@ -50,6 +52,8 @@ export default async function ProjectPage({
   // With the task board hidden (migration 058) its counters go too - a
   // project used as a knowledge base would only ever show "0 tasks".
   const showTasks = isModuleVisible("work", project.disabled_modules);
+  // A new project: rows of zeros and an empty chart say nothing, so one next step stands in for them.
+  const isEmpty = showTasks && stats.total_tasks === 0 && stats.total_phases === 0;
   // AI insights waiting for review - mostly what it learned from finished
   // tasks (lib/ai/task-learning.ts). Only people who can accept them see it.
   const pendingInsights =
@@ -66,7 +70,7 @@ export default async function ProjectPage({
 
   // Weekly finished tasks and workload (migration 123). Without the function
   // (not migrated yet) the report is simply left out.
-  const report = showTasks
+  const report = showTasks && !isEmpty
     ? (await dataClient(access.userId).rpc<ProjectReportData>("project_report", { p_project_id: projectId, p_weeks: 8 })).data
     : null;
 
@@ -157,7 +161,18 @@ export default async function ProjectPage({
         </Link>
       )}
 
-      {(showTasks || showRoadmap) && (
+      {isEmpty && (
+        <div className="mb-8">
+          <EmptyState
+            icon={FolderKanban}
+            title={t("emptyTitle")}
+            description={t("emptyDescription")}
+            action={<Button asChild><Link href={`/projects/${projectId}/work`}>{t("emptyAction")}</Link></Button>}
+          />
+        </div>
+      )}
+
+      {!isEmpty && (showTasks || showRoadmap) && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4 mb-8">
           {showTasks && (
             <>

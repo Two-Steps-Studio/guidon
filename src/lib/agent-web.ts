@@ -33,6 +33,7 @@ export const SIGNED_IN_SECTIONS: ReadonlySet<string> = new Set([
   "profile",
   "projects",
   "sandbox",
+  "today",
   "upgrade",
 ]);
 

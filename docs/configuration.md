@@ -233,6 +233,11 @@ Provider notes:
   `azure-openai` gets its own file for its URL/auth conventions
   (`src/lib/ai/providers/azure-openai.ts`). `anthropic` has a genuinely
   different wire format and its own file (`src/lib/ai/providers/anthropic.ts`).
+- Guidon Desktop's local server can also run on the person's own ChatGPT plan
+  ("Your own AI" in the account menu). There is nothing to configure: the
+  sign-in is kept in `chatgpt.json` in the app's data folder, readable only by
+  that computer's user, and comes before the settings above for that person.
+  Hosted and self-hosted servers don't offer it.
 - `ollama` is the provider for a fully local install where no project data
   leaves the machine - no API key needed, just a reachable `AI_BASE_URL`.
 - **Docker Compose:** `docker-compose.yml`'s `app` service passes through

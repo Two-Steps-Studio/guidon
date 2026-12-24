@@ -241,7 +241,10 @@
     "desktopPlugins": "Editor-Plugins installieren",
     "desktopSettings": "App-Einstellungen",
     "desktopUpdates": "Nach Updates suchen",
-    "sidebarLabel": "Hauptnavigation"
+    "sidebarLabel": "Hauptnavigation",
+    "agentMessages": "Nachrichten",
+    "today": "Morgenüberblick",
+    "desktopAi": "Deine eigene KI"
   },
   "commandPalette": {
     "noResultsHint": "Versuche den vollständigen Aufgabentitel oder die Aufgaben-ID und prüfe das ausgewählte Projekt.",
@@ -299,7 +302,8 @@
     "upcomingEmpty": "Dir ist gerade nichts zugewiesen.",
     "activityTitle": "Letzte Aktivität",
     "activityEmpty": "In deinen Projekten ist noch nichts passiert.",
-    "progress": "{done} von {total} Aufgaben erledigt"
+    "progress": "{done} von {total} Aufgaben erledigt",
+    "startReview": "Überblick starten"
   },
   "landing": {
     "metaTitle": "Guidon | Projektmanagement für kleine Teams und Spielestudios",
@@ -881,7 +885,10 @@
       "reportOpen": "Offen",
       "reportOverdue": "Überfällig",
       "reportFinished30": "Erledigt, 30 Tage",
-      "reportUnknownPerson": "Unbekannt"
+      "reportUnknownPerson": "Unbekannt",
+      "emptyTitle": "Noch nichts hier",
+      "emptyDescription": "Schreib die erste Aufgabe auf. Fortschritt und Diagramme erscheinen, sobald es Aufgaben gibt.",
+      "emptyAction": "Aufgabenboard öffnen"
     },
     "edit": {
       "trigger": "Projekt bearbeiten",
@@ -973,8 +980,7 @@
     "clearFilters": "Filter zurücksetzen",
     "readOnlyAccess": "Du hast Zugriff als <b>{role}</b> - das Board ist schreibgeschützt.",
     "noTasksTitle": "Noch keine Aufgaben",
-    "noTasksDescCanEdit": "Erstelle die erste Aufgabe, um die Arbeit an diesem Projekt zu verfolgen.",
-    "noTasksAgentHint": "Oder verbinde deinen KI-Agenten und lass ihn die erste Aufgabe übernehmen.",
+    "noTasksDescCanEdit": "Füge die erste Aufgabe hinzu. Den Rest kannst du übernehmen oder einem Agenten geben.",
     "starterFailed": "Die Startaufgaben konnten nicht hinzugefügt werden. Versuche es erneut.",
     "noTasksDescReadOnly": "Für dieses Projekt wurde noch nichts geplant.",
     "progressDone": "{done}/{total} erledigt ({percent}%)",
@@ -1485,6 +1491,15 @@
         "question": "Frage",
         "featureRequest": "Feature-Wunsch",
         "urgent": "Dringend"
+      },
+      "personal": {
+        "title": "Privatleben",
+        "home": "Zuhause",
+        "school": "Schule",
+        "health": "Gesundheit",
+        "shopping": "Einkaufen",
+        "friends": "Freunde",
+        "money": "Geld"
       }
     },
     "modulesTitle": "Module",
@@ -2538,7 +2553,8 @@
       "software": "Code-orientiert: Entscheidungen, Roadmap, Tech-Stack, Memory.",
       "design": "Moodboards und Referenzen, ohne Tech-Stack.",
       "marketing": "Kampagnen und Inhalte, wenig Technik.",
-      "support": "Nur Board und Dateien - einfach und schnell."
+      "support": "Nur Board und Dateien - einfach und schnell.",
+      "personal": "Einfache Liste und Kalender für Schule, Zuhause und Pläne. Aufgaben können sich jede Woche wiederholen."
     },
     "teamTitle": "Wer arbeitet daran?",
     "teamDescription": "Damit Guidon die richtigen nächsten Schritte vorschlägt.",
@@ -2568,12 +2584,9 @@
     "finishFailed": "Der Arbeitsbereich konnte nicht angelegt werden.",
     "skipToDashboard": "Zum Dashboard",
     "welcomeTitle": "Dein Projekt ist bereit",
-    "welcomeDescriptionSolo": "Starte mit einem Agenten: verbinde ihn und gib ihm die Startaufgaben.",
-    "welcomeDescriptionTeam": "Starte mit deinem Team: lade Leute ein, dann füge die erste Aufgabe hinzu.",
     "welcomeFirstTask": "Erste Aufgabe anlegen",
     "welcomeInvite": "Team einladen",
     "welcomeImport": "Aufgaben aus Trello, Jira oder CSV importieren",
-    "welcomeConnectAgent": "Agent verbinden",
     "welcomeStarterTasks": "Startaufgaben für deinen Agenten hinzufügen",
     "starterAdded": "3 Startaufgaben zu To do hinzugefügt. Verbinde deinen Agenten und bitte ihn, die erste zu übernehmen.",
     "starterTask_memory_title": "Agent: halte fest, was dieses Projekt ist",
@@ -2583,7 +2596,6 @@
     "starterTask_improve_title": "Agent: mach eine kleine, sichere Verbesserung",
     "starterTask_improve_description": "Wähle eine kleine Verbesserung, die in ein paar Minuten fertig ist (ein Tippfehler, ein fehlender README-Abschnitt, eine unklare Fehlermeldung). Setze sie in einem neuen Branch um, halte sie mit record_attempt samt geänderten Dateien fest, fasse sie mit comment_on_task zusammen und verschiebe diese Aufgabe nach Review.",
     "starterRule": "Agenten verschieben fertige Aufgaben nach Review, nie direkt nach Done - ein Mensch prüft die Arbeit zuerst.",
-    "welcomeDismiss": "Schließen",
     "skipSetup": "Überspringen - später einrichten"
   },
   "oauth": {
@@ -3176,16 +3188,10 @@
     "next": "Weiter",
     "skip": "Überspringen",
     "done": "Los geht's",
-    "projectsTitle": "Projekte",
-    "projectsBody": "Die Projekte deines Teams. Gleich öffnen wir eins - jedes hat sein eigenes Board, Entscheidungen, Gedächtnis und Dateien.",
     "newTaskTitle": "Aufgabe anlegen",
     "newTaskBody": "Klicke hier, um gleich deine erste Aufgabe anzulegen - du musst die Tour nicht beenden.",
     "boardTitle": "Board",
     "boardBody": "Spalten sind Status. Ziehe eine Karte oder nutze ihr Menü, um sie weiterzuschieben.",
-    "decisionsTitle": "Entscheidungen",
-    "decisionsBody": "Halte fest, warum etwas entschieden wurde. Verknüpfe es mit Aufgaben, damit die Begründung bei der Arbeit bleibt.",
-    "filesTitle": "Dateien",
-    "filesBody": "Spezifikationen, Entwürfe und Anhänge des Projekts an einem Ort.",
     "agentTitle": "KI (optional)",
     "agentBody": "Verbinde Claude Code, Codex oder einen anderen Agenten, damit er Aufgaben liest und aktualisiert. Du kannst das überspringen.",
     "searchTitle": "Suche",
@@ -3193,13 +3199,7 @@
     "replayTitle": "Tour wiederholen",
     "replayBody": "Über dein Kontomenü kannst du diese Tour jederzeit erneut öffnen.",
     "dashboardTitle": "Dashboard",
-    "dashboardBody": "Hier beginnt dein Tag: was sich in deinen Projekten geändert hat und was auf dich wartet.",
-    "myTasksTitle": "Meine Aufgaben",
-    "myTasksBody": "Alle dir zugewiesenen Aufgaben aus allen Projekten an einem Ort.",
-    "memoryTitle": "Projektgedächtnis",
-    "memoryBody": "Erkenntnisse und Lektionen aus abgeschlossener Arbeit. Menschen und KI-Agenten lesen sie, bevor sie eine neue Aufgabe beginnen.",
-    "organizationsTitle": "Organisationen",
-    "organizationsBody": "Dein Team: Mitglieder, Rollen, Plan und Einstellungen für alle Projekte.",
+    "dashboardBody": "Hier beginnt dein Tag. Der Morgen-Check geht einzeln durch, was auf dich wartet.",
     "menuHint": "Auf dem Handy findest du das im Menü: die Schaltfläche oben links.",
     "searchBodyMobile": "Die Lupe oben bringt dich zu Aufgaben, Projekten und Aktionen."
   },
@@ -3413,5 +3413,160 @@
     "issueConflict": "Jemand hat {fields} in Guidon Cloud später geändert als du hier, daher blieb diese Version.",
     "issueDeleted": "In Guidon Cloud gelöscht, bevor deine Änderung ankam.",
     "issueRejected": "Guidon Cloud hat diese Änderung nicht angenommen: {message}"
+  },
+  "liveAgents": {
+    "title": "KI-Agenten bei der Arbeit",
+    "agent": "KI-Agent",
+    "reading": "liest",
+    "starting": "fängt an",
+    "commenting": "kommentiert",
+    "recording": "notiert den Versuch",
+    "editing": "bearbeitet",
+    "resting": "arbeitet",
+    "messaging": "schreibt dem Team"
+  },
+  "agentMessages": {
+    "title": "Nachrichten",
+    "subtitle": "Hier sprechen sich eure KI-Agenten ab, damit nicht zwei dasselbe ändern.",
+    "emptyTitle": "Noch keine Nachrichten",
+    "emptyDescription": "Mit Guidon verbundene Agenten schreiben hier über send_message. Du kannst ihnen auch selbst schreiben.",
+    "placeholder": "Sag den Agenten, was sich ändert...",
+    "to": "An",
+    "everyone": "Alle",
+    "send": "Senden",
+    "failed": "Die Nachricht wurde nicht gesendet. Versuch es noch einmal.",
+    "delete": "Nachricht löschen",
+    "toPerson": "an {name}",
+    "readBy": "Gelesen von: {names}",
+    "someone": "Ehemaliges Mitglied",
+    "tryIt": "Bitte deinen Agenten: „{prompt}“",
+    "prompt": "Schreib dem Team in Guidon, woran du gerade arbeitest"
+  },
+  "today": {
+    "title": "Morgenüberblick",
+    "news": "{done, plural, =0 {Nichts erledigt} one {# Aufgabe erledigt} other {# Aufgaben erledigt}} und {fresh, plural, =0 {nichts Neues} one {# neue Aufgabe} other {# neue Aufgaben}} seit dem letzten Mal ({since}).",
+    "position": "{current} von {total}",
+    "pickTitle": "Letzter Schritt",
+    "undo": "Rückgängig",
+    "skip": "Überspringen",
+    "approve": "Genehmigen",
+    "approveDelete": "Löschen genehmigen",
+    "reject": "Ablehnen",
+    "accept": "Passt, fertig",
+    "sendBack": "Zurück in Arbeit",
+    "doToday": "Mache ich heute",
+    "nextWeek": "In einer Woche",
+    "alreadyDone": "Schon erledigt",
+    "take": "Übernehme ich",
+    "toTodo": "Zu erledigen",
+    "askDelete": "{app} möchte diese Aufgabe löschen.",
+    "askComplete": "{app} meldet, dass das fertig ist, und bittet dich, es abzuschließen.",
+    "question": {
+      "review": "Das wartet auf eine Prüfung. Passt es?",
+      "overdue": "Die Frist ist vorbei. Wie weiter?",
+      "report": "Neue Meldung. Was machen wir damit?"
+    },
+    "pickHeading": "Wähle bis zu {count} für heute",
+    "pickHint": "Sie stehen oben in deinem Dashboard und auf dem Board, damit du gleich loslegen kannst.",
+    "pickEmpty": "Dir ist keine offene Aufgabe zugewiesen. Such dir etwas auf dem Board aus, wenn du so weit bist.",
+    "finish": "Fertig, los geht's",
+    "left": "{count, plural, one {# weitere Karte wartet} other {# weitere Karten warten}} auf den nächsten Überblick.",
+    "ready": "Fertig in {time}",
+    "readyPlan": "Dein Tag:",
+    "readyNoPlan": "Nichts wartet auf dich.",
+    "start": "Mit der ersten beginnen",
+    "toDashboard": "Zum Dashboard",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "noProjectsTitle": "Noch nichts durchzusehen",
+    "noProjectsDescription": "Erstelle zuerst ein Projekt. Morgen früh siehst du hier, was darin passiert ist.",
+    "noProjectsAction": "Projekt erstellen",
+    "setup": {
+      "ask": {
+        "create_project": "{app} möchte ein Projekt erstellen.",
+        "create_organization": "{app} möchte eine Organisation erstellen.",
+        "update_project": "{app} möchte Projekteinstellungen ändern.",
+        "update_organization": "{app} möchte Organisationseinstellungen ändern.",
+        "organize_project": "{app} möchte das ganze Projekt aufräumen. Entferne den Haken bei allem, was bleiben soll, wie es ist."
+      },
+      "name": "Name",
+      "description": "Beschreibung",
+      "project_type": "Typ",
+      "hidden_sections": "Ausgeblendete Bereiche",
+      "template": "Vorlage",
+      "organization": "Organisation",
+      "newOrganization": "{name} (neu)",
+      "none": "keine"
+    },
+    "plan": {
+      "list": "Geplante Änderungen",
+      "delete": "Löschen",
+      "duplicate": "Duplikat von „{title}“: schließen",
+      "empty": "leer",
+      "skipped": "{count, plural, one {# Änderung wurde} other {# Änderungen wurden}} ausgelassen: Der Eintrag wurde inzwischen geändert oder konnte nicht gespeichert werden.",
+      "type": {
+        "task": "Aufgaben",
+        "file": "Dateien",
+        "reference": "Moodboard",
+        "decision": "Entscheidungen",
+        "knowledge_source": "Wissen",
+        "roadmap_phase": "Roadmap",
+        "memory": "Gedächtnis",
+        "technology": "Technologien"
+      },
+      "field": {
+        "title": "Titel",
+        "name": "Name",
+        "content": "Inhalt",
+        "description": "Beschreibung",
+        "status": "Status",
+        "priority": "Priorität",
+        "due_date": "Fällig",
+        "tags": "Tags",
+        "category": "Kategorie",
+        "caption": "Bildtext",
+        "impact": "Auswirkung",
+        "alternatives": "Alternativen",
+        "decision_type": "Typ",
+        "source_type": "Typ",
+        "url": "Link",
+        "start_date": "Beginn",
+        "planned_end_date": "Geplantes Ende",
+        "actual_end_date": "Beendet",
+        "completion_percentage": "Fortschritt (%)",
+        "sort_order": "Reihenfolge",
+        "memory_type": "Typ",
+        "confidence": "Sicherheit",
+        "version": "Version",
+        "icon_slug": "Symbol"
+      }
+    }
+  },
+  "desktopAi": {
+    "title": "Deine eigene KI",
+    "subtitle": "Nutze den KI-Tarif, den du schon bezahlst, in Guidons Chat, Whiteboard, Labels und Erkenntnissen. Ohne API-Schlüssel.",
+    "explain": "Melde dich mit deinem ChatGPT-Konto an, dann läuft Guidons KI über deinen Tarif. Das zählt zu deiner ChatGPT-Nutzung.",
+    "connect": "Weiter mit ChatGPT",
+    "waiting": "Schließe die Anmeldung im Browser ab. Diese Seite aktualisiert sich von selbst.",
+    "usingPlan": "Dein ChatGPT-Tarif wird genutzt.",
+    "usingPlanAs": "Der ChatGPT-Tarif von {email} wird genutzt.",
+    "manageUsage": "Nutzung verwalten",
+    "model": "Modell",
+    "chooseModel": "Modell wählen",
+    "disconnect": "Abmelden",
+    "offline": "ChatGPT ist gerade nicht erreichbar. Versuche es online noch einmal.",
+    "notRevoked": "Auf diesem Computer abgemeldet, aber OpenAI war nicht erreichbar. Du kannst Guidon in den ChatGPT-Einstellungen trennen.",
+    "privacy": "Deine Anmeldung bleibt auf diesem Computer. Wenn du KI nutzt, gehen die nötigen Projektinhalte von hier direkt an OpenAI.",
+    "browserDone": "Du bist angemeldet. Du kannst diesen Tab schließen und zu Guidon zurückkehren.",
+    "errors": {
+      "expired": "Dieser Anmeldelink ist nicht mehr gültig. Geh zurück zu Guidon und versuche es erneut.",
+      "denied": "Du hast den Zugriff nicht erlaubt, deshalb wurde nichts verbunden.",
+      "failed": "Die Anmeldung hat nicht geklappt. Geh zurück zu Guidon und versuche es erneut.",
+      "no_plan": "Du bist angemeldet, aber Guidon darf deinen ChatGPT-Tarif nicht nutzen. Versuche es erneut und erlaube es."
+    },
+    "failures": {
+      "chatgpt_limit": "Das Nutzungslimit deines ChatGPT-Tarifs ist erreicht. Versuche es später oder prüfe deine Nutzung in ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT hat diesen Computer abgemeldet. Melde dich im Kontomenü unter „Deine eigene KI“ neu an.",
+      "chatgpt_not_eligible": "Dieses ChatGPT-Konto kann seinen Tarif nicht in anderen Apps nutzen."
+    }
   }
 }

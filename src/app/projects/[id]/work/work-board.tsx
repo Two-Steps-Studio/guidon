@@ -6,7 +6,7 @@ import type { LabelPreset } from "@/lib/work/label-presets";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bot, Columns3, ListChecks, ListTree, Loader2, Plus, Settings, Upload, X } from "lucide-react";
+import { Bot, Columns3, ListChecks, ListTree, Loader2, Plus, Settings, Upload, UserPlus, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -148,10 +148,7 @@ export function WorkBoard({
   const [importOpen, setImportOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   const [starterPending, setStarterPending] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(welcome !== null);
-  // Solo starts with an agent (nobody to invite); a team starts with inviting people.
-  const solo = welcome === "solo";
-  const trackWelcome = (action: string) => posthog.capture("onboarding_welcome_action", { action, team_size: welcome });
+  const trackWelcome = (action: string) => welcome && posthog.capture("onboarding_welcome_action", { action, team_size: welcome });
   useEffect(() => {
     if (welcome !== null) posthog.capture("onboarding_step_viewed", { step: "welcome", team_size: welcome });
   }, [welcome]);
@@ -233,6 +230,8 @@ export function WorkBoard({
     [subtasksByParent, columns]
   );
 
+  /** Nothing to sort, filter or import next to: the empty state below holds every way to start. */
+  const empty = topLevelTasks.length === 0;
   const progress = useMemo(() => boardProgress(topLevelTasks, columns), [topLevelTasks, columns]);
 
   // Tag options come from the full unfiltered set, so the dropdown's
@@ -647,6 +646,7 @@ export function WorkBoard({
             </Button>
           )}
 
+          {!empty && <>
           {/* The border is an inset shadow so the group is exactly one button tall, on touch too (44px). */}
           <div role="group" aria-label={t("viewLabel")} className="flex shrink-0 overflow-hidden rounded-lg bg-background shadow-[inset_0_0_0_1px_var(--color-input)]">
             {([
@@ -717,55 +717,15 @@ export function WorkBoard({
               {t("newTask")}
             </Button>
           )}
+          </>}
         </header>
-
-        {showWelcome && canEdit && (
-          <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
-            <div className="min-w-0 flex-1 basis-72">
-              <p className="text-sm font-medium text-foreground">{tOnboarding("welcomeTitle")}</p>
-              <p className="text-xs text-muted-foreground">{tOnboarding(solo ? "welcomeDescriptionSolo" : "welcomeDescriptionTeam")}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">
-              {solo && aiEnabled && (
-                <Button size="sm" onClick={() => { trackWelcome("connect_agent"); setAgentOpen(true); }}>
-                  <Bot className="h-4 w-4" />
-                  {tOnboarding("welcomeConnectAgent")}
-                </Button>
-              )}
-              {solo && aiEnabled && topLevelTasks.length === 0 && starterButton}
-              {!solo && (
-                <Button size="sm" asChild>
-                  <Link href={`/projects/${projectId}/members`} onClick={() => trackWelcome("invite")}>{tOnboarding("welcomeInvite")}</Link>
-                </Button>
-              )}
-              <Button size="sm" variant={solo && !aiEnabled ? "default" : "outline"} onClick={(event) => { trackWelcome("first_task"); openCreate(columns[0]?.status ?? "todo", event.currentTarget); }}>
-                <Plus className="h-4 w-4" />
-                {tOnboarding("welcomeFirstTask")}
-              </Button>
-              {!solo && aiEnabled && (
-                <Button size="sm" variant="outline" onClick={() => { trackWelcome("connect_agent"); setAgentOpen(true); }}>
-                  <Bot className="h-4 w-4" />
-                  {tOnboarding("welcomeConnectAgent")}
-                </Button>
-              )}
-              {!solo && aiEnabled && topLevelTasks.length === 0 && starterButton}
-              <Button size="sm" variant="outline" onClick={() => { trackWelcome("import"); setImportOpen(true); }}>
-                <Upload className="h-4 w-4" />
-                {tOnboarding("welcomeImport")}
-              </Button>
-              <Button size="icon" variant="ghost" className="h-8 w-8" aria-label={tOnboarding("welcomeDismiss")} onClick={() => setShowWelcome(false)}>
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        )}
 
         {boardLimit !== null && (
           <p role="status" className="mb-4 rounded-xl border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">{t("boardCapped", { limit: boardLimit })}</p>
         )}
 
         {/* One swipeable row on a phone instead of three stacked full-width filters above the board. */}
-        <div className="-mx-1 mb-4 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
+        {!empty && <div className="-mx-1 mb-4 flex items-center gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
           <Select
             aria-label={t("filterByAssignee")}
             className="h-8 w-40 shrink-0"
@@ -820,7 +780,7 @@ export function WorkBoard({
           {canEdit && (
             <span className="ml-auto hidden text-xs text-muted-foreground md:inline">{t("bulkHint")}</span>
           )}
-        </div>
+        </div>}
 
         {!canEdit && role && (
           <p className="mb-4 rounded-md border border-border bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -828,31 +788,46 @@ export function WorkBoard({
           </p>
         )}
 
-        {topLevelTasks.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border py-16 text-center">
-            <h2 className="text-sm font-medium text-foreground">{t("noTasksTitle")}</h2>
+        {empty ? (
+          // The one place an empty project starts from: a first task, and the other ways in below it.
+          <div className="rounded-xl border border-dashed border-border px-4 py-16 text-center">
+            <h2 className="text-lg font-semibold text-foreground">{welcome ? tOnboarding("welcomeTitle") : t("noTasksTitle")}</h2>
             <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
               {canEdit ? t("noTasksDescCanEdit") : t("noTasksDescReadOnly")}
             </p>
             {canEdit && (
-              <div className="mt-4 flex flex-col items-center gap-2">
-                <div className="flex flex-wrap justify-center gap-2">
-                  <Button size="sm" onClick={(event) => openCreate(columns[0]?.status ?? "todo", event.currentTarget)}>
-                    <Plus className="h-4 w-4" />
-                    {t("newTask")}
+              <>
+                <Button
+                  className="mt-5"
+                  data-tour="new-task"
+                  onClick={(event) => { trackWelcome("first_task"); openCreate(columns[0]?.status ?? "todo", event.currentTarget); }}
+                  style={projectColorFill(projectColor)}
+                >
+                  <Plus className="h-4 w-4" />
+                  {tOnboarding("welcomeFirstTask")}
+                </Button>
+                <div className="mt-6 flex flex-wrap justify-center gap-2">
+                  {welcome && welcome !== "solo" && (
+                    <Button size="sm" variant="ghost" asChild>
+                      <Link href={`/projects/${projectId}/members`} onClick={() => trackWelcome("invite")}>
+                        <UserPlus className="h-4 w-4" />
+                        {tOnboarding("welcomeInvite")}
+                      </Link>
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" onClick={() => { trackWelcome("import"); setImportOpen(true); }}>
+                    <Upload className="h-4 w-4" />
+                    {tOnboarding("welcomeImport")}
                   </Button>
+                  {aiEnabled && (
+                    <Button size="sm" variant="ghost" data-tour="connect-agent" onClick={() => { trackWelcome("connect_agent"); setAgentOpen(true); }}>
+                      <Bot className="h-4 w-4" />
+                      {t("connectAgent")}
+                    </Button>
+                  )}
                   {aiEnabled && starterButton}
                 </div>
-                {aiEnabled && (
-                  <button
-                    type="button"
-                    onClick={() => setAgentOpen(true)}
-                    className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground"
-                  >
-                    {t("noTasksAgentHint")}
-                  </button>
-                )}
-              </div>
+              </>
             )}
           </div>
         ) : filtersActive && filteredTasks.length === 0 ? (

@@ -53,7 +53,10 @@ export async function projectSectionCoverage({ page, context, origin, fixture, c
     const sidebar = page.locator('[data-sidebar="sidebar"]');
     const knowledge = sidebar.getByRole("button", { name: "Knowledge", exact: true });
     const work = sidebar.getByRole("button", { name: "Work", exact: true });
-    assert.equal(await knowledge.getAttribute("aria-expanded"), "true");
+    assert.equal(await knowledge.getAttribute("aria-expanded"), "false", "Knowledge starts folded");
+    await knowledge.focus(); await page.keyboard.press("Space");
+    await page.reload();
+    assert.equal(await knowledge.getAttribute("aria-expanded"), "true", "An opened section stays open after a reload");
     await knowledge.focus(); await page.keyboard.press("Space");
     await work.focus(); await page.keyboard.press("Enter");
     await page.reload();

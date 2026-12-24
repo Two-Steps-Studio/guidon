@@ -241,7 +241,10 @@
     "desktopPlugins": "Instalar plugins de editor",
     "desktopSettings": "Ajustes de la app",
     "desktopUpdates": "Buscar actualizaciones",
-    "sidebarLabel": "Navegación principal"
+    "sidebarLabel": "Navegación principal",
+    "agentMessages": "Mensajes",
+    "today": "Repaso de la mañana",
+    "desktopAi": "Tu propia IA"
   },
   "commandPalette": {
     "noResultsHint": "Prueba el título completo o el ID de la tarea y comprueba el proyecto seleccionado.",
@@ -299,7 +302,8 @@
     "upcomingEmpty": "No tienes tareas asignadas ahora mismo.",
     "activityTitle": "Actividad reciente",
     "activityEmpty": "Todavía no ha pasado nada en tus proyectos.",
-    "progress": "{done} de {total} tareas hechas"
+    "progress": "{done} de {total} tareas hechas",
+    "startReview": "Empezar el repaso"
   },
   "landing": {
     "metaTitle": "Guidon | Gestión de proyectos para equipos pequeños y estudios de juegos",
@@ -881,7 +885,10 @@
       "reportOpen": "Abiertas",
       "reportOverdue": "Vencidas",
       "reportFinished30": "Hechas, 30 días",
-      "reportUnknownPerson": "Desconocida"
+      "reportUnknownPerson": "Desconocida",
+      "emptyTitle": "Aún no hay nada aquí",
+      "emptyDescription": "Anota lo primero que hay que hacer. El progreso y los gráficos aparecen cuando haya tareas.",
+      "emptyAction": "Abrir el tablero de tareas"
     },
     "edit": {
       "trigger": "Editar proyecto",
@@ -973,8 +980,7 @@
     "clearFilters": "Borrar filtros",
     "readOnlyAccess": "Tienes acceso de <b>{role}</b> - el tablero es de solo lectura.",
     "noTasksTitle": "Aún no hay tareas",
-    "noTasksDescCanEdit": "Crea la primera tarea para empezar a seguir el trabajo de este proyecto.",
-    "noTasksAgentHint": "O conecta tu agente de IA y deja que tome la primera tarea.",
+    "noTasksDescCanEdit": "Añade la primera tarea. El resto puedes traerlo de otro sitio o dejárselo a un agente.",
     "starterFailed": "No se pudieron añadir las tareas iniciales. Inténtalo de nuevo.",
     "noTasksDescReadOnly": "Todavía no se ha planificado nada para este proyecto.",
     "progressDone": "{done}/{total} hechas ({percent}%)",
@@ -1485,6 +1491,15 @@
         "question": "Pregunta",
         "featureRequest": "Solicitud de función",
         "urgent": "Urgente"
+      },
+      "personal": {
+        "title": "Vida personal",
+        "home": "Casa",
+        "school": "Escuela",
+        "health": "Salud",
+        "shopping": "Compras",
+        "friends": "Amigos",
+        "money": "Dinero"
       }
     },
     "modulesTitle": "Módulos",
@@ -2538,7 +2553,8 @@
       "software": "Para código: decisiones, roadmap, tecnologías, memoria.",
       "design": "Moodboards y referencias, sin tecnologías.",
       "marketing": "Campañas y contenido, poca técnica.",
-      "support": "Solo el tablero y los archivos: simple y rápido."
+      "support": "Solo el tablero y los archivos: simple y rápido.",
+      "personal": "Una lista y un calendario sencillos para la escuela, la casa y los planes. Las tareas pueden repetirse cada semana."
     },
     "teamTitle": "¿Quién trabaja en ello?",
     "teamDescription": "Para que Guidon sugiera los siguientes pasos adecuados.",
@@ -2568,12 +2584,9 @@
     "finishFailed": "No se pudo crear tu espacio.",
     "skipToDashboard": "Ir al panel",
     "welcomeTitle": "Tu proyecto está listo",
-    "welcomeDescriptionSolo": "Empieza con un agente: conéctalo y dale las tareas iniciales.",
-    "welcomeDescriptionTeam": "Empieza con tu equipo: invita a personas y luego añade la primera tarea.",
     "welcomeFirstTask": "Añade tu primera tarea",
     "welcomeInvite": "Invita a tu equipo",
     "welcomeImport": "Importa tareas de Trello, Jira o CSV",
-    "welcomeConnectAgent": "Conectar agente",
     "welcomeStarterTasks": "Añadir tareas iniciales para tu agente",
     "starterAdded": "Se añadieron 3 tareas iniciales a To do. Conecta tu agente y pídele que tome la primera.",
     "starterTask_memory_title": "Agente: anota qué es este proyecto",
@@ -2583,7 +2596,6 @@
     "starterTask_improve_title": "Agente: haz una mejora pequeña y segura",
     "starterTask_improve_description": "Elige una mejora pequeña que puedas terminar en unos minutos (una errata, una sección del README que falta, un mensaje de error poco claro). Hazla en una rama nueva, regístrala con record_attempt y los archivos cambiados, resúmela con comment_on_task y mueve esta tarea a Review.",
     "starterRule": "Los agentes mueven las tareas terminadas a Review, nunca directamente a Done: primero una persona revisa el trabajo.",
-    "welcomeDismiss": "Cerrar",
     "skipSetup": "Omitir: lo configuro después"
   },
   "oauth": {
@@ -3176,16 +3188,10 @@
     "next": "Siguiente",
     "skip": "Omitir",
     "done": "Empecemos",
-    "projectsTitle": "Proyectos",
-    "projectsBody": "Los proyectos de tu equipo. Ahora abriremos uno: cada uno tiene su propio tablero, decisiones, memoria y archivos.",
     "newTaskTitle": "Añade una tarea",
     "newTaskBody": "Haz clic aquí para añadir ya tu primera tarea; no hace falta terminar el recorrido.",
     "boardTitle": "Tablero",
     "boardBody": "Las columnas son estados. Arrastra una tarjeta o usa su menú para moverla.",
-    "decisionsTitle": "Decisiones",
-    "decisionsBody": "Anota por qué se decidió algo. Vincúlalo a tareas para que el motivo quede junto al trabajo.",
-    "filesTitle": "Archivos",
-    "filesBody": "Especificaciones, diseños y adjuntos del proyecto en un solo lugar.",
     "agentTitle": "IA (opcional)",
     "agentBody": "Conecta Claude Code, Codex u otro agente para que lea y actualice tareas. Puedes omitirlo.",
     "searchTitle": "Búsqueda",
@@ -3193,13 +3199,7 @@
     "replayTitle": "Repetir el recorrido",
     "replayBody": "Puedes volver a abrir este recorrido desde el menú de tu cuenta cuando quieras.",
     "dashboardTitle": "Panel",
-    "dashboardBody": "Empieza el día aquí: qué ha cambiado en tus proyectos y qué te espera.",
-    "myTasksTitle": "Mis tareas",
-    "myTasksBody": "Todas las tareas asignadas a ti, de todos los proyectos, en un solo lugar.",
-    "memoryTitle": "Memoria del proyecto",
-    "memoryBody": "Conclusiones y lecciones del trabajo terminado. Las personas y los agentes de IA las leen antes de empezar una tarea nueva.",
-    "organizationsTitle": "Organizaciones",
-    "organizationsBody": "Tu equipo: miembros, roles, plan y ajustes comunes a todos los proyectos.",
+    "dashboardBody": "Empieza el día aquí. El repaso de la mañana muestra, de una en una, las cosas que te esperan.",
     "menuHint": "En el móvil lo encontrarás en el menú: el botón de la esquina superior izquierda.",
     "searchBodyMobile": "La lupa de arriba te lleva a tareas, proyectos y acciones."
   },
@@ -3413,5 +3413,160 @@
     "issueConflict": "Alguien cambió {fields} en Guidon Cloud después que tú aquí, así que se quedó su versión.",
     "issueDeleted": "Eliminado en Guidon Cloud antes de que llegara tu cambio.",
     "issueRejected": "Guidon Cloud no aceptó este cambio: {message}"
+  },
+  "liveAgents": {
+    "title": "Agentes de IA trabajando",
+    "agent": "Agente de IA",
+    "reading": "leyendo",
+    "starting": "empezando",
+    "commenting": "comentando",
+    "recording": "anotando el intento",
+    "editing": "editando",
+    "resting": "trabajando",
+    "messaging": "escribiendo al equipo"
+  },
+  "agentMessages": {
+    "title": "Mensajes",
+    "subtitle": "Aquí se coordinan vuestros agentes de IA, para que nadie cambie lo mismo dos veces.",
+    "emptyTitle": "Aún no hay mensajes",
+    "emptyDescription": "Los agentes conectados a Guidon escriben aquí con send_message. También puedes escribirles tú.",
+    "placeholder": "Cuenta a los agentes qué va a cambiar...",
+    "to": "Para",
+    "everyone": "Todos",
+    "send": "Enviar",
+    "failed": "El mensaje no se envió. Inténtalo de nuevo.",
+    "delete": "Eliminar mensaje",
+    "toPerson": "para {name}",
+    "readBy": "Leído por: {names}",
+    "someone": "Antiguo miembro",
+    "tryIt": "Pide a tu agente: «{prompt}»",
+    "prompt": "Cuenta al equipo en Guidon en qué estás trabajando"
+  },
+  "today": {
+    "title": "Repaso de la mañana",
+    "news": "{done, plural, =0 {Nada terminado} one {# tarea terminada} other {# tareas terminadas}} y {fresh, plural, =0 {nada nuevo} one {# tarea nueva} other {# tareas nuevas}} desde la última vez ({since}).",
+    "position": "{current} de {total}",
+    "pickTitle": "Último paso",
+    "undo": "Deshacer",
+    "skip": "Saltar",
+    "approve": "Aprobar",
+    "approveDelete": "Aprobar la eliminación",
+    "reject": "Rechazar",
+    "accept": "Bien, terminada",
+    "sendBack": "Devolver al trabajo",
+    "doToday": "La hago hoy",
+    "nextWeek": "En una semana",
+    "alreadyDone": "Ya está hecha",
+    "take": "Me encargo yo",
+    "toTodo": "Pasar a Por hacer",
+    "askDelete": "{app} pide eliminar esta tarea.",
+    "askComplete": "{app} dice que está terminada y pide cerrarla.",
+    "question": {
+      "review": "Esto espera una revisión. ¿Está bien?",
+      "overdue": "El plazo ha pasado. ¿Y ahora?",
+      "report": "Informe nuevo. ¿Qué hacemos con él?"
+    },
+    "pickHeading": "Elige hasta {count} para hoy",
+    "pickHint": "Aparecen arriba en tu panel y en el tablero, para que puedas empezar enseguida.",
+    "pickEmpty": "No tienes tareas abiertas asignadas. Elige algo en el tablero cuando quieras.",
+    "finish": "Listo, empiezo",
+    "left": "{count, plural, one {# tarjeta más espera} other {# tarjetas más esperan}} al próximo repaso.",
+    "ready": "Listo en {time}",
+    "readyPlan": "Tu día:",
+    "readyNoPlan": "Nada te espera.",
+    "start": "Empezar por la primera",
+    "toDashboard": "Ir al panel",
+    "failed": "No ha funcionado. Inténtalo de nuevo.",
+    "noProjectsTitle": "Aún no hay nada que repasar",
+    "noProjectsDescription": "Crea primero un proyecto. Mañana verás aquí lo que ha pasado en él.",
+    "noProjectsAction": "Crear un proyecto",
+    "setup": {
+      "ask": {
+        "create_project": "{app} pide crear un proyecto.",
+        "create_organization": "{app} pide crear una organización.",
+        "update_project": "{app} pide cambiar los ajustes del proyecto.",
+        "update_organization": "{app} pide cambiar los ajustes de la organización.",
+        "organize_project": "{app} quiere ordenar todo el proyecto. Desmarca lo que deba quedarse como está."
+      },
+      "name": "Nombre",
+      "description": "Descripción",
+      "project_type": "Tipo",
+      "hidden_sections": "Secciones ocultas",
+      "template": "Plantilla",
+      "organization": "Organización",
+      "newOrganization": "{name} (nueva)",
+      "none": "ninguna"
+    },
+    "plan": {
+      "list": "Cambios previstos",
+      "delete": "Eliminar",
+      "duplicate": "Duplicado de «{title}»: cerrar",
+      "empty": "vacío",
+      "skipped": "{count, plural, one {Se omitió # cambio} other {Se omitieron # cambios}}: el elemento cambió entretanto o no se pudo guardar.",
+      "type": {
+        "task": "Tareas",
+        "file": "Archivos",
+        "reference": "Moodboard",
+        "decision": "Decisiones",
+        "knowledge_source": "Conocimiento",
+        "roadmap_phase": "Hoja de ruta",
+        "memory": "Memoria",
+        "technology": "Tecnologías"
+      },
+      "field": {
+        "title": "Título",
+        "name": "Nombre",
+        "content": "Contenido",
+        "description": "Descripción",
+        "status": "Estado",
+        "priority": "Prioridad",
+        "due_date": "Fecha límite",
+        "tags": "Etiquetas",
+        "category": "Categoría",
+        "caption": "Pie de imagen",
+        "impact": "Impacto",
+        "alternatives": "Alternativas",
+        "decision_type": "Tipo",
+        "source_type": "Tipo",
+        "url": "Enlace",
+        "start_date": "Inicio",
+        "planned_end_date": "Fin previsto",
+        "actual_end_date": "Terminado",
+        "completion_percentage": "Progreso (%)",
+        "sort_order": "Orden",
+        "memory_type": "Tipo",
+        "confidence": "Confianza",
+        "version": "Versión",
+        "icon_slug": "Icono"
+      }
+    }
+  },
+  "desktopAi": {
+    "title": "Tu propia IA",
+    "subtitle": "Usa el plan de IA que ya pagas en el chat, la pizarra, las etiquetas y las ideas de Guidon. Sin clave API.",
+    "explain": "Inicia sesión con tu cuenta de ChatGPT y la IA de Guidon funcionará con tu plan. Cuenta para tu uso de ChatGPT.",
+    "connect": "Continuar con ChatGPT",
+    "waiting": "Termina de iniciar sesión en el navegador. Esta página se actualiza sola.",
+    "usingPlan": "Usando tu plan de ChatGPT.",
+    "usingPlanAs": "Usando el plan de ChatGPT de {email}.",
+    "manageUsage": "Gestionar uso",
+    "model": "Modelo",
+    "chooseModel": "Elige un modelo",
+    "disconnect": "Cerrar sesión",
+    "offline": "No se puede conectar con ChatGPT ahora. Inténtalo de nuevo cuando tengas conexión.",
+    "notRevoked": "Se cerró la sesión en este ordenador, pero no se pudo avisar a OpenAI. Puedes desconectar Guidon en los ajustes de ChatGPT.",
+    "privacy": "Tu sesión se queda en este ordenador. Cuando usas la IA, el contenido necesario del proyecto va de aquí directamente a OpenAI.",
+    "browserDone": "Sesión iniciada. Puedes cerrar esta pestaña y volver a Guidon.",
+    "errors": {
+      "expired": "Este enlace ya no es válido. Vuelve a Guidon e inténtalo de nuevo.",
+      "denied": "No diste permiso, así que no se conectó nada.",
+      "failed": "No se pudo iniciar sesión. Vuelve a Guidon e inténtalo de nuevo.",
+      "no_plan": "Sesión iniciada, pero Guidon no tiene permiso para usar tu plan de ChatGPT. Inténtalo de nuevo y permítelo."
+    },
+    "failures": {
+      "chatgpt_limit": "Has alcanzado el límite de uso de tu plan de ChatGPT. Inténtalo más tarde o revisa tu uso en ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT cerró la sesión en este ordenador. Vuelve a entrar desde el menú de tu cuenta, en «Tu propia IA».",
+      "chatgpt_not_eligible": "Esta cuenta de ChatGPT no puede usar su plan en otras aplicaciones."
+    }
   }
 }

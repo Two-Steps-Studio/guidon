@@ -6,7 +6,7 @@ encode zstd gzip
 # checks the action. Outside the signed-in sections - which redirect a
 # request without a session first - nothing needs more than Next's default
 # 1 MB. Same sections as SIGNED_IN_SECTIONS in src/lib/agent-web.ts.
-@public not path_regexp ^/(admin|api|dashboard|desktop|discord|invite|mini|marketplace|my-modules|my-tasks|oauth|organizations|plugins|profile|projects|sandbox|upgrade)(/|$)
+@public not path_regexp ^/(admin|api|dashboard|desktop|discord|invite|mini|marketplace|my-modules|my-tasks|oauth|organizations|plugins|profile|projects|sandbox|today|upgrade)(/|$)
 request_body @public {
 	max_size 1MB
 }

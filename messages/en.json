@@ -241,7 +241,10 @@
     "desktopPlugins": "Install editor plugins",
     "desktopSettings": "Desktop settings",
     "desktopUpdates": "Check for updates",
-    "sidebarLabel": "Main navigation"
+    "sidebarLabel": "Main navigation",
+    "agentMessages": "Messages",
+    "today": "Morning review",
+    "desktopAi": "Your own AI"
   },
   "commandPalette": {
     "noResultsHint": "Try a full task title or task ID, or check the selected project.",
@@ -299,7 +302,8 @@
     "upcomingEmpty": "Nothing assigned to you right now.",
     "activityTitle": "Recent activity",
     "activityEmpty": "Nothing has happened in your projects yet.",
-    "progress": "{done} of {total} tasks done"
+    "progress": "{done} of {total} tasks done",
+    "startReview": "Start the review"
   },
   "landing": {
     "metaTitle": "Guidon | Project management for small teams and game studios",
@@ -892,7 +896,10 @@
       "reportOpen": "Open",
       "reportOverdue": "Overdue",
       "reportFinished30": "Done, 30 days",
-      "reportUnknownPerson": "Unknown"
+      "reportUnknownPerson": "Unknown",
+      "emptyTitle": "Nothing here yet",
+      "emptyDescription": "Write down the first thing to do. Progress and charts show up once there are tasks.",
+      "emptyAction": "Open the task board"
     },
     "edit": {
       "trigger": "Edit project",
@@ -984,8 +991,7 @@
     "clearFilters": "Clear filters",
     "readOnlyAccess": "You have <b>{role}</b> access - the board is read-only.",
     "noTasksTitle": "No tasks yet",
-    "noTasksDescCanEdit": "Create the first task to start tracking work on this project.",
-    "noTasksAgentHint": "Or connect your AI agent and let it pick up the first task.",
+    "noTasksDescCanEdit": "Add your first task. You can bring the rest over, or let an agent pick things up.",
     "starterFailed": "Could not add the starter tasks. Try again.",
     "noTasksDescReadOnly": "Nothing has been planned for this project yet.",
     "progressDone": "{done}/{total} done ({percent}%)",
@@ -1496,6 +1502,15 @@
         "question": "Question",
         "featureRequest": "Feature request",
         "urgent": "Urgent"
+      },
+      "personal": {
+        "title": "Personal life",
+        "home": "Home",
+        "school": "School",
+        "health": "Health",
+        "shopping": "Shopping",
+        "friends": "Friends",
+        "money": "Money"
       }
     },
     "modulesTitle": "Modules",
@@ -2549,7 +2564,8 @@
       "software": "Code-focused: decisions, roadmap, tech stack, memory.",
       "design": "Moodboards and references, no tech stack.",
       "marketing": "Campaigns and content, light on tech.",
-      "support": "Just the board and files - simple and quick."
+      "support": "Just the board and files - simple and quick.",
+      "personal": "A plain list and calendar for school, home and plans. Tasks can repeat every week."
     },
     "teamTitle": "Who's working on it?",
     "teamDescription": "So Guidon can suggest the right next steps.",
@@ -2579,12 +2595,9 @@
     "finishFailed": "Couldn't create your workspace.",
     "skipToDashboard": "Go to the dashboard",
     "welcomeTitle": "Your project is ready",
-    "welcomeDescriptionSolo": "Start with an agent: connect it and give it the starter tasks.",
-    "welcomeDescriptionTeam": "Start with your team: invite people, then add the first task.",
     "welcomeFirstTask": "Add your first task",
     "welcomeInvite": "Invite your team",
     "welcomeImport": "Import tasks from Trello, Jira or CSV",
-    "welcomeConnectAgent": "Connect your agent",
     "welcomeStarterTasks": "Add starter tasks for your agent",
     "starterAdded": "3 starter tasks added to To do. Connect your agent and ask it to take the first one.",
     "starterTask_memory_title": "Agent: write down what this project is",
@@ -2594,7 +2607,6 @@
     "starterTask_improve_title": "Agent: make one small, safe improvement",
     "starterTask_improve_description": "Pick one small improvement you can finish in a few minutes (a typo, a missing README section, an unclear error message). Do it on a new branch, record_attempt with the files you changed, summarize it with comment_on_task and move this task to Review.",
     "starterRule": "Agents move finished tasks to Review, never straight to Done - a person checks the work first.",
-    "welcomeDismiss": "Dismiss",
     "skipSetup": "Skip - set up later"
   },
   "oauth": {
@@ -3221,16 +3233,10 @@
     "next": "Next",
     "skip": "Skip",
     "done": "Let's go",
-    "projectsTitle": "Projects",
-    "projectsBody": "Your team's projects. Next we'll open one - each has its own board, decisions, memory and files.",
     "newTaskTitle": "Add a task",
     "newTaskBody": "Click here to add your first task now - you don't have to finish the tour.",
     "boardTitle": "Board",
     "boardBody": "Columns are statuses. Drag a card, or use its menu, to move it along.",
-    "decisionsTitle": "Decisions",
-    "decisionsBody": "Record why something was decided. Link it to tasks so the reasoning stays next to the work.",
-    "filesTitle": "Files",
-    "filesBody": "Specs, designs and attachments for the project, in one place.",
     "agentTitle": "AI (optional)",
     "agentBody": "Connect Claude Code, Codex or another agent so it can read and update tasks. You can skip this.",
     "searchTitle": "Search",
@@ -3238,13 +3244,7 @@
     "replayTitle": "Replay the tour",
     "replayBody": "You can open this tour again from your account menu at any time.",
     "dashboardTitle": "Dashboard",
-    "dashboardBody": "Start your day here: what changed in your projects and what is waiting for you.",
-    "myTasksTitle": "My tasks",
-    "myTasksBody": "Every task assigned to you, across all projects, in one place.",
-    "memoryTitle": "Project memory",
-    "memoryBody": "Insights and lessons from finished work. People and AI agents read them before starting a new task.",
-    "organizationsTitle": "Organizations",
-    "organizationsBody": "Your team: members, roles, plan and settings shared by every project.",
+    "dashboardBody": "Start your day here. The morning review goes through what needs you, one thing at a time.",
     "menuHint": "On a phone you will find this in the menu: the button in the top left corner.",
     "searchBodyMobile": "The magnifier at the top takes you to tasks, projects and actions."
   },
@@ -3458,5 +3458,160 @@
     "issueConflict": "Someone changed {fields} in Guidon Cloud after you did here, so their version was kept.",
     "issueDeleted": "Deleted in Guidon Cloud before your change reached it.",
     "issueRejected": "Guidon Cloud didn't accept this change: {message}"
+  },
+  "liveAgents": {
+    "title": "AI agents at work",
+    "agent": "AI agent",
+    "reading": "reading",
+    "starting": "starting",
+    "commenting": "commenting",
+    "recording": "noting what it tried",
+    "editing": "editing",
+    "resting": "working",
+    "messaging": "messaging a teammate"
+  },
+  "agentMessages": {
+    "title": "Messages",
+    "subtitle": "Your agents and your teammates' agents talk here, so nobody changes the same thing twice.",
+    "emptyTitle": "No messages yet",
+    "emptyDescription": "Agents connected to Guidon write here with send_message. You can also write to them yourself.",
+    "placeholder": "Tell the agents what's changing...",
+    "to": "To",
+    "everyone": "Everyone",
+    "send": "Send",
+    "failed": "The message was not sent. Try again.",
+    "delete": "Delete message",
+    "toPerson": "to {name}",
+    "readBy": "Read by {names}",
+    "someone": "Former member",
+    "tryIt": "Ask your agent: \"{prompt}\"",
+    "prompt": "Tell the team in Guidon what you are working on"
+  },
+  "today": {
+    "title": "Morning review",
+    "news": "{done, plural, =0 {Nothing finished} one {# task finished} other {# tasks finished}} and {fresh, plural, =0 {nothing new} one {# new task} other {# new tasks}} since the last look ({since}).",
+    "position": "{current} of {total}",
+    "pickTitle": "Last step",
+    "undo": "Undo",
+    "skip": "Skip",
+    "approve": "Approve",
+    "approveDelete": "Approve deletion",
+    "reject": "Reject",
+    "accept": "Accept, it's done",
+    "sendBack": "Send back to work",
+    "doToday": "I'll do it today",
+    "nextWeek": "In a week",
+    "alreadyDone": "Already done",
+    "take": "I'll take it",
+    "toTodo": "Add to To do",
+    "askDelete": "{app} asks to delete this task.",
+    "askComplete": "{app} says this is finished and asks you to close it.",
+    "question": {
+      "review": "This waits for someone to check it. Is it good?",
+      "overdue": "The due date has passed. What now?",
+      "report": "New report. What do we do with it?"
+    },
+    "pickHeading": "Pick up to {count} for today",
+    "pickHint": "They go to the top of your dashboard and board, so you can get straight to work.",
+    "pickEmpty": "No open task is assigned to you. Pick something on the board when you're ready.",
+    "finish": "Done, let's go",
+    "left": "{count, plural, one {# more card waits} other {# more cards wait}} for the next review.",
+    "ready": "Ready in {time}",
+    "readyPlan": "Your day:",
+    "readyNoPlan": "Nothing waits for you.",
+    "start": "Start with the first one",
+    "toDashboard": "Go to the dashboard",
+    "failed": "That didn't work. Try again.",
+    "noProjectsTitle": "Nothing to review yet",
+    "noProjectsDescription": "Create a project first. Tomorrow morning you'll see here what happened in it.",
+    "noProjectsAction": "Create a project",
+    "setup": {
+      "ask": {
+        "create_project": "{app} asks to create a project.",
+        "create_organization": "{app} asks to create an organization.",
+        "update_project": "{app} asks to change project settings.",
+        "update_organization": "{app} asks to change organization settings.",
+        "organize_project": "{app} asks to tidy up the whole project. Untick what should stay as it is."
+      },
+      "name": "Name",
+      "description": "Description",
+      "project_type": "Type",
+      "hidden_sections": "Hidden sections",
+      "template": "Template",
+      "organization": "Organization",
+      "newOrganization": "{name} (new)",
+      "none": "none"
+    },
+    "plan": {
+      "list": "Planned changes",
+      "delete": "Delete",
+      "duplicate": "Duplicate of \"{title}\": close it",
+      "empty": "empty",
+      "skipped": "{count, plural, one {# change was} other {# changes were}} left out: the item changed in the meantime or could not be saved.",
+      "type": {
+        "task": "Tasks",
+        "file": "Files",
+        "reference": "Moodboard",
+        "decision": "Decisions",
+        "knowledge_source": "Knowledge",
+        "roadmap_phase": "Roadmap",
+        "memory": "Memory",
+        "technology": "Tech stack"
+      },
+      "field": {
+        "title": "Title",
+        "name": "Name",
+        "content": "Content",
+        "description": "Description",
+        "status": "Status",
+        "priority": "Priority",
+        "due_date": "Due date",
+        "tags": "Tags",
+        "category": "Category",
+        "caption": "Caption",
+        "impact": "Impact",
+        "alternatives": "Alternatives",
+        "decision_type": "Type",
+        "source_type": "Type",
+        "url": "Link",
+        "start_date": "Start",
+        "planned_end_date": "Planned end",
+        "actual_end_date": "Finished",
+        "completion_percentage": "Progress (%)",
+        "sort_order": "Order",
+        "memory_type": "Type",
+        "confidence": "Confidence",
+        "version": "Version",
+        "icon_slug": "Icon"
+      }
+    }
+  },
+  "desktopAi": {
+    "title": "Your own AI",
+    "subtitle": "Use the AI plan you already pay for in Guidon's chat, whiteboard, labels and insights. No API key.",
+    "explain": "Sign in with your ChatGPT account and Guidon's AI runs on your plan. It counts toward your ChatGPT usage.",
+    "connect": "Continue with ChatGPT",
+    "waiting": "Finish signing in in your browser. This page updates by itself.",
+    "usingPlan": "Using your ChatGPT plan.",
+    "usingPlanAs": "Using the ChatGPT plan of {email}.",
+    "manageUsage": "Manage usage",
+    "model": "Model",
+    "chooseModel": "Choose a model",
+    "disconnect": "Sign out",
+    "offline": "ChatGPT can't be reached right now. Try again when you're online.",
+    "notRevoked": "Signed out on this computer, but OpenAI could not be told. You can disconnect Guidon in ChatGPT's settings.",
+    "privacy": "Your sign-in stays on this computer. When you use AI, the project content it needs goes from here straight to OpenAI.",
+    "browserDone": "You're signed in. You can close this tab and go back to Guidon.",
+    "errors": {
+      "expired": "This sign-in link is no longer valid. Go back to Guidon and try again.",
+      "denied": "You didn't allow access, so nothing was connected.",
+      "failed": "Signing in didn't work. Go back to Guidon and try again.",
+      "no_plan": "You're signed in, but Guidon wasn't allowed to use your ChatGPT plan. Try again and allow it."
+    },
+    "failures": {
+      "chatgpt_limit": "Your ChatGPT plan's usage limit is reached. Try again later or check your usage in ChatGPT.",
+      "chatgpt_sign_in": "ChatGPT signed this computer out. Sign in again from your account menu, under Your own AI.",
+      "chatgpt_not_eligible": "This ChatGPT account can't use its plan in other apps."
+    }
   }
 }

@@ -54,6 +54,7 @@ export const PROJECT_TEMPLATES = {
   design: { disabledModules: ["technology"] },
   marketing: { disabledModules: ["technology", "context"] },
   support: { disabledModules: ["roadmap", "references", "technology", "context", "memory"] },
+  personal: { disabledModules: ["roadmap", "knowledge", "decisions", "references", "technology", "memory", "context"] },
 } as const satisfies Record<string, { disabledModules: readonly ProjectModule[] }>;
 
 export type ProjectTemplate = keyof typeof PROJECT_TEMPLATES;

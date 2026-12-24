@@ -76,7 +76,8 @@ export async function AppShell({ children, ...sidebarProps }: AppShellProps) {
           </Tooltip>
           <Separator orientation="vertical" className="h-4" />
           <BetaBadge />
-          <div className="flex-1" />
+          {/* The agents at work in the open project (components/work/agent-presence.tsx). */}
+          <div id="header-agents" className="flex min-w-0 flex-1 justify-end" />
           <CommandPalette key={sidebarProps.projectId ?? "global"} currentProjectId={sidebarProps.projectId} disabledModules={sidebarProps.disabledModules} showCustomModules={showCustomModules}
             adminUserDirectory={sidebarProps.adminPages?.includes("/admin/users")} />
           <NotificationsBell />
