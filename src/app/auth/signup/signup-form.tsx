@@ -151,7 +151,7 @@ export function SignupForm({ local, oauth, invitation }: { local: boolean; oauth
         priority
         className="h-8 w-auto dark:invert"
       /><BetaBadge /></div>
-      <GidoGuide message={invitation ? tGuide("invited", { name: invitation.name }) : redirectTarget === "/start/finish" ? tGuide("account") : tGuide("signup")} />
+      <GidoGuide message={invitation ? tGuide("invited", { name: invitation.name }) : redirectTarget === "/start/finish" ? tGuide("steps.account") : tGuide("signup")} />
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle as="h1" className="text-2xl font-bold">{t("title")}</CardTitle>

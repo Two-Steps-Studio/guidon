@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 export async function onboardingCoverage({page,context,origin,fixture,client,browserName}) {
   const email=`signup-${browserName}@guidon.example.test`;
   const user=(await client.query("SELECT id FROM auth.users WHERE email=$1",[email])).rows[0];
-  const name=`Onboarding project ${browserName}`;
+  const name=`Onboarding project ${browserName}`,studio=`Onboarding studio ${browserName}`;
   const invitedEmail=`invited-${browserName}@guidon.example.test`;
   let orgId,inviteLink;
   try {
@@ -16,24 +16,29 @@ export async function onboardingCoverage({page,context,origin,fixture,client,bro
       await staticPage.route("**/_next/static/**/*.js", route => route.abort());
       await staticPage.goto(`${origin}/start`);
       assert.ok(await staticPage.locator("#onboarding-project").isDisabled());
+      assert.ok(await staticPage.locator("#onboarding-studio").isDisabled());
     } finally {
       await staticPage.close();
     }
-    // One screen: a name, and optionally what it's for (a first task within 60 s,
-    // no workflow setup forced on anyone).
+    // Only the name is required; the rest is skippable (competitive task a5b26251:
+    // a first task within 60 s, no workflow setup forced on anyone).
     const started=Date.now();
-    const create=page.getByRole("button",{name:"Create my workspace",exact:true});
-    assert.ok(await create.isDisabled());
-    await page.locator("#onboarding-project").fill(name);
-    await page.getByRole("button",{name:"Design",exact:true}).click();
-    assert.equal(await page.getByRole("button",{name:"Design",exact:true}).getAttribute("aria-pressed"),"true");
-    await create.click();
+    assert.ok(await page.getByRole("button",{name:"Continue",exact:true}).isDisabled());
+    await page.locator("#onboarding-project").fill(name);await page.locator("#onboarding-studio").fill(studio);
+    await page.getByRole("button",{name:"Continue",exact:true}).click();
+    await page.getByRole("button",{name:"Back",exact:true}).click();
+    assert.equal(await page.locator("#onboarding-project").inputValue(),name);
+    await page.getByRole("button",{name:"Continue",exact:true}).click();
+    await page.getByRole("button",{name:/Website/}).click();
+    await page.getByRole("button",{name:"Skip - set up later",exact:true}).click();
+    await page.getByText("A small team",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"Create my workspace",exact:true}).click();
     await page.waitForURL(url=>/^\/projects\/[^/]+\/work$/.test(url.pathname));
     await page.getByRole("heading",{name:"Task board",exact:true}).waitFor();
     await page.getByText(name,{exact:true}).first().waitFor();
     const projectId=new URL(page.url()).pathname.split("/")[2];
     const project=(await client.query("SELECT organization_id,project_type,disabled_modules FROM projects WHERE id=$1",[projectId])).rows[0];orgId=project.organization_id;
-    assert.equal(project.project_type,null);assert.ok(project.disabled_modules.includes("technology"));
+    assert.equal(project.project_type,"website");assert.ok(project.disabled_modules.includes("technology"));
     for(const table of ["project_members","organization_members"]){const column=table==="project_members"?"project_id":"organization_id";assert.equal((await client.query(`SELECT role FROM ${table} WHERE ${column}=$1 AND user_id=$2`,[table==="project_members"?projectId:orgId,user.id])).rows[0].role,"owner");}
     assert.equal(await page.evaluate(()=>localStorage.getItem("guidon-onboarding")),null);
     // The first task is typed right on the empty board; the tour waits until there is something to show.

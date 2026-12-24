@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { projectColorFill } from "@/lib/brand-colors";
+import type { OnboardingTeamSize } from "@/lib/onboarding";
 import { newTaskId } from "@/lib/work/task-drafts";
 import type { Task, TaskStatus } from "@/types/task";
 import { createTask } from "./actions";
@@ -17,14 +18,15 @@ import { addAgentStarterTasks } from "./starter-actions";
 
 /**
  * The one place an empty project starts from: type the first task and press
- * Enter, with the other ways in below it. `welcome` = just created on /start.
+ * Enter, with the other ways in below it. `welcome` = just
+ * created on /start, with the team size answered there.
  */
 export function EmptyBoard({ projectId, userId, canEdit, aiEnabled, welcome, status, projectColor, onCreated, onImport, onConnectAgent }: {
   projectId: string;
   userId: string;
   canEdit: boolean;
   aiEnabled: boolean;
-  welcome: boolean;
+  welcome: OnboardingTeamSize | null;
   /** The column the first task goes to. */
   status: TaskStatus;
   projectColor?: string;
@@ -37,7 +39,7 @@ export function EmptyBoard({ projectId, userId, canEdit, aiEnabled, welcome, sta
   const [title, setTitle] = useState("");
   const [clientId] = useState(newTaskId);
   const [pending, setPending] = useState<"task" | "starter" | null>(null);
-  const track = (action: string) => { if (welcome) posthog.capture("onboarding_welcome_action", { action }); };
+  const track = (action: string) => { if (welcome) posthog.capture("onboarding_welcome_action", { action, team_size: welcome }); };
 
   const addFirstTask = async () => {
     track("first_task");
@@ -90,7 +92,7 @@ export function EmptyBoard({ projectId, userId, canEdit, aiEnabled, welcome, sta
           >
             <Input
               id="first-task"
-              autoFocus={welcome}
+              autoFocus={welcome !== null}
               value={title}
               maxLength={500}
               readOnly={pending === "task"}
@@ -105,12 +107,14 @@ export function EmptyBoard({ projectId, userId, canEdit, aiEnabled, welcome, sta
           </form>
           <p className="mt-8 text-xs text-muted-foreground">{tOnboarding("otherWays")}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
-            <Button size="sm" variant="ghost" asChild>
-              <Link href={`/projects/${projectId}/members`} onClick={() => track("invite")}>
-                <UserPlus className="h-4 w-4" />
-                {tOnboarding("welcomeInvite")}
-              </Link>
-            </Button>
+            {welcome !== "solo" && (
+              <Button size="sm" variant="ghost" asChild>
+                <Link href={`/projects/${projectId}/members`} onClick={() => track("invite")}>
+                  <UserPlus className="h-4 w-4" />
+                  {tOnboarding("welcomeInvite")}
+                </Link>
+              </Button>
+            )}
             <Button size="sm" variant="ghost" onClick={() => { track("import"); onImport(); }}>
               <Upload className="h-4 w-4" />
               {tOnboarding("welcomeImport")}

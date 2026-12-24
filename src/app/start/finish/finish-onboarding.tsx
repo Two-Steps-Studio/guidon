@@ -32,9 +32,10 @@ export function FinishOnboarding() {
         setError(result.error ?? t("finishFailed"));
         return;
       }
-      posthog.capture("onboarding_completed", { template: answers.template });
+      posthog.capture("onboarding_completed", { project_type: answers.projectType, template: answers.template, team_size: answers.teamSize });
       storeOnboarding(null);
-      router.replace(`/projects/${result.projectId}/work?welcome=1`);
+      // The team size decides what the board's welcome panel puts first.
+      router.replace(`/projects/${result.projectId}/work?welcome=${answers.teamSize}`);
     });
   }, [router, t]);
 

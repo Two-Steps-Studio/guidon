@@ -19,19 +19,18 @@ export async function completeOnboarding(raw: unknown): Promise<{ projectId: str
   const answers = parseOnboardingAnswers(raw);
   if (!answers) return { projectId: null, error: await tr("Something is missing - go back and fill in the steps.") };
 
-  const template = answers.template ?? "software";
   const [user, t] = await Promise.all([getCurrentUser(), getTranslations("onboarding")]);
-  const organization = await insertOrganization(user.id, t("studioDefault", { project: answers.projectName }).slice(0, 100));
+  const organization = await insertOrganization(user.id, answers.studioName || t("studioDefault", { project: answers.projectName }).slice(0, 100));
   if (organization.error !== null) return { projectId: null, error: organization.error };
 
   const project = await insertProject(user.id, { id: organization.id, project_limit: HOSTED_PROJECT_LIMIT_PER_ORG }, {
     name: answers.projectName,
     description: null,
-    project_type: template === "gamedev" ? "game" : null,
-    methodology: "standard",
+    project_type: answers.projectType,
+    methodology: answers.methodology,
     ai_enabled: null,
-    disabled_modules: [...PROJECT_TEMPLATES[template].disabledModules],
-    template,
+    disabled_modules: [...PROJECT_TEMPLATES[answers.template].disabledModules],
+    template: answers.template,
     via: "onboarding",
   });
   if (project.error !== null) return { projectId: null, error: project.error };

@@ -58,6 +58,7 @@ import {
 } from "@/lib/work/task-board";
 import { createTask, moveTask } from "./actions";
 import { EmptyBoard } from "./empty-board";
+import type { OnboardingTeamSize } from "@/lib/onboarding";
 import { markJustCompleted } from "@/lib/work/just-completed";
 import { toolResult, useWebMcpTools } from "@/components/agent/web-mcp";
 import { playSound } from "@/lib/sounds";
@@ -99,7 +100,7 @@ export function WorkBoard({
   aiEnabled = true,
   labelPresets = NO_LABEL_PRESETS,
   priorities,
-  welcome = false,
+  welcome = null,
   boardLimit = null,
 }: {
   projectId: string;
@@ -121,8 +122,8 @@ export function WorkBoard({
   labelPresets?: LabelPreset[];
   /** The project's priorities in importance order (resolvePriorities). */
   priorities: PriorityDef[];
-  /** Just created through onboarding (/start). */
-  welcome?: boolean;
+  /** Just created through onboarding (/start), for the team size answered there. */
+  welcome?: OnboardingTeamSize | null;
   /** Set when the project has more tasks than the board loads (page.tsx's TASK_LIMIT). */
   boardLimit?: number | null;
 }) {
@@ -147,7 +148,7 @@ export function WorkBoard({
   const [importOpen, setImportOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
   useEffect(() => {
-    if (welcome) posthog.capture("onboarding_step_viewed", { step: "welcome" });
+    if (welcome) posthog.capture("onboarding_step_viewed", { step: "welcome", team_size: welcome });
   }, [welcome]);
 
   // Deep link from the command palette (command-palette.tsx's resultHref) -

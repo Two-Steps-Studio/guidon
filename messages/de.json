@@ -2535,11 +2535,20 @@
   "onboarding": {
     "metaTitle": "Richte deinen Projektbereich ein",
     "metaDescription": "Richte einen Guidon-Arbeitsbereich für dein Team ein oder teste die Sandbox mit Beispielaufgaben.",
+    "stepOf": "Schritt {step} von {total}",
     "back": "Zurück",
+    "continue": "Weiter",
+    "typeTitle": "Was baust du?",
+    "typeDescription": "Wähle das Passendste - es richtet die richtigen Bereiche und Labels ein. Alles lässt sich später ändern.",
     "nameTitle": "Woran arbeitest du?",
-    "nameDescription": "Gib ihm einen Namen, dann bist du fast fertig. Du kannst alles später ändern.",
+    "nameDescription": "Gib deinem Projekt einen Namen. Mehr brauchst du nicht - die nächsten Fragen sind optional, und du kannst alles später ändern.",
     "projectNameLabel": "Projektname",
     "projectNamePlaceholder": "z. B. Emberfall",
+    "studioNameLabel": "Studio oder Team (optional)",
+    "studioNamePlaceholder": "z. B. Two Steps Studio",
+    "studioNameHint": "Deine Organisation in Guidon - wen du einlädst, tritt ihr bei.",
+    "workflowTitle": "Wie arbeitest du?",
+    "workflowDescription": "Eine Starteinrichtung für dein Feld. Bereiche und Labels kannst du jederzeit ändern.",
     "templateHint": {
       "gamedev": "Alle Bereiche, dazu Labels wie Gameplay, Art, Audio, Bug.",
       "software": "Code-orientiert: Entscheidungen, Roadmap, Tech-Stack, Memory.",
@@ -2548,6 +2557,26 @@
       "support": "Nur Board und Dateien - einfach und schnell.",
       "personal": "Einfache Liste und Kalender für Schule, Zuhause und Pläne. Aufgaben können sich jede Woche wiederholen."
     },
+    "teamTitle": "Wer arbeitet daran?",
+    "teamDescription": "Damit Guidon die richtigen nächsten Schritte vorschlägt.",
+    "team": {
+      "solo": "Nur ich",
+      "small": "Ein kleines Team",
+      "studio": "Ein Studio"
+    },
+    "teamHint": {
+      "solo": "Solo-Dev oder Freelancer",
+      "small": "2-10 Personen",
+      "studio": "Mehr Leute, mehrere Projekte"
+    },
+    "readyTitle": "Letzter Schritt: dein Konto",
+    "readyDescription": "Leg ein kostenloses Konto an, und dein Projekt ist gleich danach fertig - mit diesen Einstellungen.",
+    "readyTitleSignedIn": "Alles bereit",
+    "readyDescriptionSignedIn": "Wir legen deinen Arbeitsbereich mit diesen Einstellungen an.",
+    "summaryProject": "Projekt",
+    "summaryStudio": "Organisation",
+    "summaryWorkflow": "Einrichtung",
+    "summaryTeam": "Team",
     "studioDefault": "Team {project}",
     "createAccount": "Kostenloses Konto anlegen",
     "createWorkspace": "Meinen Arbeitsbereich anlegen",
@@ -2568,7 +2597,7 @@
     "starterTask_improve_title": "Agent: mach eine kleine, sichere Verbesserung",
     "starterTask_improve_description": "Wähle eine kleine Verbesserung, die in ein paar Minuten fertig ist (ein Tippfehler, ein fehlender README-Abschnitt, eine unklare Fehlermeldung). Setze sie in einem neuen Branch um, halte sie mit record_attempt samt geänderten Dateien fest, fasse sie mit comment_on_task zusammen und verschiebe diese Aufgabe nach Review.",
     "starterRule": "Agenten verschieben fertige Aufgaben nach Review, nie direkt nach Done - ein Mensch prüft die Arbeit zuerst.",
-    "kindLabel": "Wofür ist es? (optional)",
+    "skipSetup": "Überspringen - später einrichten",
     "firstTaskHint": "Was muss zuerst erledigt werden? Tippe es ein und drücke Enter.",
     "firstTaskPlaceholder": "z. B. Erstes Level fertigstellen",
     "firstTaskAdd": "Hinzufügen",
@@ -3296,9 +3325,14 @@
       "resetPassword": "Fast geschafft. Wähle ein neues Passwort, das du dir merken kannst.",
       "finishing": "Ich richte dein Projekt ein... einen Moment.",
       "finishFailed": "Etwas ist schiefgelaufen. Geh zurück und versuch es noch einmal - deine Antworten sind gespeichert.",
-      "start": "Hallo, ich bin Gido! Lass uns dein erstes Projekt einrichten. Das dauert weniger als eine Minute.",
-      "account": "Letzter Schritt: Erstelle dein Konto, dann wartet dein Projekt auf dich.",
-      "invited": "Dein Team in {name} wartet schon! Nutze die E-Mail-Adresse, an die die Einladung ging."
+      "invited": "Dein Team in {name} wartet schon! Nutze die E-Mail-Adresse, an die die Einladung ging.",
+      "steps": {
+        "name": "Hallo, ich bin Gido! Lass uns dein erstes Projekt einrichten. Fang mit einem Namen an - du kannst ihn später ändern.",
+        "type": "Was baust du? Ich wähle das passende Board und die Labels dafür.",
+        "workflow": "Wähle, wie dein Team arbeitet. Ich lege die Spalten passend an.",
+        "team": "Arbeitest du allein oder im Team? Ich zeige dir die passenden nächsten Schritte.",
+        "account": "Letzter Schritt: Erstelle dein Konto und dein Projekt wartet auf dich."
+      }
     }
   },
   "downloadPage": {
