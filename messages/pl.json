@@ -3390,9 +3390,9 @@
       "linux": "64-bit, większość dystrybucji"
     },
     "kind": {
-      "windowsSetup": "Pobierz na Windows",
-      "windowsMsi": "Instalator MSI (dla działów IT)",
-      "appImage": "Pobierz AppImage",
+      "windowsSetup": "Instalator Windows (.exe)",
+      "windowsMsi": "Pakiet MSI, dla firm (.msi)",
+      "appImage": "AppImage",
       "deb": "Debian / Ubuntu (.deb)",
       "rpm": "Fedora / openSUSE (.rpm)"
     },

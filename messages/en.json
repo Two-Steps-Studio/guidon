@@ -3390,9 +3390,9 @@
       "linux": "64-bit, most distributions"
     },
     "kind": {
-      "windowsSetup": "Download for Windows",
-      "windowsMsi": "MSI installer (for IT deployment)",
-      "appImage": "Download AppImage",
+      "windowsSetup": "Windows installer (.exe)",
+      "windowsMsi": "MSI package, for IT (.msi)",
+      "appImage": "AppImage",
       "deb": "Debian / Ubuntu (.deb)",
       "rpm": "Fedora / openSUSE (.rpm)"
     },

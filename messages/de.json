@@ -3345,9 +3345,9 @@
       "linux": "64-Bit, die meisten Distributionen"
     },
     "kind": {
-      "windowsSetup": "Für Windows herunterladen",
-      "windowsMsi": "MSI-Installer (für IT-Verteilung)",
-      "appImage": "AppImage herunterladen",
+      "windowsSetup": "Windows-Installer (.exe)",
+      "windowsMsi": "MSI-Paket, für die IT (.msi)",
+      "appImage": "AppImage",
       "deb": "Debian / Ubuntu (.deb)",
       "rpm": "Fedora / openSUSE (.rpm)"
     },

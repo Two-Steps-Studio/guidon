@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { GITHUB_REPO_URL } from "@/lib/project-links";
 import { publicOpenGraph } from "@/lib/public-open-graph";
@@ -34,9 +35,10 @@ async function latestDesktopRelease(): Promise<DesktopDownloads | null> {
   }
 }
 
-const PLATFORMS: { title: "windows" | "linux"; primary: InstallerKind; others: InstallerKind[] }[] = [
-  { title: "windows", primary: "windowsSetup", others: ["windowsMsi"] },
-  { title: "linux", primary: "appImage", others: ["deb", "rpm"] },
+/** The first kind is the one most people want: its button is filled, the others outlined. */
+const PLATFORMS: { title: "windows" | "linux"; kinds: InstallerKind[] }[] = [
+  { title: "windows", kinds: ["windowsSetup", "windowsMsi"] },
+  { title: "linux", kinds: ["appImage", "deb", "rpm"] },
 ];
 
 /** Guidon Desktop for Windows and Linux: the installers of the newest release on GitHub. */
@@ -70,35 +72,28 @@ export default async function DownloadPage() {
         {release ? (
           <section className="grid gap-6 md:grid-cols-2" aria-label={t("installers")}>
             {PLATFORMS.map((platform) => {
-              const primary = release.installers[platform.primary];
-              const others = platform.others.flatMap((kind) => {
+              const installers = platform.kinds.flatMap((kind) => {
                 const installer = release.installers[kind];
                 return installer ? [{ kind, ...installer }] : [];
               });
+              if (installers.length === 0) return null;
               return (
                 <div key={platform.title} className="rounded-xl border border-border bg-card p-6">
                   <h2 className="text-xl font-semibold">{t(`platform.${platform.title}`)}</h2>
                   <p className="mt-1 text-sm text-muted-foreground">{t(`requirements.${platform.title}`)}</p>
-                  {primary && (
-                    <a
-                      href={primary.url}
-                      className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2"
-                    >
-                      <Download className="size-4" aria-hidden />
-                      {t(`kind.${platform.primary}`)} <span className="opacity-80">({size(primary.size)})</span>
-                    </a>
-                  )}
-                  {others.length > 0 && (
-                    <ul className="mt-4 space-y-1 text-sm">
-                      {others.map((installer) => (
-                        <li key={installer.kind}>
-                          <a href={installer.url} className="inline-flex min-h-9 items-center text-primary underline underline-offset-4">
-                            {t(`kind.${installer.kind}`)} ({size(installer.size)})
+                  <ul className="mt-5 space-y-3">
+                    {installers.map((installer) => (
+                      <li key={installer.kind}>
+                        <Button asChild variant={installer.kind === platform.kinds[0] ? "default" : "outline"} className="h-auto min-h-12 w-full whitespace-normal py-2">
+                          <a href={installer.url}>
+                            <Download className="size-4 shrink-0" aria-hidden />
+                            {t(`kind.${installer.kind}`)}
+                            <span className="shrink-0 rounded-md bg-current/10 px-2 py-0.5 text-xs">{size(installer.size)}</span>
                           </a>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                        </Button>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               );
             })}
