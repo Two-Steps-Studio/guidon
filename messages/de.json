@@ -310,7 +310,6 @@
     "metaDescription": "Aufgabenboard, Roadmap und Entscheidungslog für kleine Teams und Spielestudios, mit dem Warum hinter jeder Aufgabe. Engine-Plugins für Spieleentwickler, KI optional. Kostenlos starten.",
     "design": {
       "navStart": "Loslegen",
-      "taskDetails": "Aufgabendetails",
       "skip": "Zum Inhalt",
       "navLabel": "Hauptnavigation",
       "navProduct": "Produkt",
@@ -3568,5 +3567,13 @@
       "chatgpt_sign_in": "ChatGPT hat diesen Computer abgemeldet. Melde dich im Kontomenü unter „Deine eigene KI“ neu an.",
       "chatgpt_not_eligible": "Dieses ChatGPT-Konto kann seinen Tarif nicht in anderen Apps nutzen."
     }
+  },
+  "colorPicker": {
+    "ready": "Fertige Farben",
+    "pick": "{color} wählen",
+    "hue": "Farbton",
+    "saturation": "Sättigung",
+    "lightness": "Helligkeit",
+    "hex": "Farbcode"
   }
 }

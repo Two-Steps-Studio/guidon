@@ -118,8 +118,11 @@ export default async function Home() {
             <h2 id="hero-shot-title" className="sr-only">{t("heroShotTitle")}</h2>
             <div id="product-preview-frame" className={styles.productFrame}>
               <ProductScreen label={t("exploreProduct")} views={[
-                {key:"hero-dashboard",title:t("previewDashboard"),alt:t("heroShotAlt")},
-                {key:"taskBoard",title:d("taskDetails"),alt:d("taskDetails")},
+                {key:"board",title:t("features.taskBoard.title"),alt:t("features.taskBoard.title")},
+                {key:"whiteboard",title:t("features.whiteboard.title"),alt:t("features.whiteboard.title")},
+                {key:"gameReports",title:t("features.gameReports.title"),alt:t("features.gameReports.title")},
+                {key:"dashboard",title:t("previewDashboard"),alt:t("heroShotAlt")},
+                {key:"decisions",title:t("features.decisions.title"),alt:t("features.decisions.title")},
                 {key:"roadmap",title:t("features.roadmap.title"),alt:t("features.roadmap.title")},
               ]}/>
             </div>

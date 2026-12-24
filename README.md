@@ -16,8 +16,8 @@ Tasks, decisions and project memory in one place, built for game and software te
 [![Skills](https://skills.sh/b/two-steps-studio/guidon)](https://skills.sh/two-steps-studio/guidon)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./public/landing/taskBoard-dark.webp">
-  <img src="./public/landing/taskBoard-light.webp" alt="Guidon task board">
+  <source media="(prefers-color-scheme: dark)" srcset="./public/landing/window-board-dark.webp">
+  <img src="./public/landing/window-board-light.webp" alt="Guidon task board">
 </picture>
 
 </div>

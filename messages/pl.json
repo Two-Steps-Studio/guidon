@@ -310,7 +310,6 @@
     "metaDescription": "Tablica zadań, roadmapa i dziennik decyzji dla małych zespołów i studiów gier, z powodem każdego zadania pod ręką. Pluginy do silników gier, AI opcjonalnie. Za darmo na start.",
     "design": {
       "navStart": "Zacznij",
-      "taskDetails": "Szczegóły zadania",
       "skip": "Przejdź do treści",
       "navLabel": "Nawigacja główna",
       "navProduct": "Produkt",
@@ -3613,5 +3612,13 @@
       "chatgpt_sign_in": "ChatGPT wylogował ten komputer. Zaloguj się ponownie z menu konta, w „Twoje własne AI”.",
       "chatgpt_not_eligible": "To konto ChatGPT nie może używać swojego planu w innych aplikacjach."
     }
+  },
+  "colorPicker": {
+    "ready": "Gotowe kolory",
+    "pick": "Wybierz {color}",
+    "hue": "Odcień",
+    "saturation": "Nasycenie",
+    "lightness": "Jasność",
+    "hex": "Kod koloru"
   }
 }

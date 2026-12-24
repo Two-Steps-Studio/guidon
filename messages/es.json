@@ -310,7 +310,6 @@
     "metaDescription": "Tablero de tareas, roadmap y registro de decisiones para equipos pequeños y estudios de videojuegos, con el porqué de cada tarea. Plugins para motores de juego, IA opcional. Empieza gratis.",
     "design": {
       "navStart": "Empezar",
-      "taskDetails": "Detalle de tarea",
       "skip": "Saltar al contenido",
       "navLabel": "Navegación principal",
       "navProduct": "Producto",
@@ -3568,5 +3567,13 @@
       "chatgpt_sign_in": "ChatGPT cerró la sesión en este ordenador. Vuelve a entrar desde el menú de tu cuenta, en «Tu propia IA».",
       "chatgpt_not_eligible": "Esta cuenta de ChatGPT no puede usar su plan en otras aplicaciones."
     }
+  },
+  "colorPicker": {
+    "ready": "Colores listos",
+    "pick": "Elegir {color}",
+    "hue": "Tono",
+    "saturation": "Saturación",
+    "lightness": "Luminosidad",
+    "hex": "Código de color"
   }
 }

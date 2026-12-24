@@ -310,7 +310,6 @@
     "metaDescription": "Task board, roadmap and decision log for small teams and game studios, with the why behind every task. Engine plugins for game devs, optional AI. Free to start.",
     "design": {
       "navStart": "Start free",
-      "taskDetails": "Task details",
       "skip": "Skip to content",
       "navLabel": "Main navigation",
       "navProduct": "Product",
@@ -3613,5 +3612,13 @@
       "chatgpt_sign_in": "ChatGPT signed this computer out. Sign in again from your account menu, under Your own AI.",
       "chatgpt_not_eligible": "This ChatGPT account can't use its plan in other apps."
     }
+  },
+  "colorPicker": {
+    "ready": "Ready colours",
+    "pick": "Pick {color}",
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "hex": "Colour code"
   }
 }
