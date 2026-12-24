@@ -21,7 +21,8 @@ jobs:
           Get-MpPreference | Select-Object ExclusionPath, DisableRealtimeMonitoring, MAPSReporting, SubmitSamplesConsent, CloudBlockLevel, DisableBlockAtFirstSeen | Format-List
           (Get-MpPreference).ExclusionPath | Where-Object { $_ } | ForEach-Object { Remove-MpPreference -ExclusionPath $_ }
           Set-MpPreference -MAPSReporting Advanced -CloudBlockLevel High -DisableBlockAtFirstSeen $false -SubmitSamplesConsent NeverSend -DisableRealtimeMonitoring $false
-          Update-MpSignature
+          $ErrorActionPreference = "Continue"
+          foreach ($i in 1..6) { Start-Sleep 10; try { Update-MpSignature -ErrorAction Stop; break } catch { "retry: $_" } }
           Get-MpComputerStatus | Select-Object AMRunningMode, AntivirusEnabled, RealTimeProtectionEnabled, AntivirusSignatureVersion | Format-List
           $mp = "$env:ProgramFiles\Windows Defender\MpCmdRun.exe"
           & $mp -ValidateMapsConnection
