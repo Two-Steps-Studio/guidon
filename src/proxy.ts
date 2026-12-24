@@ -142,8 +142,9 @@ const EXACT_PUBLIC_ROUTES = new Set([
 // /widget/ holds the embeddable bug-report widget (public/widget/report.js),
 // loaded by other people's websites with no Guidon session.
 // /.well-known/ holds discovery documents (RFC 9727 API catalog) for agents.
+// /invite/<token> shows a signed-out visitor who invited them; accepting needs a session.
 // /compare/ and /for/ are public marketing pages (src/lib/{compare,use-cases}.ts).
-const PUBLIC_ROUTE_PREFIXES = ['/auth/', '/api/v1/', '/legal/', '/downloads/plugins/', '/widget/', '/.well-known/', '/compare/', '/for/']
+const PUBLIC_ROUTE_PREFIXES = ['/auth/', '/api/v1/', '/legal/', '/downloads/plugins/', '/widget/', '/.well-known/', '/invite/', '/compare/', '/for/']
 
 /** Signed-in users are bounced away from these. */
 const AUTH_ENTRY_ROUTES = new Set(['/auth/login', '/auth/signup'])

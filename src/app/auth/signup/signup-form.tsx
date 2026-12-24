@@ -27,13 +27,13 @@ const clientHydrated = () => true
 const serverHydrated = () => false
 
 /** `local` - see login-form.tsx's comment; same reasoning applies here. */
-export function SignupForm({ local, oauth }: { local: boolean; oauth: OAuthSetup }) {
+export function SignupForm({ local, oauth, invitation }: { local: boolean; oauth: OAuthSetup; invitation: { email: string; name: string } | null }) {
   const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated)
   const t = useTranslations("auth.signup")
   const tGuide = useTranslations("companion.guide")
   const tCommon = useTranslations("auth.common")
   const { errors, fieldProps, setFieldError } = useAuthFieldErrors()
-  const [email, setEmail] = useState("")
+  const [email, setEmail] = useState(invitation?.email ?? "")
   const [password, setPassword] = useState("")
   const [fullName, setFullName] = useState("")
   const [loading, setLoading] = useState(false)
@@ -151,7 +151,7 @@ export function SignupForm({ local, oauth }: { local: boolean; oauth: OAuthSetup
         priority
         className="h-8 w-auto dark:invert"
       /><BetaBadge /></div>
-      <GidoGuide message={tGuide("signup")} />
+      <GidoGuide message={invitation ? tGuide("invited", { name: invitation.name }) : redirectTarget === "/start/finish" ? tGuide("account") : tGuide("signup")} />
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle as="h1" className="text-2xl font-bold">{t("title")}</CardTitle>

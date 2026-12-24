@@ -1,67 +1,28 @@
-import type { ProjectMethodology, ProjectType } from "@/types/project";
 import { isProjectTemplate, type ProjectTemplate } from "@/lib/work/project-modules";
 
 /**
- * The /start onboarding: a few questions answered BEFORE signing up, kept in
- * this browser (localStorage) until the account exists, then turned into an
- * organization and a first project by completeOnboarding (app/start/finish).
- * Shared by the wizard (client) and the action (server), so both validate
- * the same way.
+ * The /start onboarding: a name and what the project is for, given BEFORE
+ * signing up, kept in this browser (localStorage) until the account exists,
+ * then turned into an organization and a first project by completeOnboarding
+ * (app/start/finish). Shared by the form (client) and the action (server),
+ * so both validate the same way.
  */
 
-export const ONBOARDING_STORAGE_KEY = "guidon-onboarding";
-
-export const ONBOARDING_PROJECT_TYPES = ["game", "website", "mobile_app", "api", "tool", "other"] as const satisfies readonly ProjectType[];
-export const ONBOARDING_TEAM_SIZES = ["solo", "small", "studio"] as const;
-export type OnboardingTeamSize = (typeof ONBOARDING_TEAM_SIZES)[number];
+const ONBOARDING_STORAGE_KEY = "guidon-onboarding";
 
 export interface OnboardingAnswers {
-  projectType: ProjectType;
   projectName: string;
-  /** Organization name; empty = "<project> team". */
-  studioName: string;
-  template: ProjectTemplate;
-  methodology: ProjectMethodology;
-  teamSize: OnboardingTeamSize;
-}
-
-export type OnboardingDraft = Omit<OnboardingAnswers, "projectType" | "template" | "teamSize"> & {
-  projectType: ProjectType | null;
+  /** null = not picked: a plain software setup. */
   template: ProjectTemplate | null;
-  teamSize: OnboardingTeamSize | null;
-  step: number;
-};
-
-/** A sensible template for what's being built - pre-selected, still changeable. */
-export function isOnboardingTeamSize(value: unknown): value is OnboardingTeamSize {
-  return (ONBOARDING_TEAM_SIZES as readonly unknown[]).includes(value);
 }
 
-export function defaultTemplateFor(type: ProjectType): ProjectTemplate {
-  if (type === "game") return "gamedev";
-  if (type === "website") return "design";
-  return "software";
-}
-
-/** Answers as they came from storage or the client - anything off is null. */
+/** Answers as they came from storage or the client - null without a name. */
 export function parseOnboardingAnswers(value: unknown): OnboardingAnswers | null {
   if (!value || typeof value !== "object") return null;
   const v = value as Record<string, unknown>;
   const projectName = typeof v.projectName === "string" ? v.projectName.trim().slice(0, 100) : "";
-  const studioName = typeof v.studioName === "string" ? v.studioName.trim().slice(0, 100) : "";
   if (!projectName) return null;
-  if (!(ONBOARDING_PROJECT_TYPES as readonly unknown[]).includes(v.projectType)) return null;
-  if (typeof v.template !== "string" || !isProjectTemplate(v.template)) return null;
-  if (v.methodology !== "standard" && v.methodology !== "scrum") return null;
-  if (!(ONBOARDING_TEAM_SIZES as readonly unknown[]).includes(v.teamSize)) return null;
-  return {
-    projectType: v.projectType as ProjectType,
-    projectName,
-    studioName,
-    template: v.template,
-    methodology: v.methodology,
-    teamSize: v.teamSize as OnboardingTeamSize,
-  };
+  return { projectName, template: typeof v.template === "string" && isProjectTemplate(v.template) ? v.template : null };
 }
 
 export function readStoredOnboarding(): OnboardingAnswers | null {
@@ -72,42 +33,11 @@ export function readStoredOnboarding(): OnboardingAnswers | null {
   }
 }
 
-export function readStoredOnboardingDraft(lastStep: number): OnboardingDraft | null {
-  try {
-    const value: unknown = JSON.parse(localStorage.getItem(ONBOARDING_STORAGE_KEY) ?? "null");
-    if (!value || typeof value !== "object") return null;
-    const v = value as Record<string, unknown>;
-    const legacy = parseOnboardingAnswers(value);
-    if (typeof v.step !== "number" || !Number.isInteger(v.step)) {
-      return legacy ? { ...legacy, step: lastStep } : null;
-    }
-
-    const projectName = typeof v.projectName === "string" ? v.projectName.slice(0, 100) : "";
-    const projectType = ONBOARDING_PROJECT_TYPES.find(type => type === v.projectType) ?? null;
-    const template = typeof v.template === "string" && isProjectTemplate(v.template) ? v.template : null;
-    const teamSize = ONBOARDING_TEAM_SIZES.find(size => size === v.teamSize) ?? null;
-    const firstIncomplete = [Boolean(projectName.trim()), Boolean(projectType), Boolean(template), Boolean(teamSize)]
-      .findIndex(answered => !answered);
-
-    return {
-      projectName,
-      projectType,
-      studioName: typeof v.studioName === "string" ? v.studioName.slice(0, 100) : "",
-      template,
-      methodology: v.methodology === "scrum" ? "scrum" : "standard",
-      teamSize,
-      step: Math.max(0, Math.min(v.step, firstIncomplete < 0 ? lastStep : firstIncomplete)),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export function storeOnboarding(answers: OnboardingAnswers | OnboardingDraft | null): void {
+export function storeOnboarding(answers: OnboardingAnswers | null): void {
   try {
     if (answers) localStorage.setItem(ONBOARDING_STORAGE_KEY, JSON.stringify(answers));
     else localStorage.removeItem(ONBOARDING_STORAGE_KEY);
   } catch {
-    // Storage blocked: the wizard still works within the page.
+    // Storage blocked: the form still works within the page.
   }
 }

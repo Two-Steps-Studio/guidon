@@ -35,14 +35,14 @@ const serverHydrated = () => false
  * client-side signInWithPassword - and the OAuth buttons go through
  * Guidon's own OAuth client (/auth/oauth/<provider>) instead of Supabase.
  */
-export function LoginForm({ local, oauth }: { local: boolean; oauth: OAuthSetup }) {
+export function LoginForm({ local, oauth, invitation }: { local: boolean; oauth: OAuthSetup; invitation: { email: string; name: string } | null }) {
   const hydrated = useSyncExternalStore(subscribeHydration, clientHydrated, serverHydrated)
   const t = useTranslations("auth.login")
   const tGuide = useTranslations("companion.guide")
   const tCommon = useTranslations("auth.common")
   const tSignup = useTranslations("auth.signup")
   const { errors, fieldProps } = useAuthFieldErrors()
-  const [email, setEmail] = useState("")
+  const [email, setEmail] = useState(invitation?.email ?? "")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const router = useRouter()
@@ -110,7 +110,7 @@ export function LoginForm({ local, oauth }: { local: boolean; oauth: OAuthSetup 
         priority
         className="h-8 w-auto dark:invert"
       /><BetaBadge /></div>
-      <GidoGuide message={tGuide("login")} />
+      <GidoGuide message={invitation ? tGuide("invited", { name: invitation.name }) : tGuide("login")} />
       <Card className="w-full max-w-md">
         <CardHeader className="space-y-1">
           <CardTitle as="h1" className="text-2xl font-bold">{t("title")}</CardTitle>

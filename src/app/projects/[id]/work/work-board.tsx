@@ -6,12 +6,11 @@ import type { LabelPreset } from "@/lib/work/label-presets";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Bot, Columns3, ListChecks, ListTree, Loader2, Plus, Settings, Upload, UserPlus, X } from "lucide-react";
+import { Bot, Columns3, ListTree, Plus, Settings, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import posthog from "posthog-js";
-import type { OnboardingTeamSize } from "@/lib/onboarding";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select";
@@ -58,13 +57,13 @@ import {
   type RelativeTaskPosition,
 } from "@/lib/work/task-board";
 import { createTask, moveTask } from "./actions";
+import { EmptyBoard } from "./empty-board";
 import { markJustCompleted } from "@/lib/work/just-completed";
 import { toolResult, useWebMcpTools } from "@/components/agent/web-mcp";
 import { playSound } from "@/lib/sounds";
 import { CreateTaskDialog } from "./create-task-dialog";
 import { ImportTasksDialog } from "./import-tasks-dialog";
 import { ConnectAgentDialog } from "./connect-agent-dialog";
-import { addAgentStarterTasks } from "./starter-actions";
 import { bulkUpdateTasks, type BulkOperation } from "./bulk-actions";
 import { BulkBar } from "./bulk-bar";
 import { AiTaskChat } from "./ai-task-chat";
@@ -100,7 +99,7 @@ export function WorkBoard({
   aiEnabled = true,
   labelPresets = NO_LABEL_PRESETS,
   priorities,
-  welcome = null,
+  welcome = false,
   boardLimit = null,
 }: {
   projectId: string;
@@ -122,8 +121,8 @@ export function WorkBoard({
   labelPresets?: LabelPreset[];
   /** The project's priorities in importance order (resolvePriorities). */
   priorities: PriorityDef[];
-  /** Just created through onboarding: the first-steps card, ordered for the team size answered there. */
-  welcome?: OnboardingTeamSize | null;
+  /** Just created through onboarding (/start). */
+  welcome?: boolean;
   /** Set when the project has more tasks than the board loads (page.tsx's TASK_LIMIT). */
   boardLimit?: number | null;
 }) {
@@ -147,12 +146,9 @@ export function WorkBoard({
   }, []);
   const [importOpen, setImportOpen] = useState(false);
   const [agentOpen, setAgentOpen] = useState(false);
-  const [starterPending, setStarterPending] = useState(false);
-  const trackWelcome = (action: string) => welcome && posthog.capture("onboarding_welcome_action", { action, team_size: welcome });
   useEffect(() => {
-    if (welcome !== null) posthog.capture("onboarding_step_viewed", { step: "welcome", team_size: welcome });
+    if (welcome) posthog.capture("onboarding_step_viewed", { step: "welcome" });
   }, [welcome]);
-  const tOnboarding = useTranslations("onboarding");
 
   // Deep link from the command palette (command-palette.tsx's resultHref) -
   // `?openTask=<id>` opens that task's detail dialog on arrival, same as
@@ -443,31 +439,6 @@ export function WorkBoard({
         ? current.tasks.map((item) => (item.id === task.id ? task : item))
         : [...current.tasks, task],
     }));
-
-  const addStarterTasks = async () => {
-    if (welcome !== null) trackWelcome("starter_tasks");
-    setStarterPending(true);
-    try {
-      const result = await addAgentStarterTasks(projectId);
-      result.tasks.forEach(upsertTask);
-      if (result.error) toast.error(result.error);
-      else
-        toast.success(tOnboarding("starterAdded"), {
-          action: { label: t("connectAgent"), onClick: () => setAgentOpen(true) },
-        });
-    } catch {
-      toast.error(t("starterFailed"));
-    } finally {
-      setStarterPending(false);
-    }
-  };
-
-  const starterButton = (
-    <Button size="sm" variant="outline" onClick={addStarterTasks} disabled={starterPending}>
-      {starterPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ListChecks className="h-4 w-4" />}
-      {tOnboarding("welcomeStarterTasks")}
-    </Button>
-  );
 
   // Stable identity for the board (KanbanBoard is memo()'d): always calls the
   // latest handleMove, which closes over the current state and columns.
@@ -789,47 +760,18 @@ export function WorkBoard({
         )}
 
         {empty ? (
-          // The one place an empty project starts from: a first task, and the other ways in below it.
-          <div className="rounded-xl border border-dashed border-border px-4 py-16 text-center">
-            <h2 className="text-lg font-semibold text-foreground">{welcome ? tOnboarding("welcomeTitle") : t("noTasksTitle")}</h2>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-              {canEdit ? t("noTasksDescCanEdit") : t("noTasksDescReadOnly")}
-            </p>
-            {canEdit && (
-              <>
-                <Button
-                  className="mt-5"
-                  data-tour="new-task"
-                  onClick={(event) => { trackWelcome("first_task"); openCreate(columns[0]?.status ?? "todo", event.currentTarget); }}
-                  style={projectColorFill(projectColor)}
-                >
-                  <Plus className="h-4 w-4" />
-                  {tOnboarding("welcomeFirstTask")}
-                </Button>
-                <div className="mt-6 flex flex-wrap justify-center gap-2">
-                  {welcome && welcome !== "solo" && (
-                    <Button size="sm" variant="ghost" asChild>
-                      <Link href={`/projects/${projectId}/members`} onClick={() => trackWelcome("invite")}>
-                        <UserPlus className="h-4 w-4" />
-                        {tOnboarding("welcomeInvite")}
-                      </Link>
-                    </Button>
-                  )}
-                  <Button size="sm" variant="ghost" onClick={() => { trackWelcome("import"); setImportOpen(true); }}>
-                    <Upload className="h-4 w-4" />
-                    {tOnboarding("welcomeImport")}
-                  </Button>
-                  {aiEnabled && (
-                    <Button size="sm" variant="ghost" data-tour="connect-agent" onClick={() => { trackWelcome("connect_agent"); setAgentOpen(true); }}>
-                      <Bot className="h-4 w-4" />
-                      {t("connectAgent")}
-                    </Button>
-                  )}
-                  {aiEnabled && starterButton}
-                </div>
-              </>
-            )}
-          </div>
+          <EmptyBoard
+            projectId={projectId}
+            userId={userId}
+            canEdit={canEdit}
+            aiEnabled={aiEnabled}
+            welcome={welcome}
+            status={(columns.find((column) => column.status === "todo") ?? columns[0])?.status ?? "todo"}
+            projectColor={projectColor}
+            onCreated={upsertTask}
+            onImport={() => setImportOpen(true)}
+            onConnectAgent={() => setAgentOpen(true)}
+          />
         ) : filtersActive && filteredTasks.length === 0 ? (
           // Tasks exist but the filters hide all of them: say so once, with the way out.
           <div className="rounded-xl border border-dashed border-border py-16 text-center">

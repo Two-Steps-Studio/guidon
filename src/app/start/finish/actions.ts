@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { insertOrganization, insertProject } from "@/lib/data/create-workspace";
 import { getCurrentUser } from "@/lib/data/current-user";
 import { HOSTED_PROJECT_LIMIT_PER_ORG } from "@/lib/limits";
@@ -18,18 +19,19 @@ export async function completeOnboarding(raw: unknown): Promise<{ projectId: str
   const answers = parseOnboardingAnswers(raw);
   if (!answers) return { projectId: null, error: await tr("Something is missing - go back and fill in the steps.") };
 
-  const user = await getCurrentUser();
-  const organization = await insertOrganization(user.id, answers.studioName || `${answers.projectName} team`);
+  const template = answers.template ?? "software";
+  const [user, t] = await Promise.all([getCurrentUser(), getTranslations("onboarding")]);
+  const organization = await insertOrganization(user.id, t("studioDefault", { project: answers.projectName }).slice(0, 100));
   if (organization.error !== null) return { projectId: null, error: organization.error };
 
   const project = await insertProject(user.id, { id: organization.id, project_limit: HOSTED_PROJECT_LIMIT_PER_ORG }, {
     name: answers.projectName,
     description: null,
-    project_type: answers.projectType,
-    methodology: answers.methodology,
+    project_type: template === "gamedev" ? "game" : null,
+    methodology: "standard",
     ai_enabled: null,
-    disabled_modules: [...PROJECT_TEMPLATES[answers.template].disabledModules],
-    template: answers.template,
+    disabled_modules: [...PROJECT_TEMPLATES[template].disabledModules],
+    template,
     via: "onboarding",
   });
   if (project.error !== null) return { projectId: null, error: project.error };

@@ -4,9 +4,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { MailX, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { getCurrentUser } from "@/lib/data/current-user";
-import { dataClient } from "@/lib/data-client";
-import { isWellFormedInvitationToken } from "@/lib/invitations";
+import { getOptionalCurrentUser } from "@/lib/data/current-user";
+import { getInvitationByToken } from "@/lib/data/invitation-preview";
 import { AcceptInvitationButton } from "./accept-button";
 
 export const metadata: Metadata = {
@@ -14,36 +13,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-interface Preview {
-  status: string;
-  email: string;
-  role: string;
-  organization_id: string | null;
-  project_id: string | null;
-  target_name: string | null;
-  inviter_name: string | null;
-  expires_at: string | Date;
-}
-
 /**
- * /invite/<token> - an invitation link from an email (migration 091). The
- * proxy sends a signed-out visitor to /auth/login?redirect=/invite/<token>
- * first (and from there to sign-up with the same redirect), so this page
- * always has a user. What the invitation is for comes from
- * public.invitation_preview; accepting is public.accept_invitation.
+ * /invite/<token> - an invitation link from an email (migration 091). Public
+ * (proxy.ts): a signed-out visitor first sees who invited them and where,
+ * then creates an account or signs in and comes back here. Accepting is
+ * public.accept_invitation.
  */
 export default async function InvitationPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   const t = await getTranslations("invitation");
   const tRole = await getTranslations("organizations.common");
   const format = await getFormatter();
-  const user = await getCurrentUser();
 
-  let invitation: Preview | undefined;
-  if (isWellFormedInvitationToken(token)) {
-    const { data } = await dataClient(user.id).rpcRows<Preview>("invitation_preview", { p_token: token });
-    invitation = data?.[0];
-  }
+  const [user, invitation] = await Promise.all([getOptionalCurrentUser(), getInvitationByToken(token)]);
+  const comeBack = `?redirect=${encodeURIComponent(`/invite/${token}`)}`;
 
   const problem = !invitation
     ? t("invalid")
@@ -52,7 +35,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
       : invitation.status !== "pending"
         ? t("used")
         : null;
-  const emailMatches = !!invitation && (user.email ?? "").toLowerCase() === invitation.email.toLowerCase();
+  const emailMatches = !!invitation && (user?.email ?? "").toLowerCase() === invitation.email.toLowerCase();
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-background px-4 py-12">
@@ -87,7 +70,16 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
               <p className="text-sm text-muted-foreground">
                 {t("expires", { date: format.dateTime(new Date(invitation.expires_at), { dateStyle: "medium" }) })}
               </p>
-              {emailMatches ? (
+              {!user ? (
+                <div className="space-y-2">
+                  <Button asChild className="w-full">
+                    <Link href={`/auth/signup${comeBack}`}>{t("signUp")}</Link>
+                  </Button>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link href={`/auth/login${comeBack}`}>{t("signIn")}</Link>
+                  </Button>
+                </div>
+              ) : emailMatches ? (
                 <AcceptInvitationButton token={token} />
               ) : (
                 <div className="space-y-3">

@@ -214,6 +214,8 @@ export default async function DashboardPage() {
   if (membershipCount === 0) redirect("/start");
 
   const data = await loadDashboard(user.id);
+  // Projects but not one task yet: a way to the board instead of a page of zeros.
+  const firstSteps = data.totalProjects > 0 && data.myOpen === 0 && data.projects.length === data.totalProjects && data.projects.every((project) => project.total === 0);
   const firstName = (user.full_name || "").trim().split(/\s+/)[0] || tNav("user");
   const todayLabel = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
@@ -240,7 +242,7 @@ export default async function DashboardPage() {
                 {tNav("myTasks")}
               </Link>
             </Button>
-            {data.totalProjects > 0 && (
+            {data.totalProjects > 0 && !firstSteps && (
               <Button asChild>
                 <Link href="/today">
                   <Sunrise className="h-4 w-4" />
@@ -288,6 +290,22 @@ export default async function DashboardPage() {
           </div>
         ) : (
           <>
+            {firstSteps ? (
+              <Card data-first-steps className="mb-10">
+                <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <h2 className="text-lg font-semibold">{t("firstStepsTitle")}</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">{t("firstStepsDesc")}</p>
+                  </div>
+                  <Button asChild>
+                    <Link href={`/projects/${data.projects[0].id}/work`}>
+                      {t("firstStepsOpen", { name: data.projects[0].name })}
+                      <ArrowRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (<>
             <div className="mb-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
               <StatTile label={t("statMyOpen")} value={data.myOpen} icon={ListChecks} href="/my-tasks" />
               <StatTile label={t("statOverdue")} value={data.myOverdue} icon={AlertTriangle} href="/my-tasks" tone="danger" />
@@ -390,6 +408,8 @@ export default async function DashboardPage() {
                 </CardContent>
               </Card>
             </div>
+
+            </>)}
 
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-xl font-semibold">{t("yourProjects")}</h2>

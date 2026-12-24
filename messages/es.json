@@ -303,7 +303,10 @@
     "activityTitle": "Actividad reciente",
     "activityEmpty": "Todavía no ha pasado nada en tus proyectos.",
     "progress": "{done} de {total} tareas hechas",
-    "startReview": "Empezar el repaso"
+    "startReview": "Empezar el repaso",
+    "firstStepsTitle": "Empieza con una tarea",
+    "firstStepsDesc": "Apunta lo que hay que hacer primero. Aquí verás tus tareas, fechas y avances.",
+    "firstStepsOpen": "Abrir {name}"
   },
   "landing": {
     "metaTitle": "Guidon | Gestión de proyectos para equipos pequeños y estudios de juegos",
@@ -979,7 +982,6 @@
     "clearFilters": "Borrar filtros",
     "readOnlyAccess": "Tienes acceso de <b>{role}</b> - el tablero es de solo lectura.",
     "noTasksTitle": "Aún no hay tareas",
-    "noTasksDescCanEdit": "Añade la primera tarea. El resto puedes traerlo de otro sitio o dejárselo a un agente.",
     "starterFailed": "No se pudieron añadir las tareas iniciales. Inténtalo de nuevo.",
     "noTasksDescReadOnly": "Todavía no se ha planificado nada para este proyecto.",
     "progressDone": "{done}/{total} hechas ({percent}%)",
@@ -2533,20 +2535,11 @@
   "onboarding": {
     "metaTitle": "Configura tu espacio de proyectos",
     "metaDescription": "Configura un espacio de Guidon para tu equipo o prueba el entorno con tareas de ejemplo.",
-    "stepOf": "Paso {step} de {total}",
     "back": "Atrás",
-    "continue": "Continuar",
-    "typeTitle": "¿Qué estás creando?",
-    "typeDescription": "Elige lo más parecido: prepara las secciones y etiquetas adecuadas. Puedes cambiarlo todo después.",
     "nameTitle": "¿En qué estás trabajando?",
-    "nameDescription": "Ponle nombre a tu proyecto. Es todo lo que necesitas: las siguientes preguntas son opcionales y puedes cambiarlo todo después.",
+    "nameDescription": "Ponle un nombre y casi está. Podrás cambiarlo todo después.",
     "projectNameLabel": "Nombre del proyecto",
     "projectNamePlaceholder": "p. ej. Emberfall",
-    "studioNameLabel": "Estudio o equipo (opcional)",
-    "studioNamePlaceholder": "p. ej. Two Steps Studio",
-    "studioNameHint": "Tu organización en Guidon: quien invites se une a ella.",
-    "workflowTitle": "¿Cómo trabajas?",
-    "workflowDescription": "Una configuración inicial para tu campo. Secciones y etiquetas se cambian en cualquier momento.",
     "templateHint": {
       "gamedev": "Todas las secciones y etiquetas como gameplay, arte, audio, bug.",
       "software": "Para código: decisiones, roadmap, tecnologías, memoria.",
@@ -2555,26 +2548,6 @@
       "support": "Solo el tablero y los archivos: simple y rápido.",
       "personal": "Una lista y un calendario sencillos para la escuela, la casa y los planes. Las tareas pueden repetirse cada semana."
     },
-    "teamTitle": "¿Quién trabaja en ello?",
-    "teamDescription": "Para que Guidon sugiera los siguientes pasos adecuados.",
-    "team": {
-      "solo": "Solo yo",
-      "small": "Un equipo pequeño",
-      "studio": "Un estudio"
-    },
-    "teamHint": {
-      "solo": "Dev en solitario o freelance",
-      "small": "2-10 personas",
-      "studio": "Más gente, varios proyectos"
-    },
-    "readyTitle": "Último paso: tu cuenta",
-    "readyDescription": "Crea una cuenta gratis y tu proyecto estará listo justo después, con estos ajustes.",
-    "readyTitleSignedIn": "Todo listo",
-    "readyDescriptionSignedIn": "Crearemos tu espacio con estos ajustes.",
-    "summaryProject": "Proyecto",
-    "summaryStudio": "Organización",
-    "summaryWorkflow": "Configuración",
-    "summaryTeam": "Equipo",
     "studioDefault": "Equipo {project}",
     "createAccount": "Crear cuenta gratis",
     "createWorkspace": "Crear mi espacio",
@@ -2595,7 +2568,11 @@
     "starterTask_improve_title": "Agente: haz una mejora pequeña y segura",
     "starterTask_improve_description": "Elige una mejora pequeña que puedas terminar en unos minutos (una errata, una sección del README que falta, un mensaje de error poco claro). Hazla en una rama nueva, regístrala con record_attempt y los archivos cambiados, resúmela con comment_on_task y mueve esta tarea a Review.",
     "starterRule": "Los agentes mueven las tareas terminadas a Review, nunca directamente a Done: primero una persona revisa el trabajo.",
-    "skipSetup": "Omitir: lo configuro después"
+    "kindLabel": "¿Para qué es? (opcional)",
+    "firstTaskHint": "¿Qué hay que hacer primero? Escríbelo y pulsa Intro.",
+    "firstTaskPlaceholder": "p. ej. Terminar el primer nivel",
+    "firstTaskAdd": "Añadir",
+    "otherWays": "O empieza de otra forma"
   },
   "oauth": {
     "title": "Conectar {app} con Guidon",
@@ -2912,7 +2889,9 @@
     "invalid": "Este enlace de invitación no es válido. Puede que se haya cancelado: pide uno nuevo a quien te invitó.",
     "expired": "Esta invitación ha caducado. Pide una nueva a quien te invitó.",
     "used": "Esta invitación ya se ha usado.",
-    "toDashboard": "Ir al panel"
+    "toDashboard": "Ir al panel",
+    "signUp": "Crear una cuenta gratis y unirme",
+    "signIn": "Ya tengo una cuenta"
   },
   "moduleRegistry": {
     "publishTitle": "Publicar",
@@ -3315,15 +3294,11 @@
       "signup": "Hola, soy Gido. Crea una cuenta y te guiaré en tu primer proyecto.",
       "forgotPassword": "Le pasa a todo el mundo. Escribe tu correo y te enviaré un enlace para crear una contraseña nueva.",
       "resetPassword": "Casi listo. Elige una contraseña nueva que puedas recordar.",
-      "steps": {
-        "name": "¡Hola, soy Gido! Configuremos tu primer proyecto. Empieza con un nombre: podrás cambiarlo después.",
-        "type": "¿Qué estás creando? Elegiré el tablero y las etiquetas adecuados.",
-        "workflow": "Elige cómo trabaja tu equipo. Ordenaré las columnas para que encajen.",
-        "team": "¿Trabajas solo o con otras personas? Te mostraré los siguientes pasos que encajan.",
-        "account": "Último paso: crea tu cuenta y tu proyecto te estará esperando."
-      },
       "finishing": "Preparando tu proyecto... un momento.",
-      "finishFailed": "Algo salió mal. Vuelve e inténtalo de nuevo: tus respuestas están guardadas."
+      "finishFailed": "Algo salió mal. Vuelve e inténtalo de nuevo: tus respuestas están guardadas.",
+      "start": "¡Hola, soy Gido! Configuremos tu primer proyecto. Tardarás menos de un minuto.",
+      "account": "Último paso: crea tu cuenta y tu proyecto te estará esperando.",
+      "invited": "¡Tu equipo en {name} te espera! Usa el correo al que llegó la invitación."
     }
   },
   "downloadPage": {

@@ -63,5 +63,5 @@ export async function acceptInvitation(token: string): Promise<AcceptInvitationS
       entityId: user.id,
     });
   }
-  redirect(outcome.project_id ? `/projects/${outcome.project_id}` : `/organizations/${outcome.organization_id}`);
+  redirect(outcome.project_id ? `/projects/${outcome.project_id}/work` : `/organizations/${outcome.organization_id}`);
 }

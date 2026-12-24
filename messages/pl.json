@@ -303,7 +303,10 @@
     "activityTitle": "Ostatnia aktywność",
     "activityEmpty": "W Twoich projektach jeszcze nic się nie wydarzyło.",
     "progress": "{done} z {total} zadań ukończonych",
-    "startReview": "Zacznij przegląd"
+    "startReview": "Zacznij przegląd",
+    "firstStepsTitle": "Zacznij od jednego zadania",
+    "firstStepsDesc": "Zapisz, co trzeba zrobić najpierw. Tutaj pojawią się Twoje zadania, terminy i postępy.",
+    "firstStepsOpen": "Otwórz {name}"
   },
   "landing": {
     "metaTitle": "Guidon | Zarządzanie projektami dla małych zespołów i studiów gier",
@@ -990,7 +993,6 @@
     "clearFilters": "Wyczyść filtry",
     "readOnlyAccess": "Masz dostęp <b>{role}</b> - tablica jest tylko do odczytu.",
     "noTasksTitle": "Brak zadań",
-    "noTasksDescCanEdit": "Dodaj pierwsze zadanie. Resztę możesz przenieść z innego miejsca albo oddać agentowi.",
     "starterFailed": "Nie udało się dodać zadań startowych. Spróbuj ponownie.",
     "noTasksDescReadOnly": "Nic jeszcze nie zaplanowano dla tego projektu.",
     "progressDone": "{done}/{total} zrobione ({percent}%)",
@@ -2544,20 +2546,11 @@
   "onboarding": {
     "metaTitle": "Skonfiguruj przestrzeń projektu",
     "metaDescription": "Utwórz przestrzeń Guidona dla swojego zespołu lub wypróbuj sandbox z przykładowymi zadaniami.",
-    "stepOf": "Krok {step} z {total}",
     "back": "Wstecz",
-    "continue": "Dalej",
-    "typeTitle": "Co tworzysz?",
-    "typeDescription": "Wybierz najbliższe - ustawi odpowiednie sekcje i etykiety. Wszystko zmienisz później.",
     "nameTitle": "Nad czym pracujesz?",
-    "nameDescription": "Nazwij projekt. Tylko tyle jest potrzebne - kolejne pytania są opcjonalne i wszystko zmienisz później.",
+    "nameDescription": "Podaj nazwę i prawie gotowe. Wszystko zmienisz później.",
     "projectNameLabel": "Nazwa projektu",
     "projectNamePlaceholder": "np. Emberfall",
-    "studioNameLabel": "Studio lub zespół (opcjonalnie)",
-    "studioNamePlaceholder": "np. Two Steps Studio",
-    "studioNameHint": "Twoja organizacja w Guidonie - dołączają do niej osoby, które zaprosisz.",
-    "workflowTitle": "Jak pracujesz?",
-    "workflowDescription": "Ustawienia startowe dla Twojej branży. Sekcje i etykiety zmienisz w każdej chwili.",
     "templateHint": {
       "gamedev": "Wszystkie sekcje i etykiety typu gameplay, grafika, audio, bug.",
       "software": "Pod kod: decyzje, roadmapa, technologie, pamięć.",
@@ -2566,26 +2559,6 @@
       "support": "Tylko tablica i pliki - prosto i szybko.",
       "personal": "Zwykła lista i kalendarz na szkołę, dom i plany. Zadania mogą powtarzać się co tydzień."
     },
-    "teamTitle": "Kto nad tym pracuje?",
-    "teamDescription": "Żeby Guidon podpowiedział właściwe kolejne kroki.",
-    "team": {
-      "solo": "Tylko ja",
-      "small": "Mały zespół",
-      "studio": "Studio"
-    },
-    "teamHint": {
-      "solo": "Solo dev albo freelancer",
-      "small": "2-10 osób",
-      "studio": "Więcej osób, kilka projektów"
-    },
-    "readyTitle": "Ostatni krok: konto",
-    "readyDescription": "Załóż darmowe konto, a projekt będzie gotowy zaraz potem - z tymi ustawieniami.",
-    "readyTitleSignedIn": "Wszystko gotowe",
-    "readyDescriptionSignedIn": "Utworzymy Twoją przestrzeń z tymi ustawieniami.",
-    "summaryProject": "Projekt",
-    "summaryStudio": "Organizacja",
-    "summaryWorkflow": "Ustawienia",
-    "summaryTeam": "Zespół",
     "studioDefault": "Zespół {project}",
     "createAccount": "Załóż darmowe konto",
     "createWorkspace": "Utwórz moją przestrzeń",
@@ -2606,7 +2579,11 @@
     "starterTask_improve_title": "Agent: zrób jedną małą, bezpieczną poprawkę",
     "starterTask_improve_description": "Wybierz jedną małą poprawkę na kilka minut (literówka, brakująca sekcja README, niejasny komunikat błędu). Zrób ją na nowej gałęzi, zapisz record_attempt ze zmienionymi plikami, dodaj podsumowanie przez comment_on_task i przenieś to zadanie do Review.",
     "starterRule": "Agenci przenoszą skończone zadania do Review, nigdy prosto do Done - najpierw pracę sprawdza człowiek.",
-    "skipSetup": "Pomiń - ustawię później"
+    "kindLabel": "Do czego jest? (opcjonalnie)",
+    "firstTaskHint": "Co trzeba zrobić najpierw? Wpisz i naciśnij Enter.",
+    "firstTaskPlaceholder": "np. Dokończyć pierwszy poziom",
+    "firstTaskAdd": "Dodaj",
+    "otherWays": "Albo zacznij inaczej"
   },
   "oauth": {
     "title": "Połącz {app} z Guidonem",
@@ -2923,7 +2900,9 @@
     "invalid": "Ten link z zaproszeniem jest nieprawidłowy. Mógł zostać anulowany - poproś osobę zapraszającą o nowy.",
     "expired": "To zaproszenie wygasło. Poproś osobę zapraszającą o nowe.",
     "used": "To zaproszenie zostało już wykorzystane.",
-    "toDashboard": "Przejdź do pulpitu"
+    "toDashboard": "Przejdź do pulpitu",
+    "signUp": "Załóż darmowe konto i dołącz",
+    "signIn": "Mam już konto"
   },
   "moduleRegistry": {
     "publishTitle": "Publikuj",
@@ -3360,15 +3339,11 @@
       "signup": "Cześć, jestem Gido. Załóż konto, a przeprowadzę Cię przez pierwszy projekt.",
       "forgotPassword": "Każdemu się zdarza. Podaj e-mail, a wyślę Ci link do ustawienia nowego hasła.",
       "resetPassword": "Prawie gotowe. Wybierz nowe hasło, które zapamiętasz.",
-      "steps": {
-        "name": "Cześć, jestem Gido! Ustawmy Twój pierwszy projekt. Zacznij od nazwy - zmienisz ją później.",
-        "type": "Co tworzysz? Dobiorę do tego tablicę i etykiety.",
-        "workflow": "Wybierz, jak pracuje Twój zespół. Ułożę kolumny pod to.",
-        "team": "Pracujesz sam czy z innymi? Pokażę Ci pasujące kolejne kroki.",
-        "account": "Ostatni krok: załóż konto, a projekt będzie na Ciebie czekał."
-      },
       "finishing": "Przygotowuję Twój projekt... chwileczkę.",
-      "finishFailed": "Coś poszło nie tak. Wróć i spróbuj jeszcze raz - Twoje odpowiedzi są zapisane."
+      "finishFailed": "Coś poszło nie tak. Wróć i spróbuj jeszcze raz - Twoje odpowiedzi są zapisane.",
+      "start": "Cześć, jestem Gido! Ustawmy Twój pierwszy projekt. Zajmie to mniej niż minutę.",
+      "account": "Ostatni krok: załóż konto, a projekt będzie na Ciebie czekał.",
+      "invited": "Zespół {name} już czeka! Użyj adresu, na który przyszło zaproszenie."
     }
   },
   "downloadPage": {

@@ -5,6 +5,7 @@ import { oauthSetup } from "@/lib/auth/oauth-providers";
 import { isDesktopLocal } from "@/lib/desktop-sync/desktop";
 import { LoginForm } from "./login-form";
 import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
+import { getInvitationFromRedirect } from "@/lib/data/invitation-preview";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -19,12 +20,13 @@ export const metadata: Metadata = {
 // DATABASE_URL is unset, and bakes `local=false` into the HTML forever.
 export const dynamic = "force-dynamic";
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ redirect?: string | string[] }> }) {
+  const invitation = await getInvitationFromRedirect((await searchParams).redirect);
   const [t, tCloud] = await Promise.all([getTranslations("common"), getTranslations("desktopCloud")]);
   return (
     <>
       <Suspense fallback={<AuthFormSkeleton label={t("loading")} fields={2} />}>
-        <LoginForm local={hasDirectDatabase()} oauth={oauthSetup(hasDirectDatabase())} />
+        <LoginForm invitation={invitation} local={hasDirectDatabase()} oauth={oauthSetup(hasDirectDatabase())} />
       </Suspense>
       {/* Guidon Desktop's local server: the cloud account signs in here too (src/app/auth/cloud). */}
       {isDesktopLocal() && (

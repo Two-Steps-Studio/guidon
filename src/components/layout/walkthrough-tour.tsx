@@ -412,10 +412,34 @@ function SpotlightTour({ userId, initial, onClose }: SpotlightTourProps) {
  * starts one when a launcher calls startWalkthrough().
  */
 export function WalkthroughAutoOpen({ userId }: { userId: string | null }) {
-  const pathname = usePathname() ?? "/";
   // Storage is read only after hydration (server and first render show nothing).
   const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
-  const [run, setRun] = useState<{ id: number; state: TourState } | null | undefined>(undefined);
+  return hydrated && userId ? <TourRunner key={userId} userId={userId} /> : null;
+}
+
+function TourRunner({ userId }: { userId: string }) {
+  const pathname = usePathname() ?? "/";
+  // A tour in progress resumes at once; the first one waits for its page.
+  const [run, setRun] = useState<{ id: number; state: TourState } | null>(() => {
+    const saved = readState();
+    return saved && { id: 0, state: saved };
+  });
+
+  // The first tour opens by itself only on a page of the route, and starts
+  // there: it never moves a new account off the page it landed on. The shell
+  // shows before its page has loaded, so look again until it has - and an
+  // empty page still asking for the first task has nothing to show around.
+  useEffect(() => {
+    const start = startFor(pathname);
+    if (start < 0 || isWalkthroughSeen(userId)) return;
+    const timer = window.setInterval(() => {
+      if (document.querySelector('[role="status"][aria-busy="true"]')) return;
+      window.clearInterval(timer);
+      if (document.querySelector("[data-first-steps]") || isWalkthroughSeen(userId)) return;
+      setRun((current) => current ?? { id: 0, state: { ...FIRST_STEP, start } });
+    }, 300);
+    return () => window.clearInterval(timer);
+  }, [pathname, userId]);
 
   useEffect(() => {
     const onStart = () => setRun((current) => ({ id: (current?.id ?? 0) + 1, state: readState() ?? FIRST_STEP }));
@@ -424,20 +448,8 @@ export function WalkthroughAutoOpen({ userId }: { userId: string | null }) {
   }, []);
 
   const close = useCallback(() => setRun(null), []);
-  if (!hydrated || !userId) return null;
-  // undefined = nothing decided yet on this page: resume a tour in progress, or the first one.
-  const current = run === undefined ? initialRun(userId, pathname) : run;
-  return current ? <SpotlightTour key={current.id} userId={userId} initial={current.state} onClose={close} /> : null;
+  return run ? <SpotlightTour key={run.id} userId={userId} initial={run.state} onClose={close} /> : null;
 }
 
 const FIRST_STEP: TourState = { start: null, index: 0, projectId: null, rect: null };
 const noSubscribe = () => () => {};
-
-function initialRun(userId: string, pathname: string): { id: number; state: TourState } | null {
-  const saved = readState();
-  if (saved) return { id: 0, state: saved };
-  // The first tour opens by itself only on a page of the route, and starts
-  // there: it never moves a new account off the page it landed on.
-  const start = startFor(pathname);
-  return isWalkthroughSeen(userId) || start < 0 ? null : { id: 0, state: { ...FIRST_STEP, start } };
-}

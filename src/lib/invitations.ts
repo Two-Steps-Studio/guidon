@@ -13,7 +13,11 @@ export const INVITATION_TTL_DAYS = 7;
  */
 export function newInvitationToken(): { token: string; hash: string } {
   const token = randomBytes(32).toString("base64url");
-  return { token, hash: createHash("sha256").update(token, "utf8").digest("hex") };
+  return { token, hash: invitationTokenHash(token) };
+}
+
+export function invitationTokenHash(token: string): string {
+  return createHash("sha256").update(token, "utf8").digest("hex");
 }
 
 export function invitationLink(token: string): string {

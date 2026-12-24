@@ -4,6 +4,7 @@ import { hasDirectDatabase } from "@/lib/db/pool";
 import { oauthSetup } from "@/lib/auth/oauth-providers";
 import { SignupForm } from "./signup-form";
 import { AuthFormSkeleton } from "@/components/auth/auth-form-skeleton";
+import { getInvitationFromRedirect } from "@/lib/data/invitation-preview";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -15,11 +16,12 @@ export const metadata: Metadata = {
 // prerendered - DATABASE_URL is a runtime-only env var under Docker Compose.
 export const dynamic = "force-dynamic";
 
-export default async function SignupPage() {
+export default async function SignupPage({ searchParams }: { searchParams: Promise<{ redirect?: string | string[] }> }) {
+  const invitation = await getInvitationFromRedirect((await searchParams).redirect);
   const t = await getTranslations("common");
   return (
     <Suspense fallback={<AuthFormSkeleton label={t("loading")} fields={3} />}>
-      <SignupForm local={hasDirectDatabase()} oauth={oauthSetup(hasDirectDatabase())} />
+      <SignupForm invitation={invitation} local={hasDirectDatabase()} oauth={oauthSetup(hasDirectDatabase())} />
     </Suspense>
   );
 }
