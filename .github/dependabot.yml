@@ -7,14 +7,16 @@ updates:
     directories: [/, /discord-bot, /desktop, /plugins/vscode]
     schedule: { interval: monthly }
     groups:
-      npm: { update-types: [minor, patch] }
+      # Separate: the install refuses a new DOMPurify until someone has checked
+      # it (scripts/copy-monaco-assets.mjs), and that would hold up the rest.
+      npm: { update-types: [minor, patch], exclude-patterns: [dompurify, monaco-editor] }
   - package-ecosystem: cargo
     directory: /desktop/src-tauri
     schedule: { interval: monthly }
     groups:
       cargo: { update-types: [minor, patch] }
   - package-ecosystem: github-actions
-    directory: /
+    directories: [/, /.github/actions/playwright]
     schedule: { interval: monthly }
     groups:
       actions: { patterns: ["*"] }

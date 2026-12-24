@@ -37,8 +37,8 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium firefox webkit
-        timeout-minutes: 5
+      - uses: ./.github/actions/playwright
+        timeout-minutes: 15
       - run: npm run test:billing
       - run: node tests/e2e/run.mjs --landing
       - uses: actions/upload-artifact@v4

@@ -1,0 +1,32 @@
+# Keeps the browsers for the e2e tests in main's cache, which every pull
+# request can read (.github/actions/playwright). Daily, because GitHub updates
+# the runner's image about once a week and deletes caches nobody used.
+name: Browsers cache
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  push:
+    branches: [main]
+    paths: [package-lock.json, ".github/actions/playwright/**", ".github/workflows/browsers-cache.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-cache
+  cancel-in-progress: true
+
+jobs:
+  warm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: ./.github/actions/playwright

@@ -1,0 +1,39 @@
+# Playwright's browsers and the system packages they need, from a cache.
+# Ubuntu's mirror is sometimes so slow that these 140 MB took longer than the
+# tests, or never arrived. browsers-cache.yml fills the cache on main, where
+# every pull request can read it. Without a hit this installs the usual way.
+name: Playwright browsers
+description: Chromium, Firefox and WebKit with their system packages
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      # The packages fit exactly one version of the runner's image.
+      run: echo "key=playwright-$ImageOS-$ImageVersion-$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/.cache/playwright-debs
+        key: ${{ steps.key.outputs.key }}
+    - shell: bash
+      env:
+        HIT: ${{ steps.cache.outputs.cache-hit }}
+      run: |
+        debs="$HOME/.cache/playwright-debs"
+        if [ "$HIT" = true ] && sudo apt-get install -y --no-download "$debs"/*.deb; then
+          npx playwright install chromium firefox webkit
+          exit
+        fi
+        mkdir -p "$debs/partial"
+        sudo tee /etc/apt/apt.conf.d/99playwright >/dev/null <<CONF
+        Dir::Cache::Archives "$debs";
+        APT::Keep-Downloaded-Packages "true";
+        Acquire::Retries "3";
+        Acquire::http::Timeout "20";
+        CONF
+        npx playwright install --with-deps chromium firefox webkit
+        sudo rm -rf "$debs/partial" "$debs/lock" /etc/apt/apt.conf.d/99playwright
+        sudo chown -R "$USER" "$debs"
