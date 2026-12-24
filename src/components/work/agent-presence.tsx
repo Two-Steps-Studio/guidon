@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Bot } from "lucide-react";
-import { agentColor, type LiveAgent } from "@/lib/work/agent-presence-core";
+import { agentColors, type LiveAgent } from "@/lib/work/agent-presence-core";
 import { cn } from "@/lib/utils";
 
 /**
@@ -23,6 +23,7 @@ const FLIGHT_MS = 700;
 
 const NONE: readonly LiveAgent[] = [];
 let agents = NONE;
+let colors = agentColors(NONE);
 const listeners = new Set<() => void>();
 /** Where each agent's cursor was last drawn, so the next one starts from there. */
 const lastSpot = new Map<string, DOMRect>();
@@ -30,6 +31,7 @@ const lastSpot = new Map<string, DOMRect>();
 function setAgents(next: readonly LiveAgent[]) {
   if (JSON.stringify(next) === JSON.stringify(agents)) return;
   agents = next;
+  colors = agentColors(next);
   listeners.forEach((listener) => listener());
 }
 function subscribe(listener: () => void) {
@@ -102,7 +104,7 @@ export function AgentPresence({ projectId }: { projectId: string }) {
         const className = "flex max-w-full items-center gap-1.5 rounded-full border bg-background px-2.5 py-1 text-xs";
         const body = (
           <>
-            <Bot className={cn("size-3.5 shrink-0", agent.activity && "agent-cursor-live")} style={{ color: agentColor(agent.id) }} aria-hidden />
+            <Bot className={cn("size-3.5 shrink-0", agent.activity && "agent-cursor-live")} style={{ color: colors.get(agent.id) }} aria-hidden />
             <span className="truncate max-md:sr-only">{text}</span>
           </>
         );
@@ -132,7 +134,7 @@ export function TaskAgents({ taskId, large }: { taskId: string; large?: boolean 
 function AgentCursor({ agent, index, large }: { agent: LiveAgent; index: number; large?: boolean }) {
   const t = useTranslations("liveAgents");
   const ref = useRef<HTMLSpanElement>(null);
-  const color = agentColor(agent.id);
+  const color = colors.get(agent.id);
 
   // The flight from the previous task is a copy above the page: the columns clip what leaves them.
   useLayoutEffect(() => {

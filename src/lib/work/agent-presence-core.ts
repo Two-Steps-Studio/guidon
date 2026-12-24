@@ -71,10 +71,17 @@ export function liveAgents(presence: readonly PresenceRow[], claims: readonly Cl
   return agents.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-/** The agent's own colour, the same for everyone and on every page. */
 const CURSOR_COLORS = ["#7c3aed", "#c2410c", "#0f766e", "#be185d", "#1d4ed8", "#4d7c0f"];
-export function agentColor(id: string): string {
-  let sum = 0;
-  for (const char of id) sum = (sum * 31 + char.charCodeAt(0)) >>> 0;
-  return CURSOR_COLORS[sum % CURSOR_COLORS.length];
+/** A colour per agent, the same for everyone looking; two agents share one only when all are taken. */
+export function agentColors(agents: readonly { id: string }[]): Map<string, string> {
+  const colors = new Map<string, string>();
+  for (const { id } of agents) {
+    let sum = 0;
+    for (const char of id) sum = (sum * 31 + char.charCodeAt(0)) >>> 0;
+    const own = sum % CURSOR_COLORS.length;
+    const inOrder = [...CURSOR_COLORS.slice(own), ...CURSOR_COLORS.slice(0, own)];
+    const taken = new Set(colors.values());
+    colors.set(id, inOrder.find((color) => !taken.has(color)) ?? inOrder[0]);
+  }
+  return colors;
 }

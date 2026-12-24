@@ -5,7 +5,6 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { canManageProject, requireProjectAccess } from "@/lib/data/project-access";
 import { listMessages, listReads, listTeam } from "@/lib/data/agent-messages";
 import { dataClient } from "@/lib/data-client";
-import { agentColor } from "@/lib/work/agent-presence-core";
 import { isUnread } from "@/lib/work/agent-messages-core";
 import { DeleteMessage, MessageComposer } from "./message-forms";
 
@@ -47,7 +46,7 @@ export default async function ProjectMessagesPage({ params }: { params: Promise<
             return (
               <li key={message.id} className="group rounded-xl border border-border bg-card p-4">
                 <div className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-                  <Icon className="size-4 shrink-0" style={message.sender_label ? { color: agentColor(message.sender_id + message.sender_label) } : undefined} aria-hidden />
+                  <Icon className="size-4 shrink-0" aria-hidden />
                   <span className="font-medium text-foreground">{message.sender_label ?? person}</span>
                   {message.sender_label && <span>· {person}</span>}
                   {message.recipient_id && <span>· {t("toPerson", { name: names.get(message.recipient_id) ?? t("someone") })}</span>}

@@ -125,7 +125,7 @@ check("database refusals are told apart", () => {
   assert.equal(decisionRefusal(undefined), "unknown");
 });
 
-const { agentColor, liveAgents, presenceTarget } = await import("../src/lib/work/agent-presence-core.ts");
+const { agentColors, liveAgents, presenceTarget } = await import("../src/lib/work/agent-presence-core.ts");
 const T = "11111111-1111-4111-8111-111111111111", P = "22222222-2222-4222-8222-222222222222";
 check("an API call says which task the agent is on and what it does", () => {
   assert.deepEqual(presenceTarget("GET", `/api/v1/tasks/${T}/context`), { taskId: T, projectId: null, activity: "reading" });
@@ -144,7 +144,12 @@ check("a cursor rests on the task the agent holds, and leaves when it goes quiet
   assert.deepEqual(liveAgents([seen(120_000)], [claim], at), [{ id: "k", label: "Claude", taskId: "held", activity: null }]);
   assert.deepEqual(liveAgents([seen(3_600_000)], [claim], at), [{ id: "k", label: "Claude", taskId: "held", activity: null }]);
   assert.deepEqual(liveAgents([seen(3_600_000)], [{ ...claim, expires_at: ago(1) }], at), []);
-  assert.equal(agentColor("k"), agentColor("k"));
+});
+check("agents at work together never share a colour while one is free", () => {
+  const six = Array.from({ length: 6 }, (_, n) => ({ id: `agent-${n}` }));
+  assert.equal(new Set(agentColors(six).values()).size, 6);
+  assert.deepEqual(agentColors(six), agentColors(six));
+  assert.ok(agentColors([...six, { id: "seventh" }]).get("seventh"));
 });
 
 const { findRecipient, isUnread } = await import("../src/lib/work/agent-messages-core.ts");
