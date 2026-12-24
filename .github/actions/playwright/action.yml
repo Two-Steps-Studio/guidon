@@ -23,7 +23,7 @@ runs:
         HIT: ${{ steps.cache.outputs.cache-hit }}
       run: |
         debs="$HOME/.cache/playwright-debs"
-        if [ "$HIT" = true ] && sudo apt-get install -y --no-download "$debs"/*.deb; then
+        if [ "$HIT" = true ] && sudo apt-get install -y --no-install-recommends --no-download "$debs"/*.deb; then
           npx playwright install chromium firefox webkit
           exit
         fi
