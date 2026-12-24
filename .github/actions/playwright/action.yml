@@ -12,7 +12,7 @@ runs:
       # The packages fit exactly one version of the runner's image.
       run: echo "key=playwright-$ImageOS-$ImageVersion-$(node -p "require('playwright/package.json').version")" >> "$GITHUB_OUTPUT"
     - id: cache
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           ~/.cache/ms-playwright
