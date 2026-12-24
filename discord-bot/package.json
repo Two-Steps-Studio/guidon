@@ -16,7 +16,7 @@
     "dotenv": "^16"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^26",
     "@types/pg": "^8.23.1",
     "typescript": "^5",
     "tsx": "^4"
