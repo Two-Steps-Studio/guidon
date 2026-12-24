@@ -28,6 +28,7 @@ concurrency:
 
 jobs:
   validate:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,6 +82,7 @@ jobs:
   sdk:
     needs: validate
     if: inputs.publish && inputs.target != 'cli' && github.ref == 'refs/heads/main' && github.repository == 'Two-Steps-Studio/guidon'
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     environment: npm
     permissions:
@@ -130,6 +132,7 @@ jobs:
       needs.validate.result == 'success' &&
       (needs.sdk.result == 'success' || (inputs.target == 'cli' && needs.sdk.result == 'skipped')) &&
       github.ref == 'refs/heads/main' && github.repository == 'Two-Steps-Studio/guidon'
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     environment: npm
     permissions:

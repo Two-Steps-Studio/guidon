@@ -57,6 +57,8 @@ export async function taskQueueCoverage({ page, origin, fixture, client, browser
     assert.deepEqual(await menuLayout(), menuBefore, 'Opening a dropdown preserves viewport, scroll and header position');
     await page.keyboard.press('Escape');
     await page.getByRole('menu').waitFor({ state: 'hidden' });
+    // Radix returns focus in a timeout after the menu has left the page.
+    await page.waitForFunction(node => node === document.activeElement, await menuTrigger.elementHandle(), { timeout: 2000 }).catch(() => {});
     assert.equal(await menuTrigger.evaluate(node => node === document.activeElement), true, 'Escape returns focus to the trigger');
     await menuTrigger.press('Enter'); await page.getByRole('menu').waitFor();
     await page.locator('h1').click();

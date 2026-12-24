@@ -13,6 +13,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -43,6 +44,7 @@ jobs:
   publish:
     needs: validate
     if: inputs.publish && github.ref == 'refs/heads/main' && github.repository == 'Two-Steps-Studio/guidon'
+    timeout-minutes: 60
     runs-on: ubuntu-latest
     environment:
       name: pypi

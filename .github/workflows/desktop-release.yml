@@ -39,6 +39,7 @@ jobs:
         # 22.04, not latest: the AppImage links against the build machine's
         # glibc, so the oldest supported runner keeps it running on more distros.
         os: [windows-latest, ubuntu-22.04]
+    timeout-minutes: 60
     runs-on: ${{ matrix.os }}
     defaults:
       run:

@@ -111,6 +111,14 @@ First CI run (GitHub runner, production build, p50 / p95 in ms):
 rounded up. Budgets only catch regressions; the targets above are stricter.
 Raise a budget only with a new measurement.
 
+Raised on 2026-12-24: two CI runs were slower across most metrics, on the same
+application code that had passed earlier that day.
+
+| Metric | p95, passing run | p95, slow runs | Old budget | New budget |
+|---|---|---|---|---|
+| Move, 100 tasks | 173 | 374 / 329 | 300 | 500 |
+| Search, 3000 tasks | 283 | 776 / 714 | 600 | 1000 |
+
 The `Large-project performance` workflow (`.github/workflows/performance.yml`)
 does a production build on PostgreSQL 17, runs the script with `--budgets`
 and saves the JSON as an artifact. It runs:

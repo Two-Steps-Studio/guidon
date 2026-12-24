@@ -1,0 +1,78 @@
+# What the other workflows leave out: lint and types of the web app, the
+# suites no other workflow runs, the Discord bot, and whether every editor
+# plugin still builds. editor-plugins.yml publishes the plugins from main.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - name: Types
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+      - run: npm run test:desktop-sync
+      - run: npm run test:board-pan
+      - run: npm run test:attachments
+      - run: npm run test:s3
+
+  discord-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      # Its Dockerfile runs npm ci and the TypeScript build.
+      - run: docker build discord-bot
+
+  editor-plugins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Blender (Python syntax)
+        run: python -m compileall -q plugins/blender
+      - name: Godot (GDScript syntax)
+        run: |
+          pip install "gdtoolkit==4.*"
+          gdparse plugins/godot/addons/guidon/*.gd
+      - name: VS Code
+        working-directory: plugins/vscode
+        run: |
+          npm ci
+          npm run build
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: JetBrains
+        working-directory: plugins/jetbrains
+        run: ./gradlew --no-daemon buildPlugin

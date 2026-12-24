@@ -24,6 +24,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -46,6 +50,7 @@ jobs:
       - run: npm run test:package
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+        timeout-minutes: 5
       - run: npm run test:dependencies
       - run: npm run test:module-catalog
       - run: npm run test:module-editor
