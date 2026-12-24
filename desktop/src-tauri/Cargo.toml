@@ -37,7 +37,7 @@ tauri-plugin-dialog = "2"
 reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy"] }
 rustls = { version = "0.23", default-features = false, features = ["ring"] }
 zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-sha2 = "0.10"
+sha2 = "0.11"
 # Opens links that leave the app in the system browser (windows.rs). Rust
 # only - no JS can reach it, unlike tauri-plugin-opener (see lib.rs).
 open = "5"
