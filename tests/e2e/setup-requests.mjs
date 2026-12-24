@@ -20,10 +20,12 @@ export async function setupRequestCoverage({ page, context, origin, fixture, cli
     return { status: response.status(), body: await response.json() };
   };
   const projects = async () => (await client.query("SELECT organization_id,disabled_modules FROM public.projects WHERE created_by=$1", [user.id])).rows;
-  const login = async (address) => {
+  const login = async (address, landing) => {
     await context.clearCookies(); await page.goto(`${origin}/auth/login`); await page.waitForLoadState("networkidle");
     await page.locator("#email").fill(address); await page.locator("#password").fill(fixture.password);
-    await page.locator('button[type="submit"]').click(); await page.waitForURL((url) => !url.pathname.startsWith("/auth/"));
+    await page.locator('button[type="submit"]').click();
+    // A new account goes on from /dashboard to /start; leaving in between aborts the next goto (Firefox).
+    await page.waitForURL((url) => url.pathname === landing); await page.getByRole("heading", { level: 1 }).waitFor();
   };
   try {
     assert.equal((await api({ action: "create_project", name })).status, 400, "Without an organization the agent is told to name one");
@@ -34,10 +36,10 @@ export async function setupRequestCoverage({ page, context, origin, fixture, cli
     assert.equal((await api({ action: "create_organization", name: `Unwanted ${browserName}` })).status, 201);
     assert.equal((await projects()).length, 0, "Asking creates nothing");
 
-    await login(fixture.users[0].email); await page.goto(`${origin}/today`); await page.getByRole("heading", { level: 1 }).waitFor();
+    await login(fixture.users[0].email, "/dashboard"); await page.goto(`${origin}/today`); await page.getByRole("heading", { level: 1 }).waitFor();
     assert.equal(await page.getByText(name).count(), 0, "Nobody else sees the request");
 
-    await login(email); await page.goto(`${origin}/today`);
+    await login(email, "/start"); await page.goto(`${origin}/today`);
     await page.getByRole("heading", { name, exact: true }).waitFor();
     await page.getByText("Personal life", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Approve", exact: true }).click();
