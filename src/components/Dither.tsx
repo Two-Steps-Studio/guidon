@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import "./Dither.css";
+import { isSoftwareWebGL } from "@/lib/software-webgl";
 
 // React Bits' Dither, ported to this repo's TypeScript conventions (same
 // implementation and uniforms as the upstream JS + CSS variant; only the
@@ -326,13 +327,6 @@ export interface DitherProps {
   dpr?: number;
   className?: string;
   style?: CSSProperties;
-}
-
-const SOFTWARE_RENDERER = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-
-function isSoftwareWebGL(gl: WebGL2RenderingContext): boolean {
-  const info = gl.getExtension("WEBGL_debug_renderer_info");
-  return SOFTWARE_RENDERER.test(String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER)));
 }
 
 const Dither = ({

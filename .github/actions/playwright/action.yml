@@ -23,7 +23,9 @@ runs:
         HIT: ${{ steps.cache.outputs.cache-hit }}
       run: |
         debs="$HOME/.cache/playwright-debs"
-        if [ "$HIT" = true ] && sudo apt-get install -y --no-download "$debs"/*.deb; then
+        # No package lists, or apt takes a package it knows from the mirror instead of this file.
+        mkdir -p "$RUNNER_TEMP/no-lists/partial"
+        if [ "$HIT" = true ] && sudo apt-get install -y --no-install-recommends -o Dir::State::Lists="$RUNNER_TEMP/no-lists" "$debs"/*.deb; then
           npx playwright install chromium firefox webkit
           exit
         fi

@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
+import { isSoftwareWebGL } from '@/lib/software-webgl';
 
 export interface LaserFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
   surfaceRef?: RefObject<HTMLElement | null>;
@@ -556,6 +557,7 @@ export const LaserFlow = ({
       stencil: false
     });
     if (!container || !canvas || !gl) return undefined;
+    const software = isSoftwareWebGL(gl);
 
     const program = link(gl, VERTEX, FRAGMENT);
     if (!program) return undefined;
@@ -822,7 +824,7 @@ export const LaserFlow = ({
       const s = settingsRef.current;
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const moving = !s.paused && !reduce;
+      const moving = !s.paused && !reduce && !software;
       if (moving) state.time += dt * s.speed;
       const introducing = state.introTime < INTRO_END;
       if (introducing) state.introTime = Math.min(INTRO_END, state.introTime + dt);
