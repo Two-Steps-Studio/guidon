@@ -14,6 +14,18 @@ async function login(page,origin,email,password,destination="/dashboard"){
   await page.getByRole("heading",{level:1}).waitFor();
 }
 
+// WebKit can apply the name field's autofocus late, in the middle of filling the
+// next field, and the text then lands in the name. Fill again until it holds.
+async function fillSignup(page,values) {
+  const fields=Object.entries(values);
+  for(let attempt=0;attempt<3;attempt++){
+    for(const [id,value] of fields)await page.locator(`#${id}`).fill(value);
+    const held=await Promise.all(fields.map(async([id,value])=>await page.locator(`#${id}`).inputValue()===value));
+    if(held.every(Boolean))return;
+  }
+  assert.fail("The signup form must keep what was typed into each field");
+}
+
 export async function authenticationCoverage({page,context,origin,fixture,browserName,invalidSessions}){
   const [owner,foreign]=fixture.users;
   await context.clearCookies();
@@ -49,9 +61,7 @@ export async function authenticationCoverage({page,context,origin,fixture,browse
   // Bypass only browser minlength to prove that the real Server Action refuses
   // weak passwords independently. No application validation is disabled.
   await page.goto(`${origin}/auth/signup`);
-  await page.locator("#fullName").fill("E2E rejected signup");
-  await page.locator("#email").fill(`weak-${browserName}@guidon.example.test`);
-  await page.locator("#password").fill("short");
+  await fillSignup(page,{fullName:"E2E rejected signup",email:`weak-${browserName}@guidon.example.test`,password:"short"});
   await page.locator("#password").evaluate(input=>input.removeAttribute("minlength"));
   await page.locator('button[type="submit"]').click();
   await page.getByRole("alert").filter({hasText:"Password must be at least 6 characters."}).waitFor();
@@ -60,18 +70,14 @@ export async function authenticationCoverage({page,context,origin,fixture,browse
   assert.equal((await context.cookies()).some(cookie=>cookie.name==="guidon-session"),false);
 
   await page.goto(`${origin}/auth/signup`);
-  await page.locator("#fullName").fill("E2E duplicate signup");
-  await page.locator("#email").fill(owner.email);
-  await page.locator("#password").fill(fixture.password);
+  await fillSignup(page,{fullName:"E2E duplicate signup",email:owner.email,password:fixture.password});
   await page.locator('button[type="submit"]').click();
   await page.getByRole("alert").filter({hasText:"Invalid email or password."}).waitFor();
   assert.equal((await context.cookies()).some(cookie=>cookie.name==="guidon-session"),false);
 
   const newEmail=`signup-${browserName}@guidon.example.test`;
   await page.goto(`${origin}/auth/signup?redirect=${encodeURIComponent("https://outside.example.test/")}`);
-  await page.locator("#fullName").fill(`E2E signup ${browserName}`);
-  await page.locator("#email").fill(newEmail);
-  await page.locator("#password").fill(fixture.password);
+  await fillSignup(page,{fullName:`E2E signup ${browserName}`,email:newEmail,password:fixture.password});
   await page.locator('button[type="submit"]').click();
   await page.waitForURL(url=>url.pathname==="/start");
   await page.getByRole("heading",{level:1}).waitFor();
