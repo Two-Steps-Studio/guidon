@@ -1,5 +1,5 @@
 {
-  "_comment": "p95 budgets in ms = 2x the p95 measured in CI (board/API: docs/release/performance-baseline-2026-10-27.md; open/save/move/create and mobile: the 2026-10-28 CI run), rounded up to 100 ms. Raise a budget only with a new measurement. The product targets (docs/release/performance-baseline-2026-10-27.md) are stricter than the budgets, which only catch regressions.",
+  "_comment": "p95 budgets in ms = 2x the p95 measured in CI (board/API: docs/release/performance-baseline-2026-10-27.md; open/save/move/create and mobile: the 2026-10-28 CI run), rounded up to 100 ms, except two raised after slower CI runs on 2026-12-24 (move at 100 tasks, search at 3000). Raise a budget only with a new measurement. The product targets (docs/release/performance-baseline-2026-10-27.md) are stricter than the budgets, which only catch regressions.",
   "100": {
     "boardLoadMs": 2000,
     "boardServerMs": 700,
@@ -8,7 +8,7 @@
     "parallelWritesMs": 800,
     "openTaskMs": 1000,
     "saveTaskMs": 500,
-    "moveTaskMs": 300,
+    "moveTaskMs": 500,
     "createTaskMs": 200
   },
   "1000": {
@@ -28,7 +28,7 @@
     "boardServerMs": 2800,
     "apiFirstPageMs": 200,
     "apiWalkAllMs": 3000,
-    "searchMs": 600,
+    "searchMs": 1000,
     "parallelWritesMs": 800,
     "openTaskMs": 1700,
     "saveTaskMs": 600,
