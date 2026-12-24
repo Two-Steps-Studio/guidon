@@ -3529,7 +3529,8 @@
         "create_project": "{app} prosi o zgodę na założenie projektu.",
         "create_organization": "{app} prosi o zgodę na założenie organizacji.",
         "update_project": "{app} prosi o zgodę na zmianę ustawień projektu.",
-        "update_organization": "{app} prosi o zgodę na zmianę ustawień organizacji."
+        "update_organization": "{app} prosi o zgodę na zmianę ustawień organizacji.",
+        "organize_project": "{app} chce uporządkować cały projekt. Odznacz to, co ma zostać bez zmian."
       },
       "name": "Nazwa",
       "description": "Opis",
@@ -3539,6 +3540,49 @@
       "organization": "Organizacja",
       "newOrganization": "{name} (nowa)",
       "none": "brak"
+    },
+    "plan": {
+      "list": "Planowane zmiany",
+      "delete": "Usuń",
+      "duplicate": "Duplikat zadania „{title}”: zamknij",
+      "empty": "puste",
+      "skipped": "{count, plural, one {Pominięto # zmianę} few {Pominięto # zmiany} other {Pominięto # zmian}}: element zmienił się w międzyczasie albo nie dało się go zapisać.",
+      "type": {
+        "task": "Zadania",
+        "file": "Pliki",
+        "reference": "Moodboard",
+        "decision": "Decyzje",
+        "knowledge_source": "Wiedza",
+        "roadmap_phase": "Roadmapa",
+        "memory": "Pamięć",
+        "technology": "Technologie"
+      },
+      "field": {
+        "title": "Tytuł",
+        "name": "Nazwa",
+        "content": "Treść",
+        "description": "Opis",
+        "status": "Status",
+        "priority": "Priorytet",
+        "due_date": "Termin",
+        "tags": "Tagi",
+        "category": "Kategoria",
+        "caption": "Podpis",
+        "impact": "Wpływ",
+        "alternatives": "Alternatywy",
+        "decision_type": "Typ",
+        "source_type": "Typ",
+        "url": "Link",
+        "start_date": "Początek",
+        "planned_end_date": "Planowany koniec",
+        "actual_end_date": "Zakończono",
+        "completion_percentage": "Postęp (%)",
+        "sort_order": "Kolejność",
+        "memory_type": "Typ",
+        "confidence": "Pewność",
+        "version": "Wersja",
+        "icon_slug": "Ikona"
+      }
     }
   }
 }

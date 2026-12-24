@@ -1,3 +1,4 @@
+import type { PlannedChange } from "@/lib/work/organize-core";
 import { PROJECT_MODULES, isProjectTemplate, normalizeDisabledModules, type ProjectModule, type ProjectTemplate } from "@/lib/work/project-modules";
 
 /**
@@ -30,6 +31,9 @@ export type SetupPayload = {
   target?: string;
   /** create_project: also create this organization for it. */
   new_organization?: string;
+  /** organize_project: every change of the plan, and the names of the columns and priorities in it. */
+  changes?: PlannedChange[];
+  labels?: Record<string, string>;
 };
 
 export type SetupStatus = "pending" | "approved" | "rejected" | "failed" | "expired";
@@ -37,12 +41,13 @@ export type SetupRequest = {
   id: string;
   project_id: string | null;
   organization_id: string | null;
-  action: SetupAction;
+  /** organize_project comes from its own endpoint (POST /api/v1/projects/{id}/organize). */
+  action: SetupAction | "organize_project";
   payload: SetupPayload;
   reason: string | null;
   app_name: string | null;
   status: SetupStatus;
-  result: { project_id?: string; organization_id?: string; error?: string } | null;
+  result: { project_id?: string; organization_id?: string; error?: string; done?: number; skipped?: { title: string; error: string }[] } | null;
   created_at: string | Date;
   expires_at: string | Date;
 };

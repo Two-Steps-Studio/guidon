@@ -3529,7 +3529,8 @@
         "create_project": "{app} asks to create a project.",
         "create_organization": "{app} asks to create an organization.",
         "update_project": "{app} asks to change project settings.",
-        "update_organization": "{app} asks to change organization settings."
+        "update_organization": "{app} asks to change organization settings.",
+        "organize_project": "{app} asks to tidy up the whole project. Untick what should stay as it is."
       },
       "name": "Name",
       "description": "Description",
@@ -3539,6 +3540,49 @@
       "organization": "Organization",
       "newOrganization": "{name} (new)",
       "none": "none"
+    },
+    "plan": {
+      "list": "Planned changes",
+      "delete": "Delete",
+      "duplicate": "Duplicate of \"{title}\": close it",
+      "empty": "empty",
+      "skipped": "{count, plural, one {# change was} other {# changes were}} left out: the item changed in the meantime or could not be saved.",
+      "type": {
+        "task": "Tasks",
+        "file": "Files",
+        "reference": "Moodboard",
+        "decision": "Decisions",
+        "knowledge_source": "Knowledge",
+        "roadmap_phase": "Roadmap",
+        "memory": "Memory",
+        "technology": "Tech stack"
+      },
+      "field": {
+        "title": "Title",
+        "name": "Name",
+        "content": "Content",
+        "description": "Description",
+        "status": "Status",
+        "priority": "Priority",
+        "due_date": "Due date",
+        "tags": "Tags",
+        "category": "Category",
+        "caption": "Caption",
+        "impact": "Impact",
+        "alternatives": "Alternatives",
+        "decision_type": "Type",
+        "source_type": "Type",
+        "url": "Link",
+        "start_date": "Start",
+        "planned_end_date": "Planned end",
+        "actual_end_date": "Finished",
+        "completion_percentage": "Progress (%)",
+        "sort_order": "Order",
+        "memory_type": "Type",
+        "confidence": "Confidence",
+        "version": "Version",
+        "icon_slug": "Icon"
+      }
     }
   }
 }

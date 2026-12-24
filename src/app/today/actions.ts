@@ -5,6 +5,7 @@ import { isValidUuid } from "@/lib/api/validate-id";
 import { insertOrganization, insertProject } from "@/lib/data/create-workspace";
 import { getCurrentUser } from "@/lib/data/current-user";
 import { logActivity } from "@/lib/data/log-activity";
+import { applyPlan } from "./apply-plan";
 import { currentOrganization, currentProject } from "@/lib/data/setup-requests";
 import { dataClient } from "@/lib/data-client";
 import { tr } from "@/lib/i18n/server-errors";
@@ -16,9 +17,9 @@ import { SETUP_COLUMNS, editedSince, setupStatus, type SetupRequest } from "@/li
  * written first and only takes a pending request, so two clicks (or two
  * tabs) never create anything twice; the change then runs as the person,
  * under the same RLS and plan limits as the dialogs, and `result` tells the
- * agent what came of it.
+ * agent what came of it. `leftOut`: ids the person unticked in a plan.
  */
-export async function decideSetupRequest(requestId: string, approve: boolean): Promise<{ error: string | null }> {
+export async function decideSetupRequest(requestId: string, approve: boolean, leftOut: string[] = []): Promise<{ error: string | null; skipped?: number }> {
   const user = await getCurrentUser();
   if (!isValidUuid(requestId)) return { error: await tr("This request could not be decided.") };
   const db = dataClient(user.id);
@@ -41,14 +42,14 @@ export async function decideSetupRequest(requestId: string, approve: boolean): P
 
   let result: NonNullable<SetupRequest["result"]>;
   try {
-    result = await carryOut(user.id, request);
+    result = request.action === "organize_project" ? await applyPlan(user.id, request, leftOut) : await carryOut(user.id, request);
   } catch (error) {
     console.error(`Setup request ${requestId} failed:`, error);
     result = { error: await tr("This request could not be decided.") };
   }
   await db.from("agent_setup_requests").update({ status: result.error ? "failed" : "approved", result }).eq("id", requestId).eq("user_id", user.id);
   revalidatePath("/", "layout");
-  return { error: result.error ?? null };
+  return { error: result.error ?? null, skipped: result.skipped?.length };
 }
 
 async function carryOut(userId: string, { action, payload, organization_id, project_id }: SetupRequest): Promise<NonNullable<SetupRequest["result"]>> {

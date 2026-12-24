@@ -3484,7 +3484,8 @@
         "create_project": "{app} möchte ein Projekt erstellen.",
         "create_organization": "{app} möchte eine Organisation erstellen.",
         "update_project": "{app} möchte Projekteinstellungen ändern.",
-        "update_organization": "{app} möchte Organisationseinstellungen ändern."
+        "update_organization": "{app} möchte Organisationseinstellungen ändern.",
+        "organize_project": "{app} möchte das ganze Projekt aufräumen. Entferne den Haken bei allem, was bleiben soll, wie es ist."
       },
       "name": "Name",
       "description": "Beschreibung",
@@ -3494,6 +3495,49 @@
       "organization": "Organisation",
       "newOrganization": "{name} (neu)",
       "none": "keine"
+    },
+    "plan": {
+      "list": "Geplante Änderungen",
+      "delete": "Löschen",
+      "duplicate": "Duplikat von „{title}“: schließen",
+      "empty": "leer",
+      "skipped": "{count, plural, one {# Änderung wurde} other {# Änderungen wurden}} ausgelassen: Der Eintrag wurde inzwischen geändert oder konnte nicht gespeichert werden.",
+      "type": {
+        "task": "Aufgaben",
+        "file": "Dateien",
+        "reference": "Moodboard",
+        "decision": "Entscheidungen",
+        "knowledge_source": "Wissen",
+        "roadmap_phase": "Roadmap",
+        "memory": "Gedächtnis",
+        "technology": "Technologien"
+      },
+      "field": {
+        "title": "Titel",
+        "name": "Name",
+        "content": "Inhalt",
+        "description": "Beschreibung",
+        "status": "Status",
+        "priority": "Priorität",
+        "due_date": "Fällig",
+        "tags": "Tags",
+        "category": "Kategorie",
+        "caption": "Bildtext",
+        "impact": "Auswirkung",
+        "alternatives": "Alternativen",
+        "decision_type": "Typ",
+        "source_type": "Typ",
+        "url": "Link",
+        "start_date": "Beginn",
+        "planned_end_date": "Geplantes Ende",
+        "actual_end_date": "Beendet",
+        "completion_percentage": "Fortschritt (%)",
+        "sort_order": "Reihenfolge",
+        "memory_type": "Typ",
+        "confidence": "Sicherheit",
+        "version": "Version",
+        "icon_slug": "Symbol"
+      }
     }
   }
 }

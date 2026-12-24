@@ -348,3 +348,11 @@ change a project or an organization. The request belongs to that person
 decision takes a pending, unexpired row (`status`), then writes `result`
 once; the payload can't be changed after it was sent. The app runs an
 approved request as the person - same RLS and plan limits as the dialogs.
+
+## One plan for a whole project (130)
+
+`130_organize_project_plan.sql`: lets a setup request (129) carry
+`organize_project`, a plan of up to 100 changes across the project (payload up
+to 256 KB instead of 16 KB), and grants `UPDATE (name, category)` on
+`project_files` back to `authenticated` - 017 had revoked it as unused; the
+`project_files_update` policy keeps it to owners and admins.

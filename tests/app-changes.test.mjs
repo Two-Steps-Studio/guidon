@@ -228,5 +228,46 @@ check("a change shows before and after, and is refused once someone edited it", 
   assert.equal(setupStatus({ status: "pending", expires_at: "2026-01-01T00:00:00Z" }), "expired");
 });
 
+const organize = await import("../src/lib/work/organize-core.ts");
+const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+check("a plan is refused whole when one change is wrong", () => {
+  const refuse = (change, pattern) => assert.match(organize.parseOrganize({ changes: [change] }).error, pattern);
+  refuse({ type: "task", id: uuid(1), delete: true }, /can't be deleted/);
+  refuse({ type: "file", id: uuid(1), delete: true }, /can't be deleted/);
+  refuse({ type: "decision", id: uuid(1), duplicate_of: uuid(2) }, /for tasks/);
+  refuse({ type: "task", id: uuid(1), duplicate_of: uuid(1) }, /other task/);
+  refuse({ type: "task", id: uuid(1), set: { project_id: uuid(2) } }, /project_id/);
+  refuse({ type: "task", id: uuid(1), set: {} }, /empty/);
+  refuse({ type: "task", id: uuid(1), title: "x" }, /inside set/);
+  refuse({ type: "constructor", id: uuid(1), set: {} }, /type must be/);
+  refuse(null, /type must be/);
+  assert.match(organize.parseOrganize({ changes: [1, 2].map(() => ({ type: "task", id: uuid(1), set: { title: "x" } })) }).error, /already in this plan/);
+  assert.match(organize.parseOrganize({ changes: [{ type: "task", id: uuid(1), duplicate_of: uuid(2) }, { type: "task", id: uuid(2), duplicate_of: uuid(3) }] }).error, /itself closed/);
+  assert.ok(organize.parseOrganize({ changes: Array.from({ length: 101 }, (_, n) => ({ type: "task", id: uuid(n), set: { title: "x" } })) }).error);
+});
+check("only what differs is planned, and a later edit is noticed", () => {
+  const [change] = organize.parseOrganize({ changes: [{ type: "task", id: uuid(1), set: { title: "Jump", tags: ["bug"], due_date: "2026-12-29" } }] }).changes;
+  const row = { title: "jump", tags: ["bug"], due_date: new Date("2026-12-29T00:00:00Z") };
+  const planned = organize.planChange(change, row);
+  assert.deepEqual([planned.before, planned.set], [{ title: "jump" }, { title: "Jump" }]);
+  assert.equal(organize.changedSince(planned, row), false);
+  assert.equal(organize.changedSince(planned, { ...row, title: "Jump higher" }), true);
+  assert.equal(organize.planChange(change, { ...row, title: "Jump" }), null);
+  const [rename] = organize.parseOrganize({ changes: [{ type: "file", id: uuid(2), set: { name: "hero.html" } }] }).changes;
+  assert.match(organize.planChange(rename, { name: "a.png" }).error, /extension/);
+});
+check("the inventory shows every item once, page by page, and what is messy", () => {
+  const task = (n, extra) => ({ id: uuid(n), title: `Level ${n} needs lighting`, status: "todo", is_done: false, tags: ["Bug"], updated_at: now.toISOString(), ...extra });
+  const tasks = Array.from({ length: 900 }, (_, n) => task(n));
+  tasks.push(task(900, { title: "Fix the wall jump", tags: ["bug"] }), task(901, { title: "fix the wall jump", tags: [] }));
+  const memories = [{ id: uuid(950), content: "We use Godot 4" }, { id: uuid(951), content: "we use godot 4" }];
+  const inventory = { project: { name: "Emberfall", description: null }, columns: [{ status: "todo", label: "Todo", isDone: false }], priorities: [], items: { task: tasks, memory: memories } };
+  const first = organize.inventoryPage(inventory, 1, now);
+  assert.ok(first.pages > 1);
+  const all = Array.from({ length: first.pages }, (_, n) => organize.inventoryPage(inventory, n + 1, now).text).join("");
+  for (const { id } of tasks.slice(0, 900)) assert.equal(all.split(`- ${id} `).length, 2, id);
+  for (const pattern of [/Likely duplicates/, /Bug \/ bug/, /without tags \(1\)/, /Likely repeated memory/]) assert.match(first.text, pattern);
+});
+
 console.log(`\n  ${passed} pass / ${failed} fail\n`);
 process.exit(failed ? 1 : 0);

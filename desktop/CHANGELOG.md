@@ -15,6 +15,8 @@ version being released into the GitHub Release and the updater's
   their agents leave each other messages in Guidon.
 - **Agents can ask to set things up.** A new project or changed settings,
   only after you approve exactly what it will be.
+- **Tidy up a whole project.** One command for your agent goes through
+  everything and proposes one plan. You untick what should stay, approve, done.
 - **Personal life template.** A plain list and calendar for school, home and
   plans, in the same morning review as your game.
 - **Simpler start.** Shorter tour, quieter sidebar, no walls of zeros in a

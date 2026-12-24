@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { GET as readWholeProject, POST as askToOrganize } from "@/app/api/v1/projects/[projectId]/organize/route";
+import { ORGANIZE_FIELDS, ORGANIZE_MAX, ORGANIZE_PROMPT, ORGANIZE_TYPES } from "@/lib/work/organize-core";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { GET as listProjects } from "@/app/api/v1/projects/route";
 import { GET as listTasks, POST as createTask } from "@/app/api/v1/projects/[projectId]/tasks/route";
@@ -121,7 +123,7 @@ export function registerGuidonTools(server: McpServer, dispatch: Dispatch): void
       description:
         "Review a project for cleanup: likely duplicate tasks (with the one to keep), overdue tasks, tasks nobody touched for " +
         "60+ days, and tasks in progress with nobody assigned. Read-only. Use it when the person asks to clean up, tidy or " +
-        "deduplicate a project; show them the findings and ask before changing tasks. Confirm a duplicate with get_task " +
+        "deduplicate a project; show them the findings and ask before changing tasks. For the whole project, not only its tasks, use organize_project. Confirm a duplicate with get_task " +
         "first; to merge, copy what the kept task lacks into it, comment \"Duplicate of <kept title>\" on the other and move it " +
         "to a done column (or delete_task if the person prefers).",
       inputSchema: { project_id: projectId },
@@ -129,6 +131,56 @@ export function registerGuidonTools(server: McpServer, dispatch: Dispatch): void
     },
     ({ project_id }) =>
       dispatch(reviewProjectCleanup, { projectId: project_id }, { method: "GET", path: `/api/v1/projects/${project_id}/cleanup` })
+  );
+
+  server.registerTool(
+    "organize_project",
+    {
+      description:
+        "Tidy up a WHOLE project: tasks, roadmap, decisions, memory, knowledge, tech stack, files and moodboard. Two steps. " +
+        "1) Without `changes`: returns everything in the project with ids, and what looks messy. Read every page. " +
+        `2) With \`changes\` (up to ${ORGANIZE_MAX}): sends your plan to the person. NOTHING changes until they approve it in Guidon, where ` +
+        "they can leave out any of it; then it all happens at once, as them. Each change is {type, id} plus exactly one of: " +
+        "`set` (only the fields to change), `duplicate_of` (tasks: the id to keep; this one is closed, not deleted) or " +
+        `\`delete: true\` (not for tasks, files or references). Fields per type - ${ORGANIZE_FIELDS}. ` +
+        "Check the outcome with list_setup_requests: `result` has how many were done and which were skipped.",
+      inputSchema: {
+        project_id: projectId,
+        page: z.number().int().min(1).optional().describe("Step 1 only: which page (default 1)."),
+        changes: z
+          .array(
+            z.object({
+              type: z.enum(ORGANIZE_TYPES as [string, ...string[]]),
+              id: z.string().describe("The item's id from step 1."),
+              set: z.record(z.string(), z.unknown()).optional().describe("Fields to change and their new values."),
+              duplicate_of: z.string().optional().describe("Tasks only: the id of the task to keep."),
+              delete: z.boolean().optional(),
+            })
+          )
+          .max(ORGANIZE_MAX)
+          .optional()
+          .describe("Step 2: the plan."),
+        reason: z.string().max(2000).optional().describe("Step 2: what the plan does, in a sentence or two, in the person's language."),
+      },
+      annotations: { title: "Tidy up the whole project", ...WRITE, idempotentHint: true },
+    },
+    ({ project_id, page, changes, reason }) =>
+      changes
+        ? dispatch(askToOrganize, { projectId: project_id }, { method: "POST", path: `/api/v1/projects/${project_id}/organize`, body: defined({ changes, reason }) })
+        : dispatch(readWholeProject, { projectId: project_id }, { method: "GET", path: `/api/v1/projects/${project_id}/organize`, query: { page: page === undefined ? undefined : String(page) } })
+  );
+
+  // The same as a command: /mcp__guidon__organize_project in Claude Code, a prompt in other apps.
+  server.registerPrompt(
+    "organize_project",
+    {
+      title: "Tidy up the whole project",
+      description: "Goes through everything in a Guidon project and proposes one plan for you to approve.",
+      argsSchema: { project: z.string().optional().describe("The project's name; can be left out when there is just one.") },
+    },
+    ({ project }) => ({
+      messages: [{ role: "user", content: { type: "text", text: `${project ? `The project: "${project}".\n\n` : ""}${ORGANIZE_PROMPT}` } }],
+    })
   );
 
   server.registerTool(

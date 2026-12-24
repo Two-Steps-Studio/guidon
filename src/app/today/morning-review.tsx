@@ -15,6 +15,7 @@ import { DAY_PLAN_SIZE, localDate, type ReviewTask } from "@/lib/work/morning-re
 import { formatDueDate } from "@/lib/work/task-board";
 import { cn } from "@/lib/utils";
 import { decideSetupRequest } from "./actions";
+import { PlanList } from "./plan-card";
 import { SetupCardBody } from "./setup-card";
 import { rememberReview } from "./review-cookie";
 
@@ -23,8 +24,12 @@ type Patch = Parameters<typeof updateTask>[2];
 type Choice = { label: string; danger?: boolean; patch?: Patch; approve?: boolean; plan?: boolean };
 
 /** What the person can answer on a card, in key order (1, 2, 3). */
-function choicesFor(card: Card, project: ReviewProject | undefined, userId: string, t: ReturnType<typeof useTranslations<"today">>): Choice[] {
-  if (card.kind === "setup") return [{ label: t("approve"), approve: true }, { label: t("reject"), approve: false }];
+function choicesFor(card: Card, project: ReviewProject | undefined, userId: string, leftOut: readonly string[], t: ReturnType<typeof useTranslations<"today">>): Choice[] {
+  if (card.kind === "setup") {
+    // A plan that deletes something is never one keystroke away.
+    const deletes = card.setup.payload.changes?.some((change) => change.op === "delete" && !leftOut.includes(change.id));
+    return [{ label: t("approve"), danger: deletes, approve: true }, { label: t("reject"), approve: false }];
+  }
   if (card.kind === "approval") {
     const deletes = card.approval.action === "delete_task";
     return [{ label: t(deletes ? "approveDelete" : "approve"), danger: deletes, approve: true }, { label: t("reject"), approve: false }];
@@ -55,6 +60,9 @@ export function MorningReview(props: Review & { userId: string; since: string })
   const [index, setIndex] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  /** Ids unticked in the plans on these cards. */
+  const [leftOut, setLeftOut] = useState<string[]>([]);
   const [undo, setUndo] = useState<{ index: number; projectId: string; taskId: string; patch: Patch; planned: boolean } | null>(null);
   const [plan, setPlan] = useState<string[]>(() => pinned.slice(0, DAY_PLAN_SIZE));
   /** Tasks answered here that change what is offered for today. */
@@ -66,16 +74,22 @@ export function MorningReview(props: Review & { userId: string; since: string })
 
   const card = cards[index];
   const project = card && projects[card.kind === "setup" ? card.setup.project_id ?? "" : card.kind === "approval" ? card.approval.project_id : card.task.project_id];
-  const choices = card ? choicesFor(card, project, userId, t) : [];
+  const choices = card ? choicesFor(card, project, userId, leftOut, t) : [];
+
+  /** A plan with everything unticked has nothing to approve. */
+  const planned = card?.kind === "setup" ? card.setup.payload.changes : undefined;
+  const emptied = planned?.every((change) => leftOut.includes(change.id)) ?? false;
 
   const answer = async (choice: Choice) => {
-    if (busy || !card) return;
+    if (busy || !card || (emptied && choice.approve)) return;
     setBusy(true);
     setError(null);
+    setNotice(null);
     try {
       if (card.kind === "setup") {
-        const result = await decideSetupRequest(card.setup.id, choice.approve === true);
+        const result = await decideSetupRequest(card.setup.id, choice.approve === true, leftOut);
         if (result.error) return setError(result.error);
+        if (result.skipped) setNotice(t("plan.skipped", { count: result.skipped }));
         setUndo(null);
       } else if (!project) {
         return;
@@ -109,6 +123,7 @@ export function MorningReview(props: Review & { userId: string; since: string })
   const skip = () => {
     if (busy || !card) return;
     setError(null);
+    setNotice(null);
     setUndo(null);
     setIndex(index + 1);
   };
@@ -219,10 +234,10 @@ export function MorningReview(props: Review & { userId: string; since: string })
 
       {card ? (
         <article key={card.id} className="rounded-xl border border-border bg-card p-5 shadow-sm motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-right-4 motion-safe:duration-200">
-          {card.kind === "setup" ? <SetupCardBody request={card.setup} /> : <CardBody card={card} project={project} />}
+          {card.kind === "setup" ? <SetupCardBody request={card.setup}>{planned && <PlanList request={card.setup} leftOut={leftOut} onToggle={(ids, include) => setLeftOut((out) => [...out.filter((id) => !ids.includes(id)), ...(include ? [] : ids)])} />}</SetupCardBody> : <CardBody card={card} project={project} />}
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {choices.map((choice, i) => (
-              <Button key={choice.label} variant={choice.danger ? "destructive" : i === 0 ? "default" : "outline"} disabled={busy} onClick={() => void answer(choice)}>
+              <Button key={choice.label} variant={choice.danger ? "destructive" : i === 0 ? "default" : "outline"} disabled={busy || (emptied && choice.approve)} onClick={() => void answer(choice)}>
                 {choice.label}
                 {!choice.danger && <Key>{i + 1}</Key>}
               </Button>
@@ -249,6 +264,7 @@ export function MorningReview(props: Review & { userId: string; since: string })
           {left > 0 && <p className="mt-3 text-xs text-muted-foreground">{t("left", { count: left })}</p>}
         </section>
       )}
+      {notice && <p role="status" className="mt-3 text-sm text-muted-foreground">{notice}</p>}
       {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
     </>
   );

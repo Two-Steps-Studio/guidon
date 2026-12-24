@@ -1008,14 +1008,14 @@ await expectRejected(
 );
 
 await expectRejected(
-  "owner projektu NIE moze zaktualizowac project_files (cala kolumna UPDATE odwolana)",
+  "owner projektu NIE moze zaktualizowac project_files poza nazwa i kategoria (017, 130)",
   () =>
     withUser(A, async () => {
       const file = await db.query(
         "INSERT INTO public.project_files (project_id, name, uploaded_by) VALUES ($1, 'a.txt', $2) RETURNING id",
         [projectId, A]
       );
-      await db.query("UPDATE public.project_files SET name = 'b.txt' WHERE id = $1", [
+      await db.query("UPDATE public.project_files SET file_url = 'https://example.test/b' WHERE id = $1", [
         file.rows[0].id,
       ]);
     }),
@@ -4788,6 +4788,21 @@ section("94. An agent's setup requests belong to its person (129)");
     check("its person approves it", (await set("status = 'approved', decided_at = now()", id)) === 1);
     check("…the outcome is written once", (await set("result = '{\"project_id\":\"x\"}'", id)) === 1 && (await set("result = '{}'", id)) === 0);
   });
+}
+section("95. One plan for a whole project (130)");
+{
+  const plan = (action, size) => ["INSERT INTO public.agent_setup_requests (action, payload) VALUES ($1, jsonb_build_object('changes', (SELECT jsonb_agg(md5(n::text)) FROM generate_series(1, $2::int) n)))", [action, size]];
+  await withUser(A, async () => {
+    await db.query(...plan("organize_project", 1000));
+    check("a plan may be larger than other requests", true);
+    check("…which keep their limit", await throwsInSavepoint(...plan("update_project", 1000)));
+    check("…and has its own", await throwsInSavepoint(...plan("organize_project", 20000)));
+    const file = (await db.query("INSERT INTO public.project_files (project_id, name, category, uploaded_by) SELECT id, 'a.png', 'other', $1 FROM public.projects WHERE name = 'Two laptops' RETURNING id", [A])).rows[0].id;
+    check("an owner renames and files a file", (await db.query("UPDATE public.project_files SET name = 'hero.png', category = 'graphics' WHERE id = $1 RETURNING id", [file])).rows.length === 1);
+    check("…but can't point it at another object", await throwsInSavepoint("UPDATE public.project_files SET storage_path = 'x' WHERE id = $1", [file]));
+  });
+  await withUser("93000000-0000-4000-8000-000000000001", async () =>
+    check("a developer can't rename files", (await db.query("UPDATE public.project_files SET name = 'x.png' WHERE name = 'hero.png' RETURNING id")).rows.length === 0));
 }
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);

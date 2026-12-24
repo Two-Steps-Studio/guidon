@@ -7,7 +7,7 @@ const SECTIONS = PROJECT_NAV.flatMap((group) => [...group.items]);
 const FIELDS = ["name", "description", "project_type", "hidden_sections"] as const;
 
 /** Everything an agent's request would create or change, so approving never holds a surprise. */
-export function SetupCardBody({ request }: { request: SetupRequest }) {
+export function SetupCardBody({ request, children }: { request: SetupRequest; children?: React.ReactNode }) {
   const t = useTranslations("today.setup");
   const tNav = useTranslations("nav");
   const tCommon = useTranslations("common");
@@ -41,7 +41,7 @@ export function SetupCardBody({ request }: { request: SetupRequest }) {
     <>
       <p className="text-sm">{t(`ask.${action}`, { app: request.app_name ?? "AI" })}</p>
       <h2 className="mt-2 text-xl font-semibold break-words">{creates ? payload.values.name : payload.target}</h2>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+      {rows.length > 0 && <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
         {rows.map((row) => (
           <div key={row.label} className="contents">
             <dt className="text-muted-foreground">{row.label}</dt>
@@ -51,10 +51,11 @@ export function SetupCardBody({ request }: { request: SetupRequest }) {
             </dd>
           </div>
         ))}
-      </dl>
+      </dl>}
       {request.reason && (
         <blockquote className="mt-3 max-h-40 overflow-y-auto border-l-2 border-border pl-3 text-sm break-words whitespace-pre-wrap text-muted-foreground">{request.reason}</blockquote>
       )}
+      {children}
     </>
   );
 }

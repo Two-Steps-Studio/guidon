@@ -1,4 +1,5 @@
 import { SETUP_ACTIONS, SETUP_NAME_MAX, SETUP_PROJECT_TYPES, SETUP_TEXT_MAX } from "@/lib/work/setup-requests-core";
+import { ORGANIZE_FIELDS, ORGANIZE_MAX, ORGANIZE_TYPES } from "@/lib/work/organize-core";
 import { z } from "zod";
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/work/task-board";
 import { SUPPORT_EMAIL } from "@/lib/project-links";
@@ -318,6 +319,57 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
                   ["action"]
                 )
               ),
+            },
+          }
+        ),
+      },
+      "/projects/{projectId}/organize": {
+        parameters: [projectIdParam],
+        get: op("readWholeProject", "The whole project as Markdown to tidy up from: what looks messy, then every item with its id", "tasks:read", { "200": { description: "One page", content: { "text/markdown": { schema: { type: "string" } } } } }, {
+          tags: ["Projects"],
+          description: "Everything beyond tasks also needs project:read.",
+          parameters: [{ name: "page", in: "query", schema: { type: "integer", minimum: 1 } }],
+        }),
+        post: op(
+          "askToOrganize",
+          "Ask the key's user to approve one plan of changes across the project",
+          "tasks:write",
+          ok("The pending request (201 when new, 200 when the same one was already waiting)", {
+            type: "object",
+            properties: { request: { type: "object" }, created: { type: "boolean" } },
+            required: ["request", "created"],
+          }),
+          {
+            tags: ["Projects"],
+            description:
+              "Nothing changes until the person approves it in Guidon, where they can leave out any change; it then runs as them. " +
+              `Each change has exactly one of set, duplicate_of (tasks) or delete (not tasks, files or references). Fields per type - ${ORGANIZE_FIELDS}. ` +
+              "Changes beyond tasks also need project:write. The outcome is in GET /setup-requests.",
+            requestBody: {
+              required: true,
+              content: json({
+                type: "object",
+                required: ["changes"],
+                properties: {
+                  reason: { type: "string", maxLength: 2000 },
+                  changes: {
+                    type: "array",
+                    minItems: 1,
+                    maxItems: ORGANIZE_MAX,
+                    items: {
+                      type: "object",
+                      required: ["type", "id"],
+                      properties: {
+                        type: { type: "string", enum: ORGANIZE_TYPES },
+                        id: { type: "string", format: "uuid" },
+                        set: { type: "object" },
+                        duplicate_of: { type: "string", format: "uuid" },
+                        delete: { type: "boolean" },
+                      },
+                    },
+                  },
+                },
+              }),
             },
           }
         ),

@@ -1,10 +1,13 @@
 import "server-only";
 
+import { NextResponse } from "next/server";
+import type { ApiKeyIdentity } from "@/lib/api/api-key-auth";
 import { isValidUuid } from "@/lib/api/validate-id";
 import type { DataClient } from "@/lib/data-client";
+import { createNotification } from "@/lib/data/notifications";
 import { effectiveOrgProjectLimit, hostedProjectLimitMessage, isHostedProjectLimitReached } from "@/lib/limits";
 import { normalizeDisabledModules } from "@/lib/work/project-modules";
-import { SETUP_COLUMNS, changedValues, setupStatus, type ParsedSetup, type SetupPayload, type SetupRequest, type SetupValues } from "@/lib/work/setup-requests-core";
+import { SETUP_COLUMNS, SETUP_PENDING_MAX, changedValues, same, setupStatus, type ParsedSetup, type SetupPayload, type SetupRequest, type SetupValues } from "@/lib/work/setup-requests-core";
 
 /** The person's requests, newest first, with expired ones reported as expired. */
 export async function listSetupRequests(db: DataClient, userId: string): Promise<SetupRequest[]> {
@@ -15,6 +18,40 @@ export async function listSetupRequests(db: DataClient, userId: string): Promise
     .order("created_at", { ascending: false })
     .limit(50);
   return (data ?? []).map((row) => ({ ...row, status: setupStatus(row) }));
+}
+
+/** For the agent that asked: a plan's changes only by number, it sent them itself. */
+export function withoutPlan(request: SetupRequest) {
+  const { target, changes } = request.payload;
+  return changes ? { ...request, payload: { target, changes: changes.length } } : request;
+}
+
+/** Saves a request for the key's own user and tells them; the same one asked twice is returned as it is (`created: false`). */
+export async function askSetup(
+  db: DataClient,
+  guard: Pick<ApiKeyIdentity, "userId" | "botLabel" | "keyName">,
+  ask: Pick<SetupRequest, "action" | "payload" | "organization_id" | "project_id" | "reason">
+): Promise<NextResponse> {
+  const waiting = (await listSetupRequests(db, guard.userId)).filter((row) => row.status === "pending");
+  const twin = waiting.find((row) => row.action === ask.action && same(row.payload, ask.payload) && row.organization_id === ask.organization_id && row.project_id === ask.project_id);
+  if (twin) return NextResponse.json({ request: withoutPlan(twin), created: false });
+  if (waiting.length >= SETUP_PENDING_MAX) {
+    return NextResponse.json({ error: `${waiting.length} requests already wait for this person. Let them decide first.` }, { status: 409 });
+  }
+
+  const app = guard.botLabel ?? guard.keyName ?? "An app";
+  const { data: saved, error } = await db.from<SetupRequest>("agent_setup_requests").insert({ ...ask, app_name: app.slice(0, 120) }).select(SETUP_COLUMNS).single();
+  if (error || !saved) return NextResponse.json({ error: error?.message ?? "The request could not be saved." }, { status: 400 });
+
+  await createNotification({
+    userId: guard.userId,
+    projectId: saved.project_id,
+    type: "agent_approval",
+    title: `${app} asks to ${ask.action.replace("_", " ")} "${saved.payload.target ?? saved.payload.values.name}"`.slice(0, 200),
+    body: saved.reason?.slice(0, 1000) ?? null,
+    link: `/today?request=${saved.id}`,
+  });
+  return NextResponse.json({ request: withoutPlan(saved), created: true }, { status: 201 });
 }
 
 type Role = { role: string };
