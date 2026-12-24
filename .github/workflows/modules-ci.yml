@@ -39,8 +39,8 @@ jobs:
       APP_URL: http://localhost:5803
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -54,7 +54,7 @@ jobs:
       - run: npm run test:dependencies
       - run: npm run test:module-catalog
       - run: npm run test:module-editor
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: module-catalog-browser

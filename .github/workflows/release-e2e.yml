@@ -40,10 +40,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -58,7 +58,7 @@ jobs:
       - run: npm run test:ai
       - run: npm run test:mcp-attachments
       - run: npm run test:images
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Python SDK regressions
@@ -95,7 +95,7 @@ jobs:
       - run: npm run test:task-editing
       # Firefox and WebKit run in parallel in application-browsers.
       - run: node tests/e2e/isolation.test.mjs && node tests/e2e/run.mjs --browser=chromium
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: release-application-e2e
@@ -118,10 +118,10 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U guidon" --health-interval 5s --health-timeout 5s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -134,10 +134,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -146,7 +146,7 @@ jobs:
         timeout-minutes: 5
       - run: node tests/e2e/npm-command.test.mjs
       - run: node tests/e2e/run.mjs --accessibility-audit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: release-accessibility-e2e
@@ -158,10 +158,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -170,7 +170,7 @@ jobs:
         timeout-minutes: 5
       - run: node tests/e2e/npm-command.test.mjs
       - run: node tests/e2e/run.mjs --mobile-audit
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: mobile-e2e
@@ -184,10 +184,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -195,7 +195,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         timeout-minutes: 5
       - run: node tests/e2e/run.mjs --write-safety
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: write-safety-e2e
@@ -212,10 +212,10 @@ jobs:
       matrix:
         browser: [firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -223,7 +223,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
         timeout-minutes: 5
       - run: node tests/e2e/run.mjs --browser=${{ matrix.browser }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: release-application-e2e-${{ matrix.browser }}
