@@ -1,14 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { insertOrganization, insertProject } from "@/lib/data/create-workspace";
 import { getCurrentUser } from "@/lib/data/current-user";
-import { dataClient } from "@/lib/data-client";
-import { logActivity } from "@/lib/data/log-activity";
-import { getUniqueProjectSlug } from "@/lib/data/project-slug";
-import { slugify } from "@/lib/slug";
+import { HOSTED_PROJECT_LIMIT_PER_ORG } from "@/lib/limits";
 import { parseOnboardingAnswers } from "@/lib/onboarding";
 import { PROJECT_TEMPLATES } from "@/lib/work/project-modules";
-import { addTemplateLabels } from "@/lib/work/template-labels";
 import { tr } from "@/lib/i18n/server-errors";
 
 /**
@@ -22,50 +19,20 @@ export async function completeOnboarding(raw: unknown): Promise<{ projectId: str
   if (!answers) return { projectId: null, error: await tr("Something is missing - go back and fill in the steps.") };
 
   const user = await getCurrentUser();
-  const db = dataClient(user.id);
+  const organization = await insertOrganization(user.id, answers.studioName || `${answers.projectName} team`);
+  if (organization.error !== null) return { projectId: null, error: organization.error };
 
-  const orgName = answers.studioName || `${answers.projectName} team`;
-  // Slugs are unique; a taken one gets a short random suffix.
-  let organizationId: string | null = null;
-  for (const slug of [slugify(orgName, "studio"), `${slugify(orgName, "studio")}-${Math.random().toString(36).slice(2, 6)}`]) {
-    const { data, error } = await db
-      .from<{ id: string }>("organizations")
-      .insert({ name: orgName, slug, created_by: user.id })
-      .select("id")
-      .single();
-    if (data) {
-      organizationId = data.id;
-      break;
-    }
-    if (error && error.code !== "23505") return { projectId: null, error: error.message };
-  }
-  if (!organizationId) return { projectId: null, error: await tr("Could not create your workspace. Try again.") };
-
-  const { slug } = await getUniqueProjectSlug(organizationId, user.id, answers.projectName);
-  const { data: project, error } = await db
-    .from<{ id: string }>("projects")
-    .insert({
-      organization_id: organizationId,
-      name: answers.projectName,
-      slug,
-      project_type: answers.projectType,
-      methodology: answers.methodology,
-      disabled_modules: [...PROJECT_TEMPLATES[answers.template].disabledModules],
-      created_by: user.id,
-    })
-    .select("id")
-    .single();
-  if (error || !project) return { projectId: null, error: error?.message ?? (await tr("Could not create your workspace. Try again.")) };
-
-  await addTemplateLabels(user.id, project.id, answers.template);
-  await logActivity({
-    userId: user.id,
-    action: "project_created",
-    projectId: project.id,
-    entityType: "project",
-    entityId: project.id,
-    details: { name: answers.projectName, via: "onboarding" },
+  const project = await insertProject(user.id, { id: organization.id, project_limit: HOSTED_PROJECT_LIMIT_PER_ORG }, {
+    name: answers.projectName,
+    description: null,
+    project_type: answers.projectType,
+    methodology: answers.methodology,
+    ai_enabled: null,
+    disabled_modules: [...PROJECT_TEMPLATES[answers.template].disabledModules],
+    template: answers.template,
+    via: "onboarding",
   });
+  if (project.error !== null) return { projectId: null, error: project.error };
 
   revalidatePath("/dashboard");
   return { projectId: project.id, error: null };

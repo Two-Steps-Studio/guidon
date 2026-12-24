@@ -242,7 +242,8 @@
     "desktopSettings": "Desktop settings",
     "desktopUpdates": "Check for updates",
     "sidebarLabel": "Main navigation",
-    "agentMessages": "Messages"
+    "agentMessages": "Messages",
+    "today": "Morning review"
   },
   "commandPalette": {
     "noResultsHint": "Try a full task title or task ID, or check the selected project.",
@@ -300,7 +301,8 @@
     "upcomingEmpty": "Nothing assigned to you right now.",
     "activityTitle": "Recent activity",
     "activityEmpty": "Nothing has happened in your projects yet.",
-    "progress": "{done} of {total} tasks done"
+    "progress": "{done} of {total} tasks done",
+    "startReview": "Start the review"
   },
   "landing": {
     "metaTitle": "Guidon | Project management for small teams and game studios",
@@ -893,7 +895,10 @@
       "reportOpen": "Open",
       "reportOverdue": "Overdue",
       "reportFinished30": "Done, 30 days",
-      "reportUnknownPerson": "Unknown"
+      "reportUnknownPerson": "Unknown",
+      "emptyTitle": "Nothing here yet",
+      "emptyDescription": "Write down the first thing to do. Progress and charts show up once there are tasks.",
+      "emptyAction": "Open the task board"
     },
     "edit": {
       "trigger": "Edit project",
@@ -1496,6 +1501,15 @@
         "question": "Question",
         "featureRequest": "Feature request",
         "urgent": "Urgent"
+      },
+      "personal": {
+        "title": "Personal life",
+        "home": "Home",
+        "school": "School",
+        "health": "Health",
+        "shopping": "Shopping",
+        "friends": "Friends",
+        "money": "Money"
       }
     },
     "modulesTitle": "Modules",
@@ -2549,7 +2563,8 @@
       "software": "Code-focused: decisions, roadmap, tech stack, memory.",
       "design": "Moodboards and references, no tech stack.",
       "marketing": "Campaigns and content, light on tech.",
-      "support": "Just the board and files - simple and quick."
+      "support": "Just the board and files - simple and quick.",
+      "personal": "A plain list and calendar for school, home and plans. Tasks can repeat every week."
     },
     "teamTitle": "Who's working on it?",
     "teamDescription": "So Guidon can suggest the right next steps.",
@@ -3470,5 +3485,60 @@
     "someone": "Former member",
     "tryIt": "Ask your agent: \"{prompt}\"",
     "prompt": "Tell the team in Guidon what you are working on"
+  },
+  "today": {
+    "title": "Morning review",
+    "news": "{done, plural, =0 {Nothing finished} one {# task finished} other {# tasks finished}} and {fresh, plural, =0 {nothing new} one {# new task} other {# new tasks}} since the last look ({since}).",
+    "position": "{current} of {total}",
+    "pickTitle": "Last step",
+    "undo": "Undo",
+    "skip": "Skip",
+    "approve": "Approve",
+    "approveDelete": "Approve deletion",
+    "reject": "Reject",
+    "accept": "Accept, it's done",
+    "sendBack": "Send back to work",
+    "doToday": "I'll do it today",
+    "nextWeek": "In a week",
+    "alreadyDone": "Already done",
+    "take": "I'll take it",
+    "toTodo": "Add to To do",
+    "askDelete": "{app} asks to delete this task.",
+    "askComplete": "{app} says this is finished and asks you to close it.",
+    "question": {
+      "review": "This waits for someone to check it. Is it good?",
+      "overdue": "The due date has passed. What now?",
+      "report": "New report. What do we do with it?"
+    },
+    "pickHeading": "Pick up to {count} for today",
+    "pickHint": "They go to the top of your dashboard and board, so you can get straight to work.",
+    "pickEmpty": "No open task is assigned to you. Pick something on the board when you're ready.",
+    "finish": "Done, let's go",
+    "left": "{count, plural, one {# more card waits} other {# more cards wait}} for the next review.",
+    "ready": "Ready in {time}",
+    "readyPlan": "Your day:",
+    "readyNoPlan": "Nothing waits for you.",
+    "start": "Start with the first one",
+    "toDashboard": "Go to the dashboard",
+    "failed": "That didn't work. Try again.",
+    "noProjectsTitle": "Nothing to review yet",
+    "noProjectsDescription": "Create a project first. Tomorrow morning you'll see here what happened in it.",
+    "noProjectsAction": "Create a project",
+    "setup": {
+      "ask": {
+        "create_project": "{app} asks to create a project.",
+        "create_organization": "{app} asks to create an organization.",
+        "update_project": "{app} asks to change project settings.",
+        "update_organization": "{app} asks to change organization settings."
+      },
+      "name": "Name",
+      "description": "Description",
+      "project_type": "Type",
+      "hidden_sections": "Hidden sections",
+      "template": "Template",
+      "organization": "Organization",
+      "newOrganization": "{name} (new)",
+      "none": "none"
+    }
   }
 }

@@ -242,7 +242,8 @@
     "desktopSettings": "Ustawienia aplikacji",
     "desktopUpdates": "Sprawdź aktualizacje",
     "sidebarLabel": "Nawigacja główna",
-    "agentMessages": "Wiadomości"
+    "agentMessages": "Wiadomości",
+    "today": "Poranny przegląd"
   },
   "commandPalette": {
     "noResultsHint": "Spróbuj pełnego tytułu lub ID zadania albo sprawdź wybrany projekt.",
@@ -300,7 +301,8 @@
     "upcomingEmpty": "Nie masz teraz przypisanych zadań.",
     "activityTitle": "Ostatnia aktywność",
     "activityEmpty": "W Twoich projektach jeszcze nic się nie wydarzyło.",
-    "progress": "{done} z {total} zadań ukończonych"
+    "progress": "{done} z {total} zadań ukończonych",
+    "startReview": "Zacznij przegląd"
   },
   "landing": {
     "metaTitle": "Guidon | Zarządzanie projektami dla małych zespołów i studiów gier",
@@ -893,7 +895,10 @@
       "reportOpen": "Otwarte",
       "reportOverdue": "Po terminie",
       "reportFinished30": "Ukończone, 30 dni",
-      "reportUnknownPerson": "Nieznana osoba"
+      "reportUnknownPerson": "Nieznana osoba",
+      "emptyTitle": "Jeszcze nic tu nie ma",
+      "emptyDescription": "Zapisz pierwszą rzecz do zrobienia. Postęp i wykresy pojawią się, gdy będą zadania.",
+      "emptyAction": "Otwórz tablicę zadań"
     },
     "edit": {
       "trigger": "Edytuj projekt",
@@ -1496,6 +1501,15 @@
         "question": "Pytanie",
         "featureRequest": "Prośba o funkcję",
         "urgent": "Pilne"
+      },
+      "personal": {
+        "title": "Życie prywatne",
+        "home": "Dom",
+        "school": "Szkoła",
+        "health": "Zdrowie",
+        "shopping": "Zakupy",
+        "friends": "Znajomi",
+        "money": "Pieniądze"
       }
     },
     "modulesTitle": "Moduły",
@@ -2549,7 +2563,8 @@
       "software": "Pod kod: decyzje, roadmapa, technologie, pamięć.",
       "design": "Moodboardy i referencje, bez technologii.",
       "marketing": "Kampanie i treści, mniej techniki.",
-      "support": "Tylko tablica i pliki - prosto i szybko."
+      "support": "Tylko tablica i pliki - prosto i szybko.",
+      "personal": "Zwykła lista i kalendarz na szkołę, dom i plany. Zadania mogą powtarzać się co tydzień."
     },
     "teamTitle": "Kto nad tym pracuje?",
     "teamDescription": "Żeby Guidon podpowiedział właściwe kolejne kroki.",
@@ -3470,5 +3485,60 @@
     "someone": "Były członek",
     "tryIt": "Poproś swojego agenta: „{prompt}”",
     "prompt": "Napisz zespołowi w Guidonie, nad czym teraz pracujesz"
+  },
+  "today": {
+    "title": "Poranny przegląd",
+    "news": "{done, plural, =0 {Nic nie ukończono} one {# zadanie ukończone} few {# zadania ukończone} many {# zadań ukończonych} other {# zadania ukończonego}} i {fresh, plural, =0 {nic nowego} one {# nowe zadanie} few {# nowe zadania} many {# nowych zadań} other {# nowego zadania}} od ostatniego razu ({since}).",
+    "position": "{current} z {total}",
+    "pickTitle": "Ostatni krok",
+    "undo": "Cofnij",
+    "skip": "Pomiń",
+    "approve": "Zgadzam się",
+    "approveDelete": "Zgadzam się na usunięcie",
+    "reject": "Odrzuć",
+    "accept": "Dobre, gotowe",
+    "sendBack": "Do poprawki",
+    "doToday": "Zrobię dzisiaj",
+    "nextWeek": "Za tydzień",
+    "alreadyDone": "Już zrobione",
+    "take": "Biorę to",
+    "toTodo": "Do zrobienia",
+    "askDelete": "{app} prosi o usunięcie tego zadania.",
+    "askComplete": "{app} pisze, że to gotowe, i prosi o zamknięcie.",
+    "question": {
+      "review": "To czeka na sprawdzenie. Jest dobrze?",
+      "overdue": "Termin minął. Co dalej?",
+      "report": "Nowe zgłoszenie. Co z nim robimy?"
+    },
+    "pickHeading": "Wybierz do {count} zadań na dziś",
+    "pickHint": "Trafią na górę pulpitu i tablicy, więc od razu możesz zacząć pracę.",
+    "pickEmpty": "Nie masz przypisanych otwartych zadań. Wybierz coś na tablicy, kiedy zechcesz.",
+    "finish": "Gotowe, zaczynam",
+    "left": "{count, plural, one {Jeszcze # karta czeka} few {Jeszcze # karty czekają} many {Jeszcze # kart czeka} other {Jeszcze # karty czeka}} na następny przegląd.",
+    "ready": "Gotowe w {time}",
+    "readyPlan": "Twój dzień:",
+    "readyNoPlan": "Nic na Ciebie nie czeka.",
+    "start": "Zacznij od pierwszego",
+    "toDashboard": "Przejdź na pulpit",
+    "failed": "Nie udało się. Spróbuj ponownie.",
+    "noProjectsTitle": "Nie ma jeszcze czego przeglądać",
+    "noProjectsDescription": "Najpierw utwórz projekt. Jutro rano zobaczysz tu, co się w nim wydarzyło.",
+    "noProjectsAction": "Utwórz projekt",
+    "setup": {
+      "ask": {
+        "create_project": "{app} prosi o zgodę na założenie projektu.",
+        "create_organization": "{app} prosi o zgodę na założenie organizacji.",
+        "update_project": "{app} prosi o zgodę na zmianę ustawień projektu.",
+        "update_organization": "{app} prosi o zgodę na zmianę ustawień organizacji."
+      },
+      "name": "Nazwa",
+      "description": "Opis",
+      "project_type": "Typ",
+      "hidden_sections": "Ukryte sekcje",
+      "template": "Szablon",
+      "organization": "Organizacja",
+      "newOrganization": "{name} (nowa)",
+      "none": "brak"
+    }
   }
 }

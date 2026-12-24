@@ -165,5 +165,63 @@ check("a message waits for the others it is meant for, until read", () => {
   assert.equal(isUnread({ ...message, recipient_id: "3" }, { userId: "2", label: "Claude" }, null), false);
 });
 
+const { reviewSince, buildDeck, dayCandidates, localDate, DECK_LIMIT } = await import("../src/lib/work/morning-review-core.ts");
+const reviewTask = (id, extra = {}) => ({ id, project_id: "p", title: id, status: "todo", is_done: false, priority: "medium", tags: [], due_date: null, assignee_id: "me", created_by: "x", created_at: "2026-10-28T08:00:00Z", recurrence_rule: null, ...extra });
+check("the review starts at the last one, a day back at first, never over a week", () => {
+  const now = Date.parse("2026-10-28T08:00:00Z"), day = 86_400_000;
+  assert.equal(reviewSince(undefined, now).getTime(), now - day);
+  assert.equal(reviewSince(String(now - 3 * day), now).getTime(), now - 3 * day);
+  assert.equal(reviewSince(String(now - 30 * day), now).getTime(), now - 7 * day);
+  for (const broken of ["abc", "-5", String(now + day)]) assert.equal(reviewSince(broken, now).getTime(), now - day);
+});
+check("the deck: people waiting first, then own late work, then reports", () => {
+  const input = {
+    setups: [{ id: "s" }], approvals: [{ id: "a", task_id: "asked" }], userId: "me", managed: new Set(["p"]), reportTags: ["in-game"], today: "2026-10-28",
+    tasks: [
+      reviewTask("asked", { status: "review" }),
+      reviewTask("report", { status: "backlog", assignee_id: null, tags: ["bug", "in-game"] }),
+      reviewTask("plain-new", { status: "backlog", assignee_id: null }),
+      reviewTask("late", { due_date: "2026-10-27T00:00:00.000Z" }),
+      reviewTask("due-today", { due_date: "2026-10-28T00:00:00.000Z" }),
+      reviewTask("late-of-someone", { due_date: "2026-10-01", assignee_id: "other" }),
+      reviewTask("review", { status: "review", assignee_id: "other" }),
+      reviewTask("review-elsewhere", { status: "review", assignee_id: "other", project_id: "q" }),
+    ],
+  };
+  assert.deepEqual(buildDeck(input).cards.map((card) => `${card.kind}:${card.id}`), ["setup:s", "approval:a", "review:review", "overdue:late", "report:report"]);
+  const many = buildDeck({ ...input, tasks: Array.from({ length: 40 }, (_, i) => reviewTask(`r${i}`, { status: "review" })) });
+  assert.deepEqual([many.cards.length, many.left], [DECK_LIMIT, 42 - DECK_LIMIT]);
+});
+check("today's candidates: started, then nearest date, then priority", () => {
+  const list = [reviewTask("low", { priority: "low" }), reviewTask("dated", { due_date: "2026-11-01" }), reviewTask("critical", { priority: "critical" }), reviewTask("started", { status: "in_progress" }), reviewTask("done", { is_done: true }), reviewTask("reviewed", { status: "review" })];
+  assert.deepEqual(dayCandidates(list).map((task) => task.id), ["started", "dated", "critical", "low"]);
+  assert.equal(localDate(7, new Date(2026, 11, 28, 23, 30)), "2027-01-04");
+});
+
+const { parseSetupRequest, changedValues, editedSince, setupStatus, same } = await import("../src/lib/work/setup-requests-core.ts");
+check("a setup request keeps only what its action takes", () => {
+  assert.deepEqual(parseSetupRequest({ action: "create_project", name: " Home ", template: "personal", new_organization: "Me", reason: "" }),
+    { action: "create_project", values: { name: "Home" }, template: "personal", new_organization: "Me", reason: null });
+  assert.deepEqual(parseSetupRequest({ action: "update_project", project_id: "p", description: "", hidden_sections: ["context", "roadmap", "roadmap"] }),
+    { action: "update_project", values: { description: null, hidden_sections: ["roadmap", "context"] }, project_id: "p", reason: null });
+  for (const bad of [
+    null, [], {}, { action: "delete_project", project_id: "p" }, { action: "create_project" }, { action: "create_project", name: "  " },
+    { action: "create_project", name: "x".repeat(101) }, { action: "create_project", name: "x", template: "toString" }, { action: "create_project", name: "x", project_type: "movie" },
+    { action: "create_project", name: "x", organization_id: "o", new_organization: "n" }, { action: "create_project", name: 7 },
+    { action: "update_project", project_id: "p" }, { action: "update_project", name: "x" }, { action: "update_project", project_id: "p", hidden_sections: ["settings"] },
+    { action: "update_organization", organization_id: "o", project_type: "game" }, { action: "update_project", project_id: "p", visibility: "organization" },
+  ]) assert.ok("error" in parseSetupRequest(bad), JSON.stringify(bad));
+});
+check("a change shows before and after, and is refused once someone edited it", () => {
+  const now = { name: "Emberfall", description: null, project_type: "game", hidden_sections: [] };
+  const change = changedValues({ name: "Emberfall", description: "A platformer", hidden_sections: ["roadmap"] }, now);
+  assert.deepEqual(change, { values: { description: "A platformer", hidden_sections: ["roadmap"] }, before: { description: null, hidden_sections: [] } });
+  assert.equal(changedValues({ name: "Emberfall" }, now), null);
+  assert.equal(editedSince(change.before, { ...now, name: "Other" }), false);
+  assert.equal(editedSince(change.before, { ...now, description: "Mine" }), true);
+  assert.ok(same({ a: 1, b: { c: 2, d: 3 } }, { b: { d: 3, c: 2 }, a: 1 }));
+  assert.equal(setupStatus({ status: "pending", expires_at: "2026-01-01T00:00:00Z" }), "expired");
+});
+
 console.log(`\n  ${passed} pass / ${failed} fail\n`);
 process.exit(failed ? 1 : 0);

@@ -39,6 +39,7 @@ import { calendarEditingCoverage } from "./calendar-editing.mjs";
 import { connectedAppsCoverage } from "./profile-connected-apps.mjs";
 import { agentOnboardingCoverage } from "./agent-onboarding.mjs";
 import { onboardingCoverage } from "./onboarding.mjs";
+import { setupRequestCoverage } from "./setup-requests.mjs";
 import { forbiddenStandaloneDirectories } from "../../scripts/standalone-package.mjs";
 import assert from "node:assert/strict";
 
@@ -230,6 +231,7 @@ try{
         await page.goto(origin+"/dashboard");
       }
       await onboardingCoverage({page,context,origin,fixture,client,browserName:name});
+      await setupRequestCoverage({page,context,origin,fixture,client,browserName:name});
       await agentClaimCoverage({page,context,origin,fixture,client,connectionString,browserName:name,artifacts});
       await feedbackCoverage({page,context,origin,fixture,client,browserName:name,artifacts});
       await boardLayoutCoverage({page,origin,fixture,client,browserName:name,artifacts});

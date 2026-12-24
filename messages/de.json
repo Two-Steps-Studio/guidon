@@ -242,7 +242,8 @@
     "desktopSettings": "App-Einstellungen",
     "desktopUpdates": "Nach Updates suchen",
     "sidebarLabel": "Hauptnavigation",
-    "agentMessages": "Nachrichten"
+    "agentMessages": "Nachrichten",
+    "today": "Morgenüberblick"
   },
   "commandPalette": {
     "noResultsHint": "Versuche den vollständigen Aufgabentitel oder die Aufgaben-ID und prüfe das ausgewählte Projekt.",
@@ -300,7 +301,8 @@
     "upcomingEmpty": "Dir ist gerade nichts zugewiesen.",
     "activityTitle": "Letzte Aktivität",
     "activityEmpty": "In deinen Projekten ist noch nichts passiert.",
-    "progress": "{done} von {total} Aufgaben erledigt"
+    "progress": "{done} von {total} Aufgaben erledigt",
+    "startReview": "Überblick starten"
   },
   "landing": {
     "metaTitle": "Guidon | Projektmanagement für kleine Teams und Spielestudios",
@@ -882,7 +884,10 @@
       "reportOpen": "Offen",
       "reportOverdue": "Überfällig",
       "reportFinished30": "Erledigt, 30 Tage",
-      "reportUnknownPerson": "Unbekannt"
+      "reportUnknownPerson": "Unbekannt",
+      "emptyTitle": "Noch nichts hier",
+      "emptyDescription": "Schreib die erste Aufgabe auf. Fortschritt und Diagramme erscheinen, sobald es Aufgaben gibt.",
+      "emptyAction": "Aufgabenboard öffnen"
     },
     "edit": {
       "trigger": "Projekt bearbeiten",
@@ -1485,6 +1490,15 @@
         "question": "Frage",
         "featureRequest": "Feature-Wunsch",
         "urgent": "Dringend"
+      },
+      "personal": {
+        "title": "Privatleben",
+        "home": "Zuhause",
+        "school": "Schule",
+        "health": "Gesundheit",
+        "shopping": "Einkaufen",
+        "friends": "Freunde",
+        "money": "Geld"
       }
     },
     "modulesTitle": "Module",
@@ -2538,7 +2552,8 @@
       "software": "Code-orientiert: Entscheidungen, Roadmap, Tech-Stack, Memory.",
       "design": "Moodboards und Referenzen, ohne Tech-Stack.",
       "marketing": "Kampagnen und Inhalte, wenig Technik.",
-      "support": "Nur Board und Dateien - einfach und schnell."
+      "support": "Nur Board und Dateien - einfach und schnell.",
+      "personal": "Einfache Liste und Kalender für Schule, Zuhause und Pläne. Aufgaben können sich jede Woche wiederholen."
     },
     "teamTitle": "Wer arbeitet daran?",
     "teamDescription": "Damit Guidon die richtigen nächsten Schritte vorschlägt.",
@@ -3425,5 +3440,60 @@
     "someone": "Ehemaliges Mitglied",
     "tryIt": "Bitte deinen Agenten: „{prompt}“",
     "prompt": "Schreib dem Team in Guidon, woran du gerade arbeitest"
+  },
+  "today": {
+    "title": "Morgenüberblick",
+    "news": "{done, plural, =0 {Nichts erledigt} one {# Aufgabe erledigt} other {# Aufgaben erledigt}} und {fresh, plural, =0 {nichts Neues} one {# neue Aufgabe} other {# neue Aufgaben}} seit dem letzten Mal ({since}).",
+    "position": "{current} von {total}",
+    "pickTitle": "Letzter Schritt",
+    "undo": "Rückgängig",
+    "skip": "Überspringen",
+    "approve": "Genehmigen",
+    "approveDelete": "Löschen genehmigen",
+    "reject": "Ablehnen",
+    "accept": "Passt, fertig",
+    "sendBack": "Zurück in Arbeit",
+    "doToday": "Mache ich heute",
+    "nextWeek": "In einer Woche",
+    "alreadyDone": "Schon erledigt",
+    "take": "Übernehme ich",
+    "toTodo": "Zu erledigen",
+    "askDelete": "{app} möchte diese Aufgabe löschen.",
+    "askComplete": "{app} meldet, dass das fertig ist, und bittet dich, es abzuschließen.",
+    "question": {
+      "review": "Das wartet auf eine Prüfung. Passt es?",
+      "overdue": "Die Frist ist vorbei. Wie weiter?",
+      "report": "Neue Meldung. Was machen wir damit?"
+    },
+    "pickHeading": "Wähle bis zu {count} für heute",
+    "pickHint": "Sie stehen oben in deinem Dashboard und auf dem Board, damit du gleich loslegen kannst.",
+    "pickEmpty": "Dir ist keine offene Aufgabe zugewiesen. Such dir etwas auf dem Board aus, wenn du so weit bist.",
+    "finish": "Fertig, los geht's",
+    "left": "{count, plural, one {# weitere Karte wartet} other {# weitere Karten warten}} auf den nächsten Überblick.",
+    "ready": "Fertig in {time}",
+    "readyPlan": "Dein Tag:",
+    "readyNoPlan": "Nichts wartet auf dich.",
+    "start": "Mit der ersten beginnen",
+    "toDashboard": "Zum Dashboard",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "noProjectsTitle": "Noch nichts durchzusehen",
+    "noProjectsDescription": "Erstelle zuerst ein Projekt. Morgen früh siehst du hier, was darin passiert ist.",
+    "noProjectsAction": "Projekt erstellen",
+    "setup": {
+      "ask": {
+        "create_project": "{app} möchte ein Projekt erstellen.",
+        "create_organization": "{app} möchte eine Organisation erstellen.",
+        "update_project": "{app} möchte Projekteinstellungen ändern.",
+        "update_organization": "{app} möchte Organisationseinstellungen ändern."
+      },
+      "name": "Name",
+      "description": "Beschreibung",
+      "project_type": "Typ",
+      "hidden_sections": "Ausgeblendete Bereiche",
+      "template": "Vorlage",
+      "organization": "Organisation",
+      "newOrganization": "{name} (neu)",
+      "none": "keine"
+    }
   }
 }

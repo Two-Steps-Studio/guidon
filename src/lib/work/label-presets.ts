@@ -82,6 +82,14 @@ export const LABEL_STARTER_SETS = {
     ["featureRequest", "#8b5cf6"],
     ["urgent", "#f97316"],
   ],
+  personal: [
+    ["home", "#22c55e"],
+    ["school", "#3b82f6"],
+    ["health", "#ef4444"],
+    ["shopping", "#eab308"],
+    ["friends", "#ec4899"],
+    ["money", "#14b8a6"],
+  ],
 } as const satisfies Record<string, ReadonlyArray<readonly [string, string]>>;
 
 export type LabelStarterSet = keyof typeof LABEL_STARTER_SETS;

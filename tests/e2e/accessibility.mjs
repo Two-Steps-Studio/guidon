@@ -21,7 +21,7 @@ export async function accessibilityCoverage({ page, context, origin, fixture, br
     await page.locator('button[type="submit"]').click(); await page.waitForURL(url=>url.pathname==="/dashboard");
     for(const theme of ["light","dark"]) {
       await page.emulateMedia({colorScheme:theme});
-      for(const [name,route] of [["dashboard","/dashboard"],["board",`/projects/${owner.projectId}/work`]]) { await page.goto(origin+route); await page.getByRole("heading",{level:1}).waitFor(); await scan(`${name}-${theme}`); }
+      for(const [name,route] of [["dashboard","/dashboard"],["today","/today"],["board",`/projects/${owner.projectId}/work`]]) { await page.goto(origin+route); await page.getByRole("heading",{level:1}).waitFor(); await scan(`${name}-${theme}`); }
     }
     await page.emulateMedia({colorScheme:"light"});
     await page.getByRole("button",{name:"New task",exact:true}).click();

@@ -1,3 +1,4 @@
+import { SETUP_ACTIONS, SETUP_NAME_MAX, SETUP_PROJECT_TYPES, SETUP_TEXT_MAX } from "@/lib/work/setup-requests-core";
 import { z } from "zod";
 import { TASK_PRIORITIES, TASK_STATUSES } from "@/lib/work/task-board";
 import { SUPPORT_EMAIL } from "@/lib/project-links";
@@ -279,6 +280,47 @@ export function buildOpenApiDocument(siteUrl: string): Record<string, unknown> {
           description: "Alphabetical by name.",
           parameters: [{ name: "limit", in: "query", required: false, description: "At most this many projects.", schema: { type: "integer", minimum: 1, maximum: 1000, default: 1000 } }],
         }),
+      },
+      "/organizations": {
+        get: op("listOrganizations", "List the organizations the key's user belongs to", "tasks:read", ok("Organizations", wrap("organizations", { type: "array", items: { type: "object" } })), { tags: ["Projects"] }),
+      },
+      "/setup-requests": {
+        get: op("listSetupRequests", "The key's user's setup requests, newest first", "tasks:read", ok("Requests", wrap("requests", { type: "array", items: { type: "object" } })), { tags: ["Projects"] }),
+        post: op(
+          "requestSetup",
+          "Ask the key's user to create or set up a project or organization",
+          "tasks:write",
+          ok("The pending request (201 when new, 200 when the same one was already waiting)", {
+            type: "object",
+            properties: { request: { type: "object" }, created: { type: "boolean" } },
+            required: ["request", "created"],
+          }),
+          {
+            tags: ["Projects"],
+            description:
+              "Nothing is created or changed until the person approves it in Guidon; it then runs as them, within their plan's limits. An approved request carries the new ids in result. Requests expire after 7 days.",
+            requestBody: {
+              required: true,
+              content: json(
+                body(
+                  {
+                    action: z.enum(SETUP_ACTIONS),
+                    name: z.string().max(SETUP_NAME_MAX).optional(),
+                    description: z.string().max(SETUP_TEXT_MAX).optional(),
+                    project_type: z.enum(SETUP_PROJECT_TYPES).optional(),
+                    template: z.string().optional(),
+                    organization_id: z.string().optional(),
+                    new_organization: z.string().max(SETUP_NAME_MAX).optional(),
+                    project_id: z.string().optional(),
+                    hidden_sections: z.array(z.string()).optional(),
+                    reason: z.string().max(SETUP_TEXT_MAX).optional(),
+                  },
+                  ["action"]
+                )
+              ),
+            },
+          }
+        ),
       },
       "/projects/{projectId}/tasks": {
         parameters: [projectIdParam],

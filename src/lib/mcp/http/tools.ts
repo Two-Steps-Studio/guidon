@@ -23,6 +23,10 @@ import { GET as listTaskLinks } from "@/app/api/v1/tasks/[taskId]/links/route";
 import { PATCH as reviewTaskLink } from "@/app/api/v1/tasks/[taskId]/links/[linkId]/route";
 import { GET as listAttempts, POST as recordAttempt } from "@/app/api/v1/tasks/[taskId]/attempts/route";
 import { GET as listApprovalRequests, POST as requestApproval } from "@/app/api/v1/tasks/[taskId]/approval-requests/route";
+import { PROJECT_MODULES, PROJECT_TEMPLATES, type ProjectTemplate } from "@/lib/work/project-modules";
+import { SETUP_ACTIONS, SETUP_NAME_MAX, SETUP_PROJECT_TYPES, SETUP_TEXT_MAX } from "@/lib/work/setup-requests-core";
+import { GET as listOrganizations } from "@/app/api/v1/organizations/route";
+import { GET as listSetupRequests, POST as requestSetup } from "@/app/api/v1/setup-requests/route";
 import { GET as readMessages, POST as sendMessage } from "@/app/api/v1/projects/[projectId]/messages/route";
 import { GET as listTeam } from "@/app/api/v1/projects/[projectId]/team/route";
 import { MESSAGE_MAX } from "@/lib/work/agent-messages-core";
@@ -552,5 +556,53 @@ export function registerGuidonTools(server: McpServer, dispatch: Dispatch): void
     },
     ({ task_id }) =>
       dispatch(listApprovalRequests, { taskId: task_id }, { method: "GET", path: `/api/v1/tasks/${task_id}/approval-requests` })
+  );
+
+  server.registerTool(
+    "list_organizations",
+    {
+      description: "The organizations the signed-in person belongs to, with their role and description. Projects live in an organization.",
+      inputSchema: {},
+      annotations: { title: "List organizations", ...READ_ONLY },
+    },
+    () => dispatch(listOrganizations, {}, { method: "GET", path: "/api/v1/organizations" })
+  );
+
+  server.registerTool(
+    "request_setup",
+    {
+      description:
+        "Ask the person you work for to let you create or set up a project or an organization. NOTHING is created or " +
+        "changed until they approve it in Guidon (they get a notification); it then happens as them. Say so, and don't act as if it exists. " +
+        "Check the outcome with list_setup_requests - an approved request has the new ids in `result`. Actions and their fields: " +
+        "create_organization (name, description); create_project (name, description, project_type, template, and organization_id, or " +
+        "new_organization to create one along with it); update_organization (organization_id, name, description); " +
+        "update_project (project_id, name, description, project_type, hidden_sections). Send only what should change.",
+      inputSchema: {
+        action: z.enum(SETUP_ACTIONS),
+        name: z.string().max(SETUP_NAME_MAX).optional(),
+        description: z.string().max(SETUP_TEXT_MAX).optional(),
+        project_type: z.enum(SETUP_PROJECT_TYPES).optional(),
+        template: z.enum(Object.keys(PROJECT_TEMPLATES) as [ProjectTemplate, ...ProjectTemplate[]]).optional()
+          .describe("Starting sections and labels; `personal` suits private life (school, home, plans)."),
+        organization_id: z.string().optional().describe("From list_organizations. May be left out for create_project when the person has just one."),
+        new_organization: z.string().max(SETUP_NAME_MAX).optional().describe("create_project only: name of an organization to create for it."),
+        project_id: z.string().optional().describe("update_project only."),
+        hidden_sections: z.array(z.enum(PROJECT_MODULES)).optional().describe("update_project only: the full list of sections to hide; the rest are shown."),
+        reason: z.string().max(SETUP_TEXT_MAX).optional().describe("Why, in a sentence. Shown to the person deciding."),
+      },
+      annotations: { title: "Ask to create or set up a project", ...WRITE, idempotentHint: true },
+    },
+    (fields) => dispatch(requestSetup, {}, { method: "POST", path: "/api/v1/setup-requests", body: defined(fields) })
+  );
+
+  server.registerTool(
+    "list_setup_requests",
+    {
+      description: "The person's setup requests (request_setup), newest first: pending, approved (with `result`), rejected, expired or failed (with the error).",
+      inputSchema: {},
+      annotations: { title: "List setup requests", ...READ_ONLY },
+    },
+    () => dispatch(listSetupRequests, {}, { method: "GET", path: "/api/v1/setup-requests" })
   );
 }

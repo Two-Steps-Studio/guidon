@@ -203,8 +203,9 @@ for (const [label, sql, expected] of [
   // 64->67 and 151->159: whiteboards, whiteboard_elements, whiteboard_edges (105/106) with the policies of 107 (4 + 2 + 2).
   // 77 public tables: migration 125 adds stripe_checkout_claims.
   // 77->80 and 159->166: agent_presence, agent_messages, agent_message_reads (128) with 1 + 3 + 3 policies.
-  ["80 tabel", "SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'", 80],
-  ["166 polityk RLS", "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public'", 166],
+  // 80->81 and 166->169: agent_setup_requests (129) with 3 policies.
+  ["81 tabel", "SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'", 81],
+  ["169 polityk RLS", "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public'", 169],
 ]) {
   const { rows } = await db.query(sql);
   check(label, rows[0].n === expected, rows[0].n);
@@ -4762,6 +4763,31 @@ section("93. Messages between people's agents (128)");
   await withUser(outsider, async () => check("someone outside the project sees nothing",
     (await db.query("SELECT id FROM public.agent_messages WHERE project_id = $1", [project])).rows.length === 0
     && (await db.query("SELECT user_id FROM public.agent_message_reads WHERE project_id = $1", [project])).rows.length === 0));
+}
+section("94. An agent's setup requests belong to its person (129)");
+{
+  const ask = () => db.query("INSERT INTO public.agent_setup_requests (action, payload, app_name) VALUES ('create_project', '{\"values\":{\"name\":\"Home\"}}', 'Claude') RETURNING id, user_id, status");
+  const set = (assignments, id) => db.query(`UPDATE public.agent_setup_requests SET ${assignments} WHERE id = $1 RETURNING id`, [id]).then((r) => r.rows.length);
+  const outsider = "93000000-0000-4000-8000-000000000003";
+  let id, late;
+  await withUser(A, async () => {
+    const row = (await ask()).rows[0];
+    [id, late] = [row.id, (await ask()).rows[0].id];
+    check("asked as the key's own person, waiting", row.user_id === A && row.status === "pending");
+    check("nobody asks in someone else's name", await throwsInSavepoint("INSERT INTO public.agent_setup_requests (action, payload, user_id) VALUES ('create_project', '{}', $1)", [outsider]));
+    check("nobody inserts one already approved", await throwsInSavepoint("INSERT INTO public.agent_setup_requests (action, payload, status) VALUES ('create_project', '{}', 'approved')", []));
+    check("what was asked can't be rewritten", await throwsInSavepoint("UPDATE public.agent_setup_requests SET payload = '{}' WHERE id = $1", [id]));
+  });
+  await withUser(outsider, async () => {
+    check("someone else doesn't see it", (await db.query("SELECT id FROM public.agent_setup_requests")).rows.length === 0);
+    check("…or decide it", (await set("status = 'approved'", id)) === 0);
+  });
+  await withServiceRole(() => db.query("UPDATE public.agent_setup_requests SET expires_at = now() - interval '1 minute' WHERE id = $1", [late]));
+  await withUser(A, async () => {
+    check("an expired request can't be approved", (await set("status = 'approved'", late)) === 0);
+    check("its person approves it", (await set("status = 'approved', decided_at = now()", id)) === 1);
+    check("…the outcome is written once", (await set("result = '{\"project_id\":\"x\"}'", id)) === 1 && (await set("result = '{}'", id)) === 0);
+  });
 }
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);

@@ -17,6 +17,8 @@ import {
   GitBranch,
   ListChecks,
   Network,
+  Pin,
+  Sunrise,
   type LucideIcon,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/app-shell";
@@ -24,6 +26,7 @@ import { getCurrentUser } from "@/lib/data/current-user";
 import { redirect } from "next/navigation";
 import { dataClient } from "@/lib/data-client";
 import { getActivitySubjects } from "@/lib/data/activity";
+import { getPinnedTaskIds } from "@/lib/data/pinned-tasks";
 import { getPinnedProjectIds, pinnedFirst } from "@/lib/data/pinned-projects";
 import { displayName } from "@/lib/people";
 import { PROJECT_LIST_SAFETY_CAP } from "@/lib/limits";
@@ -119,7 +122,13 @@ async function loadDashboard(userId: string) {
       ])
     : [{ data: 0, error: null }, { data: 0, error: null }, { data: [] as ActivityRow[], error: null }];
 
-  const upcoming = upcomingRes.data ?? [];
+  // What the person picked for today (pinned tasks, /today) comes before the nearest dates.
+  const pinnedIds = await getPinnedTaskIds(userId);
+  const { data: pinned } = pinnedIds.length ? await db.from<Task>("tasks").select("*").in("id", pinnedIds).eq("is_done", false) : { data: [] as Task[] };
+  const upcoming = [
+    ...pinnedIds.flatMap((id) => (pinned ?? []).filter((task) => task.id === id)),
+    ...(upcomingRes.data ?? []).filter((task) => !pinnedIds.includes(task.id)),
+  ].slice(0, UPCOMING_TASKS);
   const workflows = await getWorkflowOverridesFor(userId, [...new Set(upcoming.map((task) => task.project_id))], db);
   const priorities = new Map(
     [...workflows].map(([projectId, workflow]) => [projectId, resolvePriorities(workflow.priorities)])
@@ -149,6 +158,7 @@ async function loadDashboard(userId: string) {
     inProgress: Number(inProgressRes.data ?? 0),
     doneThisWeek: Number(doneThisWeekRes.data ?? 0),
     upcoming,
+    pinnedIds,
     priorities,
     activity,
     subjects: await getActivitySubjects(db, activity),
@@ -232,9 +242,9 @@ export default async function DashboardPage() {
             </Button>
             {data.totalProjects > 0 && (
               <Button asChild>
-                <Link href="/organizations">
-                  <Building2 className="h-4 w-4" />
-                  {t("chooseProjectOrganization")}
+                <Link href="/today">
+                  <Sunrise className="h-4 w-4" />
+                  {t("startReview")}
                 </Link>
               </Button>
             )}
@@ -326,6 +336,7 @@ export default async function DashboardPage() {
                                   <span className="truncate">{project?.name}</span>
                                 </span>
                               </span>
+                              {data.pinnedIds.includes(task.id) && <Pin className="h-3.5 w-3.5 shrink-0 text-primary" role="img" aria-label={tNav("pinnedTasks")} />}
                               {task.due_date && (
                                 <span className={cn("shrink-0 text-xs tabular-nums", DUE_STATE_CLASSES[due])}>
                                   {formatDueDate(task.due_date, locale)}
