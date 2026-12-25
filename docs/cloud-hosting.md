@@ -49,6 +49,9 @@ port is opened on the router. Free.
    `TUNNEL_TOKEN` in `.env.cloud`. Public hostnames: `useguidon.com` and
    `www.useguidon.com`, both type HTTP, URL `edge:80`. Delete the old records
    that pointed at Vercel if Cloudflare reports a conflict.
+   Then turn off Security > Settings > **Email Address Obfuscation**: it
+   rewrites e-mail addresses in the pages, which makes React draw every
+   signed-in page twice. `deploy/guidon.caddy` also opts out of it.
 3. **TrueNAS 24.10 or newer** (Docker-based apps). Apps > Configuration >
    Choose Pool, if not done yet - Docker only runs then. Create a dataset
    (e.g. `guidon`), open System > Shell, and:

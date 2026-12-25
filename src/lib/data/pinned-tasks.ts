@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { dataClient } from "@/lib/data-client";
+import { getOwnProfile } from "@/lib/data/own-profile";
 
 /** At most this many tasks pinned per person (migration 074's CHECK). */
 export const MAX_PINNED_TASKS = 10;
@@ -15,23 +16,17 @@ export interface PinnedTask {
 }
 
 /** The ids, in pinning order; [] before migration 074 (the column isn't there yet). */
-export const getPinnedTaskIds = cache(async function getPinnedTaskIds(userId: string): Promise<string[]> {
-  const { data, error } = await dataClient(userId)
-    .from<{ pinned_task_ids: string[] | null }>("profiles")
-    .select("pinned_task_ids")
-    .eq("id", userId)
-    .maybeSingle();
-  if (error || !data) return [];
-  return data.pinned_task_ids ?? [];
-});
+export async function getPinnedTaskIds(userId: string): Promise<string[]> {
+  return (await getOwnProfile(userId)).data?.pinned_task_ids ?? [];
+}
 
 /**
  * The pinned tasks the person can still see (RLS), in pinning order, with
  * their project's name for the sidebar. Deleted or no-longer-visible ones
  * are skipped, not removed - pinning again cleans them up.
  */
-export async function getPinnedTasks(userId: string, pinnedIds?: string[]): Promise<PinnedTask[]> {
-  // getPinnedTaskIds is cached per request - after a change, pass the new ids.
+export const getPinnedTasks = cache(async function getPinnedTasks(userId: string, pinnedIds?: string[]): Promise<PinnedTask[]> {
+  // The profile row is cached per request - after a change, pass the new ids.
   const ids = pinnedIds ?? (await getPinnedTaskIds(userId));
   if (ids.length === 0) return [];
   const db = dataClient(userId);
@@ -50,4 +45,4 @@ export async function getPinnedTasks(userId: string, pinnedIds?: string[]): Prom
       ? [{ id: task.id, title: task.title, project_id: task.project_id, project_name: projectName.get(task.project_id) ?? null, is_done: task.is_done === true }]
       : [];
   });
-}
+});

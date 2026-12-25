@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
-import posthog from "posthog-js";
+import { identifyPerson } from "@/lib/analytics-consent";
 
 /**
  * WebMCP (webmachinelearning/webmcp): tools a browser agent - Chrome's,
@@ -125,10 +125,7 @@ export function GlobalWebMcpTools({ user }: { user: { id: string; email?: string
     // This runs once after hydration (and after any authenticated navigation),
     // so browser events and automatically captured errors inherit the stable
     // auth UUID without needing identity at individual event call sites.
-    if (posthog.get_property("$user_id") && posthog.get_distinct_id() !== user.id) {
-      posthog.reset();
-    }
-    posthog.identify(user.id, {
+    identifyPerson(user.id, {
       ...(user.email ? { email: user.email } : {}),
       ...(user.fullName ? { name: user.fullName } : {}),
     });

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
@@ -24,6 +25,11 @@ import { showCustomModuleNavigation } from "@/lib/data/custom-module-navigation"
 
 type AppShellProps = AppSidebarProps & { children: React.ReactNode };
 
+/** The sidebar's pins, once per request. Pages start it beside their own reads, so the shell doesn't wait for it after them. */
+export const preloadPins = cache((userId: string): Promise<[PinnedTask[], PinnedProject[]]> =>
+  Promise.all([getPinnedTasks(userId), getPinnedProjects(userId)]).catch(() => [[], []])
+);
+
 /**
  * Reads the sidebar's own persistence cookie server-side so the first paint
  * already matches the user's last collapsed/expanded choice - the shadcn
@@ -46,14 +52,14 @@ export async function AppShell({ children, ...sidebarProps }: AppShellProps) {
   let userId: string | null = null;
   try {
     userId = (await getCurrentUser()).id;
-    [pinnedTasks, pinnedProjects] = await Promise.all([getPinnedTasks(userId), getPinnedProjects(userId)]);
+    [pinnedTasks, pinnedProjects] = await preloadPins(userId);
   } catch {
     pinnedTasks = [];
     pinnedProjects = [];
   }
 
   return (
-    <AppMessages>
+    <AppMessages admin={!!sidebarProps.adminPages?.length}>
     <PinnedProjectsProvider initial={pinnedProjects}>
     <PinnedTasksProvider initial={pinnedTasks}>
     <SidebarProvider defaultOpen={defaultOpen}>

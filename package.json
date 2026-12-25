@@ -39,7 +39,7 @@
     "test:agent-readiness": "node --experimental-strip-types --test tests/agent-readiness.test.mjs tests/web-bot-auth.test.mjs",
     "test:agent-claims": "node --experimental-strip-types --import ./tests/fixtures/register-app-paths.mjs --test tests/auth/agent-claims.test.mjs tests/db/agent-claims.test.mjs",
     "verify:agent-readiness": "node scripts/verify-agent-readiness.mjs",
-    "test:labels": "node --experimental-strip-types tests/label-presets.test.mjs && node tests/server-errors.test.mjs",
+    "test:labels": "node --experimental-strip-types tests/label-presets.test.mjs && node --experimental-strip-types tests/client-messages.test.mjs && node tests/server-errors.test.mjs",
     "test:import": "node tests/task-import.test.mjs && node --conditions=react-server --experimental-strip-types --import ./tests/fixtures/register-app-paths.mjs --test tests/import-receipt.test.mjs",
     "test:recurrence": "node tests/recurrence.test.mjs",
     "test:context": "node --experimental-strip-types tests/context-pack.test.mjs",
@@ -67,7 +67,7 @@
     "test:dependencies": "node tests/dependencies.test.mjs && node tests/monaco.browser.mjs",
     "module-manifest:schema": "node --experimental-strip-types scripts/generate-module-manifest-schema.mjs",
     "test:attachments": "node tests/attachment-compression.test.mjs",
-    "test:s3": "node --experimental-strip-types tests/storage/s3.test.mjs",
+    "test:s3": "node --experimental-strip-types tests/storage/s3.test.mjs && node --experimental-strip-types tests/storage/file-types.test.mjs",
     "test:api": "node --experimental-strip-types tests/api-route.test.mjs",
     "test:feedback": "node --experimental-strip-types tests/feedback.test.mjs"
   },

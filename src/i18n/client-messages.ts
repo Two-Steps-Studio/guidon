@@ -5,8 +5,8 @@
  * landing page, legal and developer pages, sign-in, onboarding. Before,
  * every page carried the whole catalog (~90 KB of JSON inline in the
  * HTML, half the landing page's size), though those pages render almost
- * everything on the server. App pages (AppShell, /mini) add the full
- * catalog back with <AppMessages> (src/components/layout/app-messages.tsx).
+ * everything on the server. App pages (AppShell, /mini) add the rest
+ * back with <AppMessages> (src/components/layout/app-messages.tsx).
  *
  * A client component used outside the app shell must find its namespace
  * here - test:agent-web checks the files it knows about.
@@ -25,6 +25,24 @@ export const PUBLIC_CLIENT_NAMESPACES = [
   // Gido's speech bubble on sign-in, sign-up, password reset and /start.
   "companion.guide",
 ] as const;
+
+/**
+ * Whole namespaces no client component reads: signed-in pages leave them out
+ * too, a fifth of the HTML of every page load. `admin` and `landing` go
+ * except the parts listed below; admin pages keep all of `admin`.
+ * tests/client-messages.test.mjs fails when a component needs one of them.
+ */
+const SERVER_ONLY_NAMESPACES = [
+  "plugins", "brandPage", "activity", "downloadPage", "moduleManager", "desktopCloud", "agentMonitoring", "dashboard",
+  "oauth", "moduleCatalog", "emails", "moduleInstaller", "agentClaim", "upgrade", "customModules", "landing", "admin",
+];
+const APP_PARTS = ["landing.footer", "landing.pricing", "admin.directory"];
+
+/** What the browser gets on signed-in pages. */
+export function appMessages(messages: Messages, admin = false): Messages {
+  const rest = Object.fromEntries(Object.entries(messages).filter(([name]) => !SERVER_ONLY_NAMESPACES.includes(name)));
+  return { ...rest, ...pickMessages(messages, admin ? [...APP_PARTS, "admin"] : APP_PARTS) };
+}
 
 type Messages = Record<string, unknown>;
 

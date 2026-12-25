@@ -1,7 +1,7 @@
 import { cookies, headers } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 import { getAuthUser } from "@/lib/data/auth-user";
-import { createClient } from "@/lib/supabase-server";
+import { getOwnProfile } from "@/lib/data/own-profile";
 import { DEFAULT_LOCALE, isSupportedLocale, type Locale } from "./locales";
 import { loadMessages } from "./load-messages";
 
@@ -35,14 +35,9 @@ export default getRequestConfig(async () => {
   // (getUser() still works there via the local-auth session cookie for the
   // Supabase-shaped client, see supabase-server.ts).
   try {
-    const supabase = await createClient();
     const user = await getAuthUser();
     if (user) {
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("locale")
-        .eq("id", user.id)
-        .maybeSingle();
+      const { data: profile } = await getOwnProfile(user.id);
       if (profile?.locale && isSupportedLocale(profile.locale)) {
         locale = profile.locale;
         return { locale, messages: await loadMessages(locale) };

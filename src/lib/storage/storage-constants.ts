@@ -45,7 +45,14 @@ export const ALLOWED_FILE_EXTENSIONS = [
   ".webp",
   ".svg",
   ".ico",
-  
+
+  // Audio and video
+  ".mp3",
+  ".wav",
+  ".ogg",
+  ".mp4",
+  ".webm",
+
   // Archives
   ".zip",
   ".rar",
@@ -102,7 +109,7 @@ export const AVATAR_EXTENSION_BY_MIME: Readonly<Record<string, string>> = {
  * `download: true`) key off this same set.
  *
  * Every entry here is a binary format a browser only ever *decodes*
- * (raster image codec, PDF renderer) rather than *interprets as markup* -
+ * (image, audio or video codec, PDF renderer) rather than *interprets as markup* -
  * unlike SVG or HTML, neither can execute embedded script even if the
  * uploaded bytes don't actually match the extension (upload-time
  * validation is extension-based, not a content sniff). That's what makes
@@ -117,6 +124,11 @@ export const SAFE_INLINE_EXTENSION_TO_MIME: Record<string, string> = {
   gif: "image/gif",
   webp: "image/webp",
   pdf: "application/pdf",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  ogg: "audio/ogg",
+  mp4: "video/mp4",
+  webm: "video/webm",
 };
 
 export const ALLOWED_DOCUMENT_TYPES = [

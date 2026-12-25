@@ -28,6 +28,14 @@ export function startAnalyticsIfAllowed() {
   if (readAnalyticsConsent() === "granted") start();
 }
 
+/** Ties events to the signed-in person - only once PostHog runs, i.e. after "Allow". */
+export function identifyPerson(id: string, properties: { email?: string; name?: string }) {
+  if (!posthog.__loaded) return;
+  // Someone else was signed in on this browser before.
+  if (posthog.get_property("$user_id") && posthog.get_distinct_id() !== id) posthog.reset();
+  posthog.identify(id, properties);
+}
+
 /** Records the choice (`null` forgets it, so the question comes back) and applies it now. */
 export function setAnalyticsConsent(choice: "granted" | "denied" | null) {
   try {

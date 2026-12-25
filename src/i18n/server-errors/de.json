@@ -243,5 +243,6 @@
   "Unknown project.": "Unbekanntes Projekt.",
   "A key can be limited to a project only where you are an owner, admin or developer.": "Ein Schlüssel kann nur auf ein Projekt beschränkt werden, in dem du Owner, Admin oder Developer bist.",
   "These settings changed after the agent asked. It can ask again.": "Diese Einstellungen wurden nach der Anfrage des Agenten geändert. Er kann erneut fragen.",
-  "None of these changes could be made: the project changed after the agent looked. It can ask again.": "Keine dieser Änderungen war möglich: Das Projekt hat sich geändert, seit der Agent es angesehen hat. Er kann erneut fragen."
+  "None of these changes could be made: the project changed after the agent looked. It can ask again.": "Keine dieser Änderungen war möglich: Das Projekt hat sich geändert, seit der Agent es angesehen hat. Er kann erneut fragen.",
+  "Connecting GitHub isn't turned on here yet. If you run this Guidon server, add the GitHub App keys to its settings.": "Die Verbindung mit GitHub ist hier noch nicht eingeschaltet. Wenn du diesen Guidon-Server betreibst, trage die Schlüssel der GitHub-App in seinen Einstellungen ein."
 }

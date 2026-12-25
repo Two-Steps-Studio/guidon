@@ -21,7 +21,7 @@ import {
   Sunrise,
   type LucideIcon,
 } from "lucide-react";
-import { AppShell } from "@/components/layout/app-shell";
+import { AppShell, preloadPins } from "@/components/layout/app-shell";
 import { getCurrentUser } from "@/lib/data/current-user";
 import { redirect } from "next/navigation";
 import { dataClient } from "@/lib/data-client";
@@ -78,7 +78,9 @@ async function loadDashboard(userId: string) {
   const today = startOfTodayUtc();
   const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
 
-  const [projectsRes, projectCountRes, myOpenRes, myOverdueRes, upcomingRes] = await Promise.all([
+  // What the person picked for today (pinned tasks, /today) comes before the nearest dates.
+  const pinnedIds = await getPinnedTaskIds(userId);
+  const [projectsRes, projectCountRes, myOpenRes, myOverdueRes, pinnedRes, upcomingRes] = await Promise.all([
     db
       .from<ProjectRow>("projects")
       .select("id, name, description, avatar_url, color, organization_id")
@@ -87,6 +89,7 @@ async function loadDashboard(userId: string) {
     db.from("projects").count(),
     db.from("tasks").eq("assignee_id", userId).eq("is_done", false).count(),
     db.from("tasks").eq("assignee_id", userId).eq("is_done", false).lt("due_date", today).count(),
+    pinnedIds.length ? db.from<Task>("tasks").select("*").in("id", pinnedIds).eq("is_done", false) : { data: [] as Task[], error: null },
     db
       .from<Task>("tasks")
       .select("*")
@@ -105,6 +108,14 @@ async function loadDashboard(userId: string) {
   const projectIds = projects.map((project) => project.id);
   const cardProjects = projects.slice(0, PROJECT_CARDS);
 
+  const upcoming = [
+    ...pinnedIds.flatMap((id) => (pinnedRes.data ?? []).filter((task) => task.id === id)),
+    ...(upcomingRes.data ?? []).filter((task) => !pinnedIds.includes(task.id)),
+  ].slice(0, UPCOMING_TASKS);
+  // Not awaited with the rest (the result would nest); a failure still throws at the await below.
+  const workflowsPromise = getWorkflowOverridesFor(userId, [...new Set(upcoming.map((task) => task.project_id))], db);
+  workflowsPromise.catch(() => {});
+
   const [inProgressRes, doneThisWeekRes, activityRes, ...progress] = projectIds.length
     ? await Promise.all([
         db.from("tasks").in("project_id", projectIds).in("status", ["in_progress", "ai_working"]).count(),
@@ -122,26 +133,22 @@ async function loadDashboard(userId: string) {
       ])
     : [{ data: 0, error: null }, { data: 0, error: null }, { data: [] as ActivityRow[], error: null }];
 
-  // What the person picked for today (pinned tasks, /today) comes before the nearest dates.
-  const pinnedIds = await getPinnedTaskIds(userId);
-  const { data: pinned } = pinnedIds.length ? await db.from<Task>("tasks").select("*").in("id", pinnedIds).eq("is_done", false) : { data: [] as Task[] };
-  const upcoming = [
-    ...pinnedIds.flatMap((id) => (pinned ?? []).filter((task) => task.id === id)),
-    ...(upcomingRes.data ?? []).filter((task) => !pinnedIds.includes(task.id)),
-  ].slice(0, UPCOMING_TASKS);
-  const workflows = await getWorkflowOverridesFor(userId, [...new Set(upcoming.map((task) => task.project_id))], db);
+  const workflows = await workflowsPromise;
   const priorities = new Map(
     [...workflows].map(([projectId, workflow]) => [projectId, resolvePriorities(workflow.priorities)])
   );
 
   const activity = (activityRes.data ?? []) as ActivityRow[];
   const actorIds = [...new Set(activity.map((entry) => entry.user_id).filter((id): id is string => !!id))];
-  const { data: actors } = actorIds.length
-    ? await db
-        .from<{ id: string; full_name: string | null; email: string }>("profiles")
-        .select("id, full_name, email")
-        .in("id", actorIds)
-    : { data: [] };
+  const [{ data: actors }, subjects] = await Promise.all([
+    actorIds.length
+      ? db
+          .from<{ id: string; full_name: string | null; email: string }>("profiles")
+          .select("id, full_name, email")
+          .in("id", actorIds)
+      : { data: [] },
+    getActivitySubjects(db, activity),
+  ]);
 
   return {
     // Rendering compares activity times against this, not a fresh Date.now().
@@ -161,7 +168,7 @@ async function loadDashboard(userId: string) {
     pinnedIds,
     priorities,
     activity,
-    subjects: await getActivitySubjects(db, activity),
+    subjects,
     actors: new Map((actors ?? []).map((actor) => [actor.id, actor])),
   };
 }
@@ -210,10 +217,12 @@ export default async function DashboardPage() {
   ]);
   // A brand-new account with no organization at all (e.g. signed up with
   // Google straight from the login page) goes through onboarding first.
-  const { data: membershipCount } = await dataClient(user.id).from("organization_members").eq("user_id", user.id).count();
+  const [{ data: membershipCount }, data] = await Promise.all([
+    dataClient(user.id).from("organization_members").eq("user_id", user.id).count(),
+    loadDashboard(user.id),
+    preloadPins(user.id),
+  ]);
   if (membershipCount === 0) redirect("/start");
-
-  const data = await loadDashboard(user.id);
   const firstName = (user.full_name || "").trim().split(/\s+/)[0] || tNav("user");
   const todayLabel = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
   const relative = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });

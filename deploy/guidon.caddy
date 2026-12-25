@@ -11,4 +11,11 @@ request_body @public {
 	max_size 1MB
 }
 
-reverse_proxy app:3000
+# Cloudflare rewrites e-mail addresses in HTML ("Email Address Obfuscation")
+# before React sees it: every signed-in page shows one, so React threw the
+# server's page away and drew it again (error #418). no-transform opts out.
+# The app compresses its pages itself: `encode` skips no-transform answers.
+reverse_proxy /_next/* app:3000
+reverse_proxy app:3000 {
+	header_down Cache-Control "$" ", no-transform"
+}

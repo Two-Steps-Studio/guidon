@@ -17,6 +17,7 @@ import {
   ALLOWED_DOCUMENT_TYPES,
   ALLOWED_ARCHIVE_TYPES,
   FILE_SIZE_LIMITS,
+  SAFE_INLINE_EXTENSION_TO_MIME,
   type FileCategory
 } from "./storage-constants";
 
@@ -112,7 +113,9 @@ export async function uploadFile(
   try {
     await provider.upload(bucket, filePath, file, {
       upsert: options?.upsert ?? false,
-      contentType: options?.contentType ?? file.type,
+      // The extension decides for types served inline: file.type comes from the
+      // client, and Supabase would serve whatever it claims.
+      contentType: options?.contentType ?? SAFE_INLINE_EXTENSION_TO_MIME[filePath.split(".").pop()?.toLowerCase() ?? ""] ?? file.type,
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
