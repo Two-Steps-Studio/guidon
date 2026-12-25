@@ -98,7 +98,7 @@
     "dompurify": "3.5.1",
     "jose": "^6.3.1",
     "lucide-react": "^0.462.0",
-    "monaco-editor": "0.57.0",
+    "monaco-editor": "0.58.0",
     "motion": "^13.4.4",
     "next": "16.5.3",
     "next-intl": "^4.17.4",
