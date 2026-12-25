@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProjectAccess, canManageProject } from "@/lib/data/project-access";
 import { createGithubOAuthState } from "@/lib/github/oauth-state";
 import { appOrigin } from "@/lib/site-url";
+import { tr } from "@/lib/i18n/server-errors";
 
 /**
  * Starts the "connect a GitHub repo to this project" flow. Distinct from
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
   if (!clientId || !clientSecret) {
     return NextResponse.redirect(
       `${origin}/projects/${projectId}/files?githubError=${encodeURIComponent(
-        "GitHub integration is not configured on this server (GITHUB_APP_CLIENT_ID/GITHUB_APP_CLIENT_SECRET)."
+        await tr("Connecting GitHub isn't turned on here yet. If you run this Guidon server, add the GitHub App keys to its settings.")
       )}`
     );
   }
