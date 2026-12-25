@@ -10,15 +10,15 @@
     "deploy-commands": "node dist/deploy-commands.js"
   },
   "dependencies": {
-    "discord.js": "^14",
-    "pg": "^8.23.1",
     "@supabase/supabase-js": "^2.121.0",
-    "dotenv": "^16"
+    "discord.js": "^14.29.0",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
-    "typescript": "^5",
-    "tsx": "^4"
+    "tsx": "^4",
+    "typescript": "^5"
   }
 }

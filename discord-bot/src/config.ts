@@ -1,4 +1,7 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+
+// quiet: since 17 dotenv prints a line on every start.
+dotenv.config({ quiet: true });
 
 function required(name: string): string {
   const value = process.env[name];
