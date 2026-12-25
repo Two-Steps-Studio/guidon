@@ -20,6 +20,7 @@ import { signupLocalAction } from "./actions"
 import { isAiAccountEmail } from "@/lib/ai-account-email"
 import { BetaBadge } from "@/components/layout/beta-badge"
 import posthog from "posthog-js"
+import { identifyPerson } from "@/lib/analytics-consent"
 import { GidoGuide } from "@/components/companion/gido-guide"
 
 const subscribeHydration = () => () => {}
@@ -61,8 +62,7 @@ export function SignupForm({ local, oauth }: { local: boolean; oauth: OAuthSetup
           else setError(tCommon("invalidCredentials"))
           return
         }
-        if (posthog.get_property("$user_id") && posthog.get_distinct_id() !== result.userId) posthog.reset()
-        posthog.identify(result.userId, { email: email.trim().toLowerCase(), name: fullName.trim() })
+        identifyPerson(result.userId, { email: email.trim().toLowerCase(), name: fullName.trim() })
         posthog.capture("account_signup_completed", { signup_method: "local_password" })
         router.push(redirectTarget)
         return
@@ -116,8 +116,7 @@ export function SignupForm({ local, oauth }: { local: boolean; oauth: OAuthSetup
       }
 
       if (data.session && data.user) {
-        if (posthog.get_property("$user_id") && posthog.get_distinct_id() !== data.user.id) posthog.reset()
-        posthog.identify(data.user.id, {
+        identifyPerson(data.user.id, {
           email: data.user.email ?? email.trim().toLowerCase(),
           name: fullName.trim(),
         })

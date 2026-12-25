@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { showAi } from "@/lib/data/ai-preference";
 import { canWriteProject, requireProjectAccess, getSwitchableProjects } from "@/lib/data/project-access";
 import { getCurrentUser } from "@/lib/data/current-user";
-import { AppShell } from "@/components/layout/app-shell";
+import { AppShell, preloadPins } from "@/components/layout/app-shell";
 import { AgentPresence } from "@/components/work/agent-presence";
 import { AIChat } from "@/components/ai/AIChat";
 import { getProjectModuleLinks } from "@/lib/data/project-module-navigation";
@@ -45,6 +45,7 @@ export default async function ProjectLayout({
     showCustomModuleNavigation() ? getProjectModuleLinks(access.userId, id) : [],
     approvalSummary(access.userId, id),
     hasSomeoneToWriteTo(dataClient(access.userId), id),
+    preloadPins(access.userId),
   ]);
 
   return (

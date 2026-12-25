@@ -3,9 +3,8 @@ import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { getAuthUser } from "@/lib/data/auth-user";
-import { createClient } from "@/lib/supabase-server";
 import { hasDirectDatabase } from "@/lib/db/pool";
-import { withUser } from "@/lib/db/session";
+import { getOwnProfile } from "@/lib/data/own-profile";
 import { getLocalSessionUserId } from "@/lib/auth/local-auth";
 
 export type CurrentUser = {
@@ -39,13 +38,8 @@ export const getOptionalCurrentUser = cache(async function getOptionalCurrentUse
     const userId = await getLocalSessionUserId();
     if (!userId) return null;
 
-    const profile = await withUser(userId, ({ query }) =>
-      query("SELECT email, full_name, avatar_url FROM profiles WHERE id = $1", [userId])
-    );
-
-    const row = profile.rows[0] as
-      | { email: string | null; full_name: string | null; avatar_url: string | null }
-      | undefined;
+    const { data: row, error } = await getOwnProfile(userId);
+    if (error) throw new Error(`Failed to load the signed-in user: ${error.message}`);
 
     return {
       id: userId,
@@ -55,15 +49,10 @@ export const getOptionalCurrentUser = cache(async function getOptionalCurrentUse
     };
   }
 
-  const supabase = await createClient();
   const user = await getAuthUser();
   if (!user) return null;
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("email, full_name, avatar_url")
-    .eq("id", user.id)
-    .maybeSingle();
+  const { data: profile } = await getOwnProfile(user.id);
 
   return {
     id: user.id,

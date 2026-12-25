@@ -11,9 +11,13 @@ import { tr } from "@/lib/i18n/server-errors";
 
 type Created = { id: string; error: null } | { id: null; error: string };
 
-/** A new organization owned by `userId` (private.handle_new_organization adds the membership). A taken slug gets a short random suffix. */
-export async function insertOrganization(userId: string, name: string, description: string | null = null): Promise<Created> {
-  const base = slugify(name, "studio");
+/**
+ * A new organization owned by `userId`. private.handle_new_organization()
+ * adds the owner membership - inserting it here again is a duplicate key
+ * (migration 005). A taken slug gets a short random suffix.
+ */
+export async function insertOrganization(userId: string, name: string, description: string | null = null, slugSource = name): Promise<Created> {
+  const base = slugify(slugSource, "studio");
   for (const slug of [base, `${base}-${Math.random().toString(36).slice(2, 6)}`]) {
     const { data, error } = await dataClient(userId)
       .from<{ id: string }>("organizations")

@@ -209,8 +209,9 @@ export function TaskSubtasksSection({
                   const saving = savingSubtaskId === subtask.id;
 
                   return (
-                    <tr key={subtask.id} className="group">
-                      <td className="w-full py-1 pr-2">
+                    <tr key={subtask.id} className="group max-sm:grid max-sm:grid-cols-[1fr_auto] max-sm:items-center max-sm:py-1">
+                      {/* On a phone the title gets a line of its own; beside the status it was cut to a few letters. */}
+                      <td className="w-full py-1 pr-2 max-sm:col-span-2 max-sm:pr-0">
                         <Input
                           data-subtask-title-field="true"
                           value={titleValue}
@@ -241,7 +242,7 @@ export function TaskSubtasksSection({
                       <td className="py-1 pr-2">
                         <Select
                           aria-label={t("statusForAria", { title: subtask.title })}
-                          className="h-8 w-36"
+                          className="h-8 w-36 max-sm:w-full"
                           value={statusValue}
                           disabled={!canEdit || saving}
                           onChange={(event) =>
@@ -261,7 +262,7 @@ export function TaskSubtasksSection({
                             type="button"
                             aria-label={t("deleteSubtaskAria", { title: subtask.title })}
                             onClick={() => void handleDeleteSubtask(subtask.id)}
-                            className="text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
+                            className="touch-target grid place-items-center text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 max-md:opacity-100"
                           >
                             <X className="h-3.5 w-3.5" />
                           </button>

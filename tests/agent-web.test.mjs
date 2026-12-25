@@ -128,6 +128,8 @@ check("proxy.ts lists /index.md and /llms.txt as public", proxySource.includes("
 const caddySections = /path_regexp \^\/\(([^)]+)\)/.exec(readFileSync(join(root, "deploy/guidon.caddy"), "utf8"))?.[1].split("|") ?? [];
 check("Caddyfile body limit spares exactly the signed-in sections", caddySections.sort().join() === [...SIGNED_IN_SECTIONS].sort().join(), caddySections.join());
 
+check("Caddyfile keeps Cloudflare from rewriting pages (e-mail obfuscation breaks hydration)", readFileSync(join(root, "deploy/guidon.caddy"), "utf8").includes('header_down Cache-Control "$" ", no-transform"'));
+
 console.log("\n  notFoundMarkdown");
 const notFound = notFoundMarkdown("/nope", "https://useguidon.com");
 check("starts with a 404 heading", notFound.startsWith("# 404"));
