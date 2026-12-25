@@ -146,7 +146,10 @@ func _build_form() -> void:
 	panel.add_theme_stylebox_override("panel", _box(CARD, BORDER, 12, 20))
 	center.add_child(panel)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size = Vector2(480, 0)
+	# Narrower in portrait games, where 480 pushed the Send button off the screen.
+	var fit := func(): column.custom_minimum_size.x = minf(480, get_viewport().get_visible_rect().size.x - 64)
+	fit.call()
+	get_viewport().size_changed.connect(fit)
 	panel.add_child(column)
 
 	column.add_theme_constant_override("separation", 8)
