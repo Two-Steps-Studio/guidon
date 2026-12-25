@@ -10,6 +10,13 @@ updates:
       # Separate: the install refuses a new DOMPurify until someone has checked
       # it (scripts/copy-monaco-assets.mjs), and that would hold up the rest.
       npm: { update-types: [minor, patch], exclude-patterns: [dompurify, monaco-editor] }
+    ignore:
+      # Has to match the Node version we run (Dockerfile, CI), not the newest.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # eslint-config-next does not accept TypeScript 7 yet.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: cargo
     directory: /desktop/src-tauri
     schedule: { interval: monthly }
