@@ -19,9 +19,6 @@ updates:
         update-types: ["version-update:semver-major"]
       # Has to match engines.vscode, or the extension can't be packaged.
       - dependency-name: "@types/vscode"
-      # @posthog/mcp works only with posthog-node 5.
-      - dependency-name: posthog-node
-        update-types: ["version-update:semver-major"]
       # Payments: a new major needs a test with Stripe test keys first.
       - dependency-name: stripe
         update-types: ["version-update:semver-major"]
