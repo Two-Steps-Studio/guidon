@@ -4,7 +4,6 @@ import {
   Download,
   FileText,
   FolderKanban,
-  Github,
   GitBranch,
   Layers,
   Link2,
@@ -17,6 +16,7 @@ import {
   Unlink,
   type LucideIcon,
 } from "lucide-react";
+import { Github } from "@/components/ui/github-icon";
 import type { ActivityAction } from "@/types/api";
 
 interface ActionConfig {
