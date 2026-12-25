@@ -3,7 +3,8 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import dynamic from "next/dynamic";
-import { AlertCircle, Github, Loader2, Unlink } from "lucide-react";
+import { AlertCircle, Loader2, Unlink } from "lucide-react";
+import { Github } from "@/components/ui/github-icon";
 import { FileLoading } from "./file-loading";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
