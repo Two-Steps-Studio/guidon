@@ -7,21 +7,7 @@ export type ProjectStatus = "active" | "archived" | "deleted";
 export type ProjectVisibility = "private" | "organization";
 export type ProjectType = "game" | "website" | "mobile_app" | "api" | "tool" | "other";
 
-export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {
-  game: "Game",
-  website: "Website",
-  mobile_app: "Mobile App",
-  api: "API",
-  tool: "Tool",
-  other: "Other",
-};
-
 export type ProjectMethodology = "standard" | "scrum";
-
-export const PROJECT_METHODOLOGY_LABELS: Record<ProjectMethodology, string> = {
-  standard: "Standard",
-  scrum: "Scrum",
-};
 
 export interface Project {
   id: string;

@@ -2,24 +2,13 @@
 
 import { revalidatePath } from "next/cache";
 import { canManageProject, getProjectAccess } from "@/lib/data/project-access";
-import { getDiscordIntegrationInfo, saveDiscordWebhookUrl, clearDiscordWebhookUrl, disconnectDiscordGuild } from "@/lib/data/discord-integration";
+import { saveDiscordWebhookUrl, clearDiscordWebhookUrl, disconnectDiscordGuild } from "@/lib/data/discord-integration";
 import { isSafeHttpUrl } from "@/lib/validation/url";
-import type { DiscordIntegrationInfo } from "@/lib/data/discord-integration";
 import { tr } from "@/lib/i18n/server-errors";
 
 export type DiscordIntegrationState = { error: string | null };
 
 const DISCORD_WEBHOOK_HOST_SUFFIX = "discord.com";
-
-/**
- * Loaded by the settings page itself (project-access is already checked by
- * the page's own requireProjectAccess before this is reached) - kept as a
- * plain read function rather than folding into page.tsx directly so the
- * Server Component and the Server Actions below share one data-layer call.
- */
-export async function loadDiscordIntegrationInfo(projectId: string, userId: string): Promise<DiscordIntegrationInfo | null> {
-  return getDiscordIntegrationInfo(projectId, userId);
-}
 
 /**
  * Accepts only a real Discord webhook URL - isSafeHttpUrl (already used by

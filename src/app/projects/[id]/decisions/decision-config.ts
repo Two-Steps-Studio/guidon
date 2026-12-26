@@ -16,12 +16,3 @@ export const TYPE_COLORS: Record<Decision["decision_type"], string> = {
   process: "bg-danger/10 text-danger",
   other: "bg-muted text-muted-foreground",
 };
-
-export const TYPE_OPTIONS: { value: Decision["decision_type"]; label: string }[] = [
-  { value: "technical", label: "Technical" },
-  { value: "architectural", label: "Architectural" },
-  { value: "product", label: "Product" },
-  { value: "business", label: "Business" },
-  { value: "process", label: "Process" },
-  { value: "other", label: "Other" },
-];
