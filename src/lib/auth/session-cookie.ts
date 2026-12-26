@@ -32,10 +32,12 @@ export const SESSION_COOKIE_NAME = "guidon-session";
  * them out of their own copies (docs/desktop-offline.md). */
 const SESSION_TTL_SECONDS = (process.env.GUIDON_DESKTOP_LOCAL === "1" ? 365 : 30) * 24 * 60 * 60;
 
-type SessionPayload = {
-  sub: string; // user id (uuid)
-  exp: number; // unix seconds
-};
+/** Right password, two-step code still missing (lib/auth/two-factor.ts). */
+export const PENDING_COOKIE_NAME = "guidon-two-factor";
+const PENDING_TTL_SECONDS = 10 * 60;
+
+/** `sub` is a signed-in user id; `pending` one that still owes a code - never both, so neither cookie passes for the other. */
+type SessionPayload = { exp: number /* unix seconds */ } & ({ sub: string } | { pending: string });
 
 function encoder() {
   return new TextEncoder();
@@ -74,17 +76,25 @@ async function hmacKey(): Promise<CryptoKey> {
   );
 }
 
+type SignedCookie = { value: string; expiresAt: Date };
+
 /** Signs a fresh session for `userId`. Returns the cookie value to store. */
-export async function signSession(userId: string): Promise<{ value: string; expiresAt: Date }> {
-  const exp = Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS;
-  const payload: SessionPayload = { sub: userId, exp };
+export function signSession(userId: string): Promise<SignedCookie> {
+  return sign({ sub: userId, exp: Math.floor(Date.now() / 1000) + SESSION_TTL_SECONDS });
+}
+
+export function signPendingSession(userId: string): Promise<SignedCookie> {
+  return sign({ pending: userId, exp: Math.floor(Date.now() / 1000) + PENDING_TTL_SECONDS });
+}
+
+async function sign(payload: SessionPayload): Promise<SignedCookie> {
   const payloadB64 = toBase64Url(encoder().encode(JSON.stringify(payload)));
 
   const key = await hmacKey();
   const signature = await crypto.subtle.sign("HMAC", key, encoder().encode(payloadB64));
   const sigB64 = toBase64Url(new Uint8Array(signature));
 
-  return { value: `${payloadB64}.${sigB64}`, expiresAt: new Date(exp * 1000) };
+  return { value: `${payloadB64}.${sigB64}`, expiresAt: new Date(payload.exp * 1000) };
 }
 
 /**
@@ -94,6 +104,16 @@ export async function signSession(userId: string): Promise<{ value: string; expi
  * a server error.
  */
 export async function verifySessionCookie(cookieValue: string | undefined | null): Promise<string | null> {
+  const payload = await verify(cookieValue);
+  return typeof payload?.sub === "string" ? payload.sub : null;
+}
+
+export async function verifyPendingCookie(cookieValue: string | undefined | null): Promise<string | null> {
+  const payload = await verify(cookieValue);
+  return typeof payload?.pending === "string" ? payload.pending : null;
+}
+
+async function verify(cookieValue: string | undefined | null): Promise<{ sub?: unknown; pending?: unknown } | null> {
   if (!cookieValue) return null;
 
   const dot = cookieValue.lastIndexOf(".");
@@ -118,15 +138,14 @@ export async function verifySessionCookie(cookieValue: string | undefined | null
   );
   if (!valid) return null;
 
-  let payload: SessionPayload;
+  let payload: { sub?: unknown; pending?: unknown; exp?: unknown };
   try {
     payload = JSON.parse(new TextDecoder().decode(fromBase64Url(payloadB64)));
   } catch {
     return null;
   }
 
-  if (typeof payload.sub !== "string" || typeof payload.exp !== "number") return null;
-  if (payload.exp <= Math.floor(Date.now() / 1000)) return null;
+  if (typeof payload.exp !== "number" || payload.exp <= Math.floor(Date.now() / 1000)) return null;
 
-  return payload.sub;
+  return payload;
 }

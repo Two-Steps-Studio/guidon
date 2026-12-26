@@ -356,3 +356,12 @@ approved request as the person - same RLS and plan limits as the dialogs.
 to 256 KB instead of 16 KB), and grants `UPDATE (name, category)` on
 `project_files` back to `authenticated` - 017 had revoked it as unused; the
 `project_files_update` policy keeps it to owners and admins.
+
+## Two-step sign-in (131)
+
+`131_two_factor.sql`: `two_factor` (server only) holds the hash of a person's
+recovery code and, self-hosted, their authenticator secret, encrypted. On
+Supabase the factor itself is Supabase Auth's; `require_second_factor()` runs
+before every Data API request (`pgrst.db_pre_request` on `authenticator`) and
+refuses a session whose person has two-step sign-in on but hasn't entered the
+code. `test:db` section 96.

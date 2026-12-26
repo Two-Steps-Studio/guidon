@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 import { contentSecurityPolicy } from '@/lib/csp'
 import { SESSION_COOKIE_NAME, verifySessionCookie } from '@/lib/auth/session-cookie'
+import { isSecondFactorPending } from '@/lib/auth/second-factor'
 import { assertValidSupabaseUrl } from '@/lib/supabase-env'
 import {
   MARKDOWN_CONTENT_TYPE,
@@ -147,6 +148,11 @@ const PUBLIC_ROUTE_PREFIXES = ['/auth/', '/api/v1/', '/legal/', '/downloads/plug
 
 /** Signed-in users are bounced away from these. */
 const AUTH_ENTRY_ROUTES = new Set(['/auth/login', '/auth/signup'])
+/**
+ * Public /auth pages that use a session when there is one. While the two-step
+ * code is missing they lead to /auth/two-factor, like every signed-in page.
+ */
+const SESSION_AUTH_ROUTES = new Set([...AUTH_ENTRY_ROUTES, '/auth/admin', '/auth/reset-password', '/auth/desktop-login', '/auth/mobile-login', '/auth/plugin-login'])
 const PRIVATE_RESPONSE_HEADERS = { 'Cache-Control': 'private, no-store' }
 
 function isPublicRoute(pathname: string): boolean {
@@ -164,11 +170,15 @@ function redirectToLogin(request: NextRequest, pathname: string) {
       { status: 401, headers: { ...PRIVATE_RESPONSE_HEADERS, 'WWW-Authenticate': bearerChallenge(SITE_URL, '/api/v1') } }
     )
   }
-  const redirectUrl = new URL('/auth/login', request.url)
+  return redirectWithReturn(request, '/auth/login', pathname + request.nextUrl.search)
+}
+
+function redirectWithReturn(request: NextRequest, to: string, returnTo: string) {
+  const redirectUrl = new URL(to, request.url)
   // Keep the query string: pages like /discord/link carry a signed token in
   // it, and dropping it would send the user back to the page without it.
   // safeRedirect() still only accepts same-site paths.
-  redirectUrl.searchParams.set('redirect', pathname + request.nextUrl.search)
+  redirectUrl.searchParams.set('redirect', returnTo)
   return NextResponse.redirect(redirectUrl, { headers: PRIVATE_RESPONSE_HEADERS })
 }
 
@@ -182,6 +192,16 @@ function redirectSignedIn(request: NextRequest) {
   const target = new URL(safeRedirect(request.nextUrl.searchParams.get('redirect')), request.url)
   const destination = target.origin === request.nextUrl.origin ? target : new URL('/dashboard', request.url)
   return NextResponse.redirect(destination, { headers: PRIVATE_RESPONSE_HEADERS })
+}
+
+/** A session that still owes its two-step code: null for pages anyone may open. */
+function secondStep(request: NextRequest, pathname: string) {
+  if (AUTH_ENTRY_ROUTES.has(pathname)) {
+    return redirectWithReturn(request, '/auth/two-factor', safeRedirect(request.nextUrl.searchParams.get('redirect')))
+  }
+  if (isPublicRoute(pathname) && !SESSION_AUTH_ROUTES.has(pathname)) return null
+  if (pathname.startsWith('/api/')) return redirectToLogin(request, pathname) // the JSON 401
+  return redirectWithReturn(request, '/auth/two-factor', pathname + request.nextUrl.search)
 }
 
 /**
@@ -328,8 +348,11 @@ async function route(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   const { pathname } = request.nextUrl
+  const pending = user !== null && isSecondFactorPending(user, (await supabase.auth.getSession()).data.session?.access_token)
 
-  const authResponse = !user && !isPublicRoute(pathname)
+  const authResponse = pending
+    ? secondStep(request, pathname)
+    : !user && !isPublicRoute(pathname)
     ? redirectToLogin(request, pathname)
     : user && AUTH_ENTRY_ROUTES.has(pathname) ? redirectSignedIn(request) : null
   if (!authResponse) return response

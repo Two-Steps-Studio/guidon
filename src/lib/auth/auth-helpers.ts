@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { withUser } from "@/lib/db/session";
+import { getAuthUser } from "@/lib/data/auth-user";
 import { getLocalSessionUserId } from "@/lib/auth/local-auth";
 
 /**
@@ -55,16 +56,15 @@ export async function requireAuth(): Promise<AuthContext | NextResponse> {
     return { userId, profile: result.rows[0] ?? undefined };
   }
 
-  let supabase;
+  let supabase, user;
   try {
     supabase = await createClient();
+    user = await getAuthUser();
   } catch {
     return SERVICE_DISABLED;
   }
 
-  const { data: { user }, error: userError } = await supabase.auth.getUser();
-
-  if (userError || !user) {
+  if (!user) {
     return UNAUTHORIZED;
   }
 

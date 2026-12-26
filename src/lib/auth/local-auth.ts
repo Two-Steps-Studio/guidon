@@ -4,7 +4,7 @@ import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:cry
 import { promisify } from "node:util";
 import { cookies } from "next/headers";
 import { withServiceRole } from "@/lib/db/session";
-import { SESSION_COOKIE_NAME, signSession, verifySessionCookie } from "@/lib/auth/session-cookie";
+import { PENDING_COOKIE_NAME, SESSION_COOKIE_NAME, signSession, verifySessionCookie } from "@/lib/auth/session-cookie";
 import { isLockedOut, recordFailedAttempt, clearAttempts } from "@/lib/auth/rate-limit";
 import { isAiAccountEmail } from "@/lib/ai-account-email";
 
@@ -157,10 +157,11 @@ export async function signInLocal(email: string, password: string): Promise<Loca
 const isProduction = () => process.env.NODE_ENV === "production";
 
 export async function createLocalSession(userId: string): Promise<void> {
-  const { value, expiresAt } = await signSession(userId);
-  const cookieStore = await cookies();
+  await setAuthCookie(SESSION_COOKIE_NAME, await signSession(userId));
+}
 
-  cookieStore.set(SESSION_COOKIE_NAME, value, {
+export async function setAuthCookie(name: string, { value, expiresAt }: { value: string; expiresAt: Date }): Promise<void> {
+  (await cookies()).set(name, value, {
     httpOnly: true,
     secure: isProduction(),
     sameSite: "lax",
@@ -177,4 +178,5 @@ export async function getLocalSessionUserId(): Promise<string | null> {
 export async function clearLocalSession(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete(PENDING_COOKIE_NAME);
 }

@@ -76,6 +76,23 @@ the admin environment variables through to the container. See
 
 ---
 
+## TWO-STEP SIGN-IN
+
+Each person can turn it on in Profile: after the password (or a provider's
+sign-in) Guidon asks for a code from an authenticator app. It needs no
+settings, only migration 131. Self-hosted, the app's secret is stored
+encrypted like the other secrets. On Supabase it is Supabase Auth's own TOTP,
+which must stay enabled under Authentication > Multi-Factor, and the database
+itself refuses a session that hasn't had the code.
+
+- The recovery code is shown once and turns two-step sign-in off when used.
+- API keys, connected apps, plugins and the mobile app aren't asked for a code
+  again; revoke them in Profile if a device is lost.
+- Self-hosted, browsers already signed in stay signed in when it is turned on.
+- Someone who lost both the phone and the recovery code: self-hosted, delete
+  their row from `public.two_factor`; on Supabase, remove the factor of that
+  user in the Authentication panel.
+
 ## SIGN-IN PROVIDERS
 
 Password sign-in always works. "Sign in with ..." buttons are opt-in, and

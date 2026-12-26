@@ -162,6 +162,24 @@
       "allow": "Zezwól",
       "invalidTitle": "Nieprawidłowe żądanie",
       "invalidDescription": "Tę stronę otwiera Guidon Desktop, nie odwiedza się jej bezpośrednio. Jeśli aplikacja Cię tu wysłała, zacznij łączenie od nowa w aplikacji."
+    },
+    "twoFactor": {
+      "title": "Logowanie dwuetapowe",
+      "description": "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej.",
+      "codeLabel": "6-cyfrowy kod",
+      "recoveryDescription": "Wpisz zapisany kod odzyskiwania. Wyłączy on logowanie dwuetapowe, więc potem włącz je ponownie w profilu.",
+      "recoveryLabel": "Kod odzyskiwania",
+      "submit": "Dalej",
+      "checking": "Sprawdzanie...",
+      "useRecovery": "Nie masz telefonu? Użyj kodu odzyskiwania",
+      "useApp": "Użyj kodu z aplikacji",
+      "otherAccount": "Użyj innego konta",
+      "errors": {
+        "wrongCode": "Ten kod jest nieprawidłowy. Poczekaj na nowy i spróbuj ponownie.",
+        "tooManyAttempts": "Za dużo błędnych kodów. Spróbuj ponownie za 15 minut.",
+        "expired": "To trwało zbyt długo. Wróć i zaloguj się ponownie.",
+        "unavailable": "Nie udało się. Spróbuj ponownie za chwilę."
+      }
     }
   },
   "errors": {
@@ -2308,7 +2326,29 @@
     "keyExpiresHint": "Klucz dla aplikacji AI powinien sam wygasnąć. Możesz go też w każdej chwili unieważnić.",
     "expiresOn": "wygasa {date}",
     "neverExpires": "nie wygasa",
-    "expiredBadge": "Wygasł"
+    "expiredBadge": "Wygasł",
+    "twoFactor": {
+      "title": "Logowanie dwuetapowe",
+      "description": "Po haśle Guidon poprosi też o kod z aplikacji w telefonie. Ktoś, kto pozna Twoje hasło, i tak się nie zaloguje.",
+      "on": "Włączone",
+      "off": "Wyłączone",
+      "turnOn": "Włącz",
+      "turnOff": "Wyłącz",
+      "cancel": "Anuluj",
+      "scan": "Zeskanuj ten kod aplikacją uwierzytelniającą, np. Google Authenticator, 1Password albo Aegis.",
+      "qrAlt": "Kod QR dla aplikacji uwierzytelniającej",
+      "manual": "Nie możesz zeskanować? Wpisz ten klucz w aplikacji:",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "copyFailed": "Nie udało się skopiować. Zaznacz tekst i skopiuj go ręcznie.",
+      "codeLabel": "6-cyfrowy kod z aplikacji",
+      "confirm": "Potwierdź i włącz",
+      "recoveryTitle": "Włączone. Zapisz kod odzyskiwania",
+      "recoveryDescription": "Jeśli stracisz telefon, tylko tym kodem odzyskasz dostęp. Pokazujemy go tylko raz. Trzymaj go poza telefonem.",
+      "saved": "Kod zapisany",
+      "disableDescription": "Wpisz kod z aplikacji, aby wyłączyć logowanie dwuetapowe.",
+      "disabled": "Logowanie dwuetapowe jest wyłączone"
+    }
   },
   "emails": {
     "passwordResetSubject": "Zresetuj hasło do Guidon",

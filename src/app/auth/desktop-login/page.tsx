@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getCurrentUser } from "@/lib/data/current-user";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { getLocalSessionUserId } from "@/lib/auth/local-auth";
-import { createClient } from "@/lib/supabase-server";
+import { getAuthUser } from "@/lib/data/auth-user";
 import { desktopCallback, isValidCodeChallenge } from "@/lib/auth/mobile-login-core";
 import { authorizeDesktopLogin } from "./actions";
 
@@ -19,11 +19,7 @@ import { authorizeDesktopLogin } from "./actions";
 
 async function isSignedIn(): Promise<boolean> {
   if (hasDirectDatabase()) return (await getLocalSessionUserId()) !== null;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user !== null;
+  return (await getAuthUser()) !== null;
 }
 
 export default async function DesktopLoginPage({

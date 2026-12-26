@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { getLocalSessionUserId } from "@/lib/auth/local-auth";
-import { createClient } from "@/lib/supabase-server";
+import { getAuthUser } from "@/lib/data/auth-user";
 import { StartWizard } from "./start-wizard";
 import { BetaBadge } from "@/components/layout/beta-badge";
 import { publicOpenGraph } from "@/lib/public-open-graph";
@@ -23,11 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function isSignedIn(): Promise<boolean> {
   if (hasDirectDatabase()) return (await getLocalSessionUserId()) !== null;
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  return user !== null;
+  return (await getAuthUser()) !== null;
 }
 
 /** Onboarding before the account (public route - see proxy.ts). */

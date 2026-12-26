@@ -2,7 +2,7 @@
 // server-only marker to its intended empty module, without copying algorithms.
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
-import { signSession, verifySessionCookie } from "../../src/lib/auth/session-cookie.ts";
+import { signPendingSession, signSession, verifyPendingCookie, verifySessionCookie } from "../../src/lib/auth/session-cookie.ts";
 
 const originalSecret = process.env.AUTH_SECRET;
 const originalNow = Date.now;
@@ -16,6 +16,14 @@ try {
     return `${data}.${createHmac("sha256",process.env.AUTH_SECRET).update(data).digest("base64url")}`;
   }
   assert.equal(await verifySessionCookie((await signSession(userId)).value),userId);
+  // Right password, code still missing: never a session, and a session is never "code missing".
+  const pending=(await signPendingSession(userId)).value;
+  assert.equal(await verifyPendingCookie(pending),userId);
+  assert.equal(await verifySessionCookie(pending),null);
+  assert.equal(await verifyPendingCookie((await signSession(userId)).value),null);
+  Date.now=()=>1800000000000+10*60*1000;
+  assert.equal(await verifyPendingCookie(pending),null);
+  Date.now=()=>1800000000000;
   for (const exp of [now-1,now]) assert.equal(await verifySessionCookie(cookie({sub:userId,exp})),null);
   assert.equal(await verifySessionCookie(cookie({sub:userId,exp:now+1})),userId);
   for (const payload of [{sub:userId},{sub:userId,exp:"future"},{sub:null,exp:now+60}]) assert.equal(await verifySessionCookie(cookie(payload)),null);
