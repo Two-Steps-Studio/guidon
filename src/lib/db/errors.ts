@@ -16,12 +16,3 @@ export function isUniqueViolation(error: unknown): boolean {
 export function isPermissionDenied(error: unknown): boolean {
   return codeOf(error) === "42501";
 }
-
-/**
- * PGRST116 - PostgREST's `.single()` matched zero rows. After an
- * UPDATE/DELETE ... RETURNING on a primary key that usually means RLS
- * filtered the row out, not that it doesn't exist.
- */
-export function isNoRowsFromSingle(error: unknown): boolean {
-  return codeOf(error) === "PGRST116";
-}

@@ -50,12 +50,3 @@ export function uniqueSlug(
   // Practically unreachable; keeps the return type honest.
   return `${base}-${Date.now().toString(36)}`.slice(0, MAX_SLUG_LENGTH);
 }
-
-/** True when a value already satisfies the projects.slug CHECK constraint. */
-export function isValidSlug(value: string): boolean {
-  return (
-    value.length >= 1 &&
-    value.length <= MAX_SLUG_LENGTH &&
-    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value)
-  );
-}

@@ -287,10 +287,3 @@ export async function disableAiAccount(orgId: string, userId: string): Promise<R
   });
   return { error: null, data: null };
 }
-
-/** Which of these users are AI accounts - for "AI" badges in member lists and pickers. */
-export async function aiAccountIds(viewerId: string, userIds: string[]): Promise<Set<string>> {
-  if (!userIds.length) return new Set();
-  const { data } = await dataClient(viewerId).from<{ user_id: string }>("ai_accounts").select("user_id").in("user_id", userIds);
-  return new Set((data ?? []).map((row) => row.user_id));
-}

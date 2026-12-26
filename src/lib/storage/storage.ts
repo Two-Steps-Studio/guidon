@@ -26,19 +26,6 @@ import {
 // ============================================
 
 /**
- * Check if a bucket exists and is accessible
- */
-export async function checkBucketExists(bucket: string): Promise<boolean> {
-  try {
-    const provider = await getStorageProvider();
-    await provider.ensureBucket(bucket);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Ensure a storage bucket exists, creating it if necessary
  */
 export async function ensureBucketExists(
@@ -53,26 +40,6 @@ export async function ensureBucketExists(
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[Storage] Error ensuring bucket '${bucket}':`, message);
     return { created: false, error: message };
-  }
-}
-
-/**
- * Initialize all Guidon storage buckets
- */
-export async function initializeStorageBuckets(): Promise<void> {
-  const buckets = [
-    // Only avatars are public (their own bucket); everything here is read
-    // through short-lived signed URLs after a permission check.
-    { name: STORAGE_BUCKETS.FILES, public: false, fileSizeLimit: FILE_SIZE_LIMITS.DOCUMENT },
-    { name: STORAGE_BUCKETS.ATTACHMENTS, public: false, fileSizeLimit: FILE_SIZE_LIMITS.ATTACHMENT },
-    { name: STORAGE_BUCKETS.EXPORTS, public: false, fileSizeLimit: FILE_SIZE_LIMITS.EXPORT },
-  ];
-
-  for (const bucket of buckets) {
-    await ensureBucketExists(bucket.name, {
-      public: bucket.public,
-      fileSizeLimit: bucket.fileSizeLimit,
-    });
   }
 }
 
@@ -325,14 +292,6 @@ export async function getSignedCoverUrl(storagePath: string): Promise<string> {
 // ============================================
 
 /**
- * Get a public URL for a file
- */
-export async function getPublicUrl(bucket: string, filePath: string): Promise<string> {
-  const provider = await getStorageProvider();
-  return provider.getUrl(bucket, filePath, { public: true });
-}
-
-/**
  * Get a signed URL for a private file (expires in 1 hour by default)
  */
 export async function getSignedUrl(
@@ -361,23 +320,6 @@ export async function getSignedUrl(
 export function validateFileExtension(fileName: string): boolean {
   const extension = '.' + fileName.split('.').pop()?.toLowerCase();
   return (ALLOWED_FILE_EXTENSIONS as readonly string[]).includes(extension);
-}
-
-/**
- * Validate file based on category
- */
-export function validateFileForCategory(file: File, category: FileCategory): boolean {
-  const sizeLimit = getFileSizeLimit(category);
-  
-  if (file.size > sizeLimit) {
-    return false;
-  }
-
-  if (!validateFileExtension(file.name)) {
-    return false;
-  }
-
-  return true;
 }
 
 /**
@@ -419,36 +361,12 @@ export function getFileCategoryFromMimeType(mimeType: string): FileCategory {
 // ============================================
 
 /**
- * Get project storage usage
- */
-export async function getProjectStorageUsage(projectId: string): Promise<number> {
-  // Was createClient() - the BROWSER client - inside a server-only module.
-  // With no cookies it is unauthenticated, so RLS returned nothing and usage
-  // was always 0, which silently disabled every storage quota check.
-  const supabase = createServiceClient();
-
-  const { data, error } = await supabase
-    .from('project_files')
-    .select('size_bytes')
-    .eq('project_id', projectId);
-
-  if (error) {
-    console.error('[Storage] Error fetching project storage:', error);
-    return 0;
-  }
-
-  const totalBytes = data?.reduce((sum, file) => sum + (file.size_bytes || 0), 0) || 0;
-  return totalBytes;
-}
-
-/**
  * Total bytes stored across every project in an organization. Sums
  * project_files.size_bytes joined through projects, plus
  * task_attachments.size_bytes joined through tasks -> projects (041:
  * task_attachments has no project_id of its own, mirroring task_comments -
  * see work/page.tsx's `tasks!inner(project_id)` for the same one-hop
- * pattern; this is the same idea one level deeper), the same source
- * getProjectStorageUsage reads - not StorageProvider.usage(), which would
+ * pattern; this is the same idea one level deeper) - not StorageProvider.usage(), which would
  * require listing every project's storage prefix separately for one
  * number the database already has indexed.
  */

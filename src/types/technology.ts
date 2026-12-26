@@ -53,16 +53,6 @@ export const TECHNOLOGY_CATEGORIES: readonly TechnologyCategory[] = [
 /** The column is NOT NULL, so every write needs a concrete category. */
 export const DEFAULT_TECHNOLOGY_CATEGORY: TechnologyCategory = "other";
 
-export const TECHNOLOGY_CATEGORY_LABELS: Record<TechnologyCategory, string> = {
-  frontend: "Frontend",
-  backend: "Backend",
-  game_engine: "Game engine",
-  database: "Database",
-  devops: "DevOps",
-  ai: "AI",
-  other: "Other",
-};
-
 /** Display order on the technology page - engines sit next to the languages. */
 export const TECHNOLOGY_CATEGORY_ORDER: readonly TechnologyCategory[] = [
   "game_engine",

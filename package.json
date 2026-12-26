@@ -74,7 +74,6 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.3",
     "@monaco-editor/react": "^4.7.0",
-    "@next/third-parties": "16.5.3",
     "@opentelemetry/api-logs": "^0.223.0",
     "@opentelemetry/exporter-logs-otlp-http": "^0.303.0",
     "@opentelemetry/resources": "^3.0.0",
