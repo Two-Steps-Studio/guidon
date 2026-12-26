@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import "./Dither.css";
+import { isDrawDue, isPageTooSlow } from "@/lib/ambient-frame";
 import { isSoftwareWebGL } from "@/lib/software-webgl";
 
 // React Bits' Dither, ported to this repo's TypeScript conventions (same
@@ -561,10 +562,15 @@ const Dither = ({
       raf = 0;
       if (!visible || document.hidden) return;
       const s = settingsRef.current;
+      const still = s.disableAnimation || software || isPageTooSlow(now);
+      if (!isDrawDue(now, last)) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       readReduce();
       const dt = last ? clamp((now - last) / 1000, 0.0005, 0.05) : 1 / 60;
       last = now;
-      if (!s.disableAnimation && !reduce && !software) state.time += dt;
+      if (!still && !reduce) state.time += dt;
 
       const engaged = s.enableMouseInteraction && pointer.inside && !reduce;
       state.presence += ((engaged ? 1 : 0) - state.presence) * (1 - Math.exp(-dt / (engaged ? 0.12 : 0.35)));
@@ -605,7 +611,7 @@ const Dither = ({
 
       render();
       const busy =
-        (!s.disableAnimation && !software) ||
+        !still ||
         state.reveal < 1 ||
         ripples.length > 0 ||
         state.presence > 0.002 ||

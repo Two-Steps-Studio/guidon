@@ -2,6 +2,7 @@
 'use client';
 
 import { useEffect, useRef, type HTMLAttributes, type RefObject } from 'react';
+import { isDrawDue, isPageTooSlow } from '@/lib/ambient-frame';
 import { isSoftwareWebGL } from '@/lib/software-webgl';
 
 export interface LaserFlowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'color'> {
@@ -822,9 +823,13 @@ export const LaserFlow = ({
       raf = 0;
       if (!alive || !visible || document.hidden) return;
       const s = settingsRef.current;
+      const moving = !s.paused && !reduce && !software && !isPageTooSlow(now);
+      if (!isDrawDue(now, last)) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
       last = now;
-      const moving = !s.paused && !reduce && !software;
       if (moving) state.time += dt * s.speed;
       const introducing = state.introTime < INTRO_END;
       if (introducing) state.introTime = Math.min(INTRO_END, state.introTime + dt);
