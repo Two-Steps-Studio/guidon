@@ -1,8 +1,9 @@
 "use server";
 
-import { signInLocal, createLocalSession } from "@/lib/auth/local-auth";
+import { signInLocal } from "@/lib/auth/local-auth";
+import { startLocalSession } from "@/lib/auth/two-factor";
 
-export type LoginActionResult = { error: string } | { ok: true; userId: string };
+export type LoginActionResult = { error: string } | { ok: true; userId: string; codeNeeded: boolean };
 
 /**
  * Self-hosted login (DATABASE_URL set, no Supabase software running).
@@ -15,6 +16,5 @@ export async function loginLocalAction(email: string, password: string): Promise
   const result = await signInLocal(email, password);
   if ("error" in result) return { error: result.error };
 
-  await createLocalSession(result.userId);
-  return { ok: true, userId: result.userId };
+  return { ok: true, userId: result.userId, ...(await startLocalSession(result.userId)) };
 }

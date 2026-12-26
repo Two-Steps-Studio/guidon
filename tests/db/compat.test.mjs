@@ -204,7 +204,8 @@ for (const [label, sql, expected] of [
   // 77 public tables: migration 125 adds stripe_checkout_claims.
   // 77->80 and 159->166: agent_presence, agent_messages, agent_message_reads (128) with 1 + 3 + 3 policies.
   // 80->81 and 166->169: agent_setup_requests (129) with 3 policies.
-  ["81 tabel", "SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'", 81],
+  // 81->82: two_factor (131), server only, no policies.
+  ["82 tabel", "SELECT count(*)::int n FROM information_schema.tables WHERE table_schema='public'", 82],
   ["169 polityk RLS", "SELECT count(*)::int n FROM pg_policies WHERE schemaname='public'", 169],
 ]) {
   const { rows } = await db.query(sql);
@@ -4803,6 +4804,25 @@ section("95. One plan for a whole project (130)");
   });
   await withUser("93000000-0000-4000-8000-000000000001", async () =>
     check("a developer can't rename files", (await db.query("UPDATE public.project_files SET name = 'x.png' WHERE name = 'hero.png' RETURNING id")).rows.length === 0));
+}
+section("96. Two-step sign-in (131)");
+{
+  await withServiceRole(() => db.query("INSERT INTO public.two_factor (user_id, secret_encrypted, recovery_hash) VALUES ($1, 'x', 'y')", [A]));
+  await withUser(A, async () => {
+    check("not even the owner reads the secret", await throwsInSavepoint("SELECT * FROM public.two_factor", []));
+    check("…or removes it to get around the code", await throwsInSavepoint("DELETE FROM public.two_factor WHERE user_id = $1", [A]));
+  });
+  const as = (claims) => db.query("SELECT set_config('request.jwt.claims', $1, false)", [JSON.stringify({ role: "authenticated", ...claims })]);
+  const refused = async (claims) => { await as(claims); try { await db.query("SELECT public.require_second_factor()"); return false; } catch (error) { return error.code === "PT401"; } };
+  check("without Supabase Auth's factors nothing is refused", !(await refused({ sub: A, aal: "aal1" })));
+  // The one part of Supabase Auth's schema the function reads.
+  await db.exec("CREATE TABLE auth.mfa_factors (user_id uuid, status text)");
+  await db.query("INSERT INTO auth.mfa_factors VALUES ($1, 'verified'), ($2, 'unverified')", [A, B]);
+  check("a password-only session is refused when two-step sign-in is on", await refused({ sub: A, aal: "aal1" }));
+  check("…and allowed once the code was given", !(await refused({ sub: A, aal: "aal2" })));
+  check("someone who hasn't finished setting it up is not locked out", !(await refused({ sub: B, aal: "aal1" })));
+  check("API-key requests keep working", !(await refused({ sub: A })));
+  await db.exec("DROP TABLE auth.mfa_factors; SELECT set_config('request.jwt.claims', '', false)");
 }
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);

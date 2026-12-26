@@ -162,6 +162,24 @@
       "allow": "Permitir",
       "invalidTitle": "Solicitud no válida",
       "invalidDescription": "Esta página la abre Guidon Desktop, no se visita directamente. Si la app te ha enviado aquí, vuelve a empezar la conexión desde la app."
+    },
+    "twoFactor": {
+      "title": "Inicio de sesión en dos pasos",
+      "description": "Escribe el código de 6 dígitos de tu aplicación de autenticación.",
+      "codeLabel": "Código de 6 dígitos",
+      "recoveryDescription": "Escribe el código de recuperación que guardaste. Desactiva el inicio de sesión en dos pasos, así que vuelve a configurarlo después en tu perfil.",
+      "recoveryLabel": "Código de recuperación",
+      "submit": "Continuar",
+      "checking": "Comprobando...",
+      "useRecovery": "¿Sin tu teléfono? Usa el código de recuperación",
+      "useApp": "Usar el código de la aplicación",
+      "otherAccount": "Usar otra cuenta",
+      "errors": {
+        "wrongCode": "Ese código no es correcto. Espera a que salga uno nuevo e inténtalo otra vez.",
+        "tooManyAttempts": "Demasiados códigos incorrectos. Inténtalo de nuevo en 15 minutos.",
+        "expired": "Ha pasado demasiado tiempo. Vuelve atrás e inicia sesión de nuevo.",
+        "unavailable": "No ha funcionado. Inténtalo de nuevo en un momento."
+      }
     }
   },
   "errors": {
@@ -2297,7 +2315,29 @@
     "keyExpiresHint": "Una clave que das a una app de IA debería caducar sola. Puedes revocarla cuando quieras.",
     "expiresOn": "caduca el {date}",
     "neverExpires": "no caduca",
-    "expiredBadge": "Caducada"
+    "expiredBadge": "Caducada",
+    "twoFactor": {
+      "title": "Inicio de sesión en dos pasos",
+      "description": "Después de tu contraseña, Guidon también pide un código de una aplicación de tu teléfono. Quien descubra tu contraseña no podrá entrar.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "turnOn": "Activar",
+      "turnOff": "Desactivar",
+      "cancel": "Cancelar",
+      "scan": "Escanea este código con una aplicación de autenticación, como Google Authenticator, 1Password o Aegis.",
+      "qrAlt": "Código QR para tu aplicación de autenticación",
+      "manual": "¿No puedes escanearlo? Escribe esta clave en la aplicación:",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "copyFailed": "No se pudo copiar. Selecciona el texto y cópialo tú.",
+      "codeLabel": "Código de 6 dígitos de la aplicación",
+      "confirm": "Confirmar y activar",
+      "recoveryTitle": "Activado. Guarda tu código de recuperación",
+      "recoveryDescription": "Si pierdes el teléfono, este código es la única forma de volver a entrar. Solo se muestra una vez. Guárdalo fuera del teléfono.",
+      "saved": "Ya lo guardé",
+      "disableDescription": "Escribe un código de tu aplicación para desactivar el inicio de sesión en dos pasos.",
+      "disabled": "El inicio de sesión en dos pasos está desactivado"
+    }
   },
   "emails": {
     "passwordResetSubject": "Restablece tu contraseña de Guidon",

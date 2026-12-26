@@ -162,6 +162,24 @@
       "allow": "Allow",
       "invalidTitle": "Invalid request",
       "invalidDescription": "This page is opened by Guidon Desktop, not visited directly. If the app sent you here, start connecting again from the app."
+    },
+    "twoFactor": {
+      "title": "Two-step sign-in",
+      "description": "Enter the 6-digit code from your authenticator app.",
+      "codeLabel": "6-digit code",
+      "recoveryDescription": "Enter the recovery code you saved. It turns two-step sign-in off, so set it up again in your profile afterwards.",
+      "recoveryLabel": "Recovery code",
+      "submit": "Continue",
+      "checking": "Checking...",
+      "useRecovery": "Lost your phone? Use the recovery code",
+      "useApp": "Use the app's code",
+      "otherAccount": "Use another account",
+      "errors": {
+        "wrongCode": "That code isn't right. Wait for a new one and try again.",
+        "tooManyAttempts": "Too many wrong codes. Try again in 15 minutes.",
+        "expired": "This took too long. Go back and sign in again.",
+        "unavailable": "That didn't work. Try again in a moment."
+      }
     }
   },
   "errors": {
@@ -2308,7 +2326,29 @@
     "keyExpiresHint": "A key you give an AI app should end on its own. You can revoke it any time.",
     "expiresOn": "expires {date}",
     "neverExpires": "never expires",
-    "expiredBadge": "Expired"
+    "expiredBadge": "Expired",
+    "twoFactor": {
+      "title": "Two-step sign-in",
+      "description": "After your password, Guidon also asks for a code from an app on your phone. Someone who learns your password still can't get in.",
+      "on": "On",
+      "off": "Off",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "cancel": "Cancel",
+      "scan": "Scan this with an authenticator app, such as Google Authenticator, 1Password or Aegis.",
+      "qrAlt": "QR code for your authenticator app",
+      "manual": "Can't scan it? Type this key into the app:",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copyFailed": "Couldn't copy. Select the text and copy it yourself.",
+      "codeLabel": "6-digit code from the app",
+      "confirm": "Confirm and turn on",
+      "recoveryTitle": "It's on. Save your recovery code",
+      "recoveryDescription": "If you lose your phone, this code is the only way back in. It is shown only once. Keep it somewhere other than your phone.",
+      "saved": "I saved it",
+      "disableDescription": "Enter a code from your app to turn two-step sign-in off.",
+      "disabled": "Two-step sign-in is off"
+    }
   },
   "emails": {
     "passwordResetSubject": "Reset your Guidon password",

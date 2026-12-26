@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasDirectDatabase } from "@/lib/db/pool";
-import { createLocalSession } from "@/lib/auth/local-auth";
+import { startLocalSession } from "@/lib/auth/two-factor";
 import { verifyOAuthState } from "@/lib/auth/oauth-local-core";
 import { fetchProfile, findOrCreateOAuthUser } from "@/lib/auth/oauth-local";
 import {
@@ -16,7 +16,8 @@ import {
 /**
  * Step 2: the provider sends the browser back with a code. Checked against
  * the state cookie from step 1, exchanged for the user's profile, and turned
- * into a normal local session - the same cookie a password login sets.
+ * into a normal local session - the same cookie a password login sets, after
+ * the same two-step code when the person has that on.
  */
 export async function GET(request: NextRequest, { params }: { params: Promise<{ provider: string }> }) {
   const { provider: id } = await params;
@@ -45,11 +46,12 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const account = await findOrCreateOAuthUser(profile, provider.id);
     if ("error" in account) return fail(account.error);
 
-    await createLocalSession(account.userId);
+    const { codeNeeded } = await startLocalSession(account.userId);
     // Through the same cookie store as the session: cookies set on the
     // returned response would be replaced by the store's.
     (await cookies()).set(OAUTH_STATE_COOKIE, "", { path: OAUTH_COOKIE_PATH, maxAge: 0 });
-    return NextResponse.redirect(new URL(saved.redirect, appOrigin(request)));
+    const next = codeNeeded ? `/auth/two-factor?redirect=${encodeURIComponent(saved.redirect)}` : saved.redirect;
+    return NextResponse.redirect(new URL(next, appOrigin(request)));
   } catch (error) {
     const reason = error instanceof Error ? error.message : "unknown error";
     return fail(`Could not sign in with ${provider.label} (${reason}).`);

@@ -162,6 +162,24 @@
       "allow": "Erlauben",
       "invalidTitle": "Ungültige Anfrage",
       "invalidDescription": "Diese Seite wird von Guidon Desktop geöffnet, nicht direkt aufgerufen. Wenn dich die App hierher geschickt hat, starte die Verbindung in der App erneut."
+    },
+    "twoFactor": {
+      "title": "Anmeldung in zwei Schritten",
+      "description": "Gib den 6-stelligen Code aus deiner Authenticator-App ein.",
+      "codeLabel": "6-stelliger Code",
+      "recoveryDescription": "Gib deinen gespeicherten Wiederherstellungscode ein. Er schaltet die Anmeldung in zwei Schritten aus. Richte sie danach im Profil neu ein.",
+      "recoveryLabel": "Wiederherstellungscode",
+      "submit": "Weiter",
+      "checking": "Wird geprüft...",
+      "useRecovery": "Handy verloren? Wiederherstellungscode verwenden",
+      "useApp": "Code aus der App verwenden",
+      "otherAccount": "Anderes Konto verwenden",
+      "errors": {
+        "wrongCode": "Dieser Code stimmt nicht. Warte auf einen neuen und versuche es noch einmal.",
+        "tooManyAttempts": "Zu viele falsche Codes. Versuche es in 15 Minuten noch einmal.",
+        "expired": "Das hat zu lange gedauert. Geh zurück und melde dich neu an.",
+        "unavailable": "Das hat nicht geklappt. Versuche es gleich noch einmal."
+      }
     }
   },
   "errors": {
@@ -2297,7 +2315,29 @@
     "keyExpiresHint": "Ein Schlüssel für eine KI-App sollte von selbst ablaufen. Du kannst ihn jederzeit widerrufen.",
     "expiresOn": "läuft ab am {date}",
     "neverExpires": "läuft nicht ab",
-    "expiredBadge": "Abgelaufen"
+    "expiredBadge": "Abgelaufen",
+    "twoFactor": {
+      "title": "Anmeldung in zwei Schritten",
+      "description": "Nach dem Passwort fragt Guidon auch nach einem Code aus einer App auf deinem Handy. Wer dein Passwort kennt, kommt trotzdem nicht hinein.",
+      "on": "Eingeschaltet",
+      "off": "Ausgeschaltet",
+      "turnOn": "Einschalten",
+      "turnOff": "Ausschalten",
+      "cancel": "Abbrechen",
+      "scan": "Scanne diesen Code mit einer Authenticator-App, zum Beispiel Google Authenticator, 1Password oder Aegis.",
+      "qrAlt": "QR-Code für deine Authenticator-App",
+      "manual": "Scannen geht nicht? Gib diesen Schlüssel in der App ein:",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "copyFailed": "Kopieren hat nicht geklappt. Markiere den Text und kopiere ihn selbst.",
+      "codeLabel": "6-stelliger Code aus der App",
+      "confirm": "Bestätigen und einschalten",
+      "recoveryTitle": "Eingeschaltet. Speichere deinen Wiederherstellungscode",
+      "recoveryDescription": "Wenn du dein Handy verlierst, kommst du nur mit diesem Code wieder hinein. Er wird nur einmal angezeigt. Bewahre ihn nicht auf dem Handy auf.",
+      "saved": "Gespeichert",
+      "disableDescription": "Gib einen Code aus deiner App ein, um die Anmeldung in zwei Schritten auszuschalten.",
+      "disabled": "Anmeldung in zwei Schritten ist ausgeschaltet"
+    }
   },
   "emails": {
     "passwordResetSubject": "Setze dein Guidon-Passwort zurück",

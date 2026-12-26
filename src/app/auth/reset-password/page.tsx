@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { hasDirectDatabase } from "@/lib/db/pool";
-import { createClient } from "@/lib/supabase-server";
+import { getAuthUser } from "@/lib/data/auth-user";
 import { ResetPasswordForm } from "./reset-password-form";
 
 // Same reasoning as forgot-password/page.tsx and login/page.tsx.
@@ -18,12 +18,7 @@ export default async function ResetPasswordPage() {
   // cookies itself - see that route's own comment) before redirecting
   // here - no session means the link was invalid, expired, or already
   // used.
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
+  if (!(await getAuthUser())) {
     redirect("/auth/login");
   }
 

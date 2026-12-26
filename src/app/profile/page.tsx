@@ -10,6 +10,9 @@ import { getConnectedApps } from "./connected-apps-actions";
 import { DeleteAccountSection } from "./delete-account";
 import { getMyDeletionPlan } from "./delete-account-actions";
 import { AiPreferenceSection } from "./ai-preference";
+import { TwoFactorSection } from "./two-factor";
+import { isTwoFactorOn } from "@/lib/auth/two-factor";
+import { isDesktopLocal } from "@/lib/desktop-sync/desktop";
 import { getHideAi } from "@/lib/data/ai-preference";
 
 export default async function ProfilePage() {
@@ -32,11 +35,14 @@ export default async function ProfilePage() {
 
         <nav aria-label={t("title")} className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary">
           <a href="#profile-details" className="touch-target inline-flex items-center underline underline-offset-2">{t("title")}</a>
+          {!isDesktopLocal() && <a href="#profile-two-factor" className="touch-target inline-flex items-center underline underline-offset-2">{t("twoFactor.title")}</a>}
           <a href="#profile-api-keys" className="touch-target inline-flex items-center underline underline-offset-2">{t("apiKeysTitle")}</a>
           <a href="#profile-connected-apps" className="touch-target inline-flex items-center underline underline-offset-2">{t("connectedApps.title")}</a>
           <a href="#profile-integrations" className="touch-target inline-flex items-center underline underline-offset-2">{t("integrationsTitle")}</a>
         </nav>
         <div id="profile-details" className="scroll-mt-16"><ProfileForm user={user} /></div>
+        {/* Guidon Desktop's local copy has no sign-in to protect: it opens on this computer only. */}
+        {!isDesktopLocal() && <div id="profile-two-factor" className="scroll-mt-16"><TwoFactorSection enabled={await isTwoFactorOn(user.id)} /></div>}
         <AiPreferenceSection hideAi={await getHideAi(user.id)} />
         <div id="profile-api-keys" className="scroll-mt-16"><ApiKeysSection initialKeys={apiKeys} /></div>
         <div id="profile-connected-apps" className="scroll-mt-16"><ConnectedAppsSection initialApps={connectedApps} now={now} /></div>

@@ -70,7 +70,7 @@ export function LoginForm({ local, oauth }: { local: boolean; oauth: OAuthSetup 
         }
         identifyPerson(result.userId, { email: email.trim().toLowerCase() })
         posthog.capture("login_completed", { method: "local_password" })
-        router.push(redirectTarget)
+        router.push(result.codeNeeded ? `/auth/two-factor?redirect=${encodeURIComponent(redirectTarget)}` : redirectTarget)
         return
       }
 
