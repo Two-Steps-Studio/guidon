@@ -108,8 +108,8 @@
   --color-warning-hover: #843c05;
   --color-warning-foreground: #ffffff;
 
-  --color-danger: #dc2626;
-  --color-danger-hover: #b91c1c;
+  --color-danger: #c81e1e;
+  --color-danger-hover: #a31515;
   --color-danger-foreground: #ffffff;
 
   --color-info: var(--color-brand);
@@ -773,4 +773,9 @@ body:has([data-slot="dialog-overlay"]) [data-dither-software] { visibility: hidd
 @media (forced-colors: active) {
   button, input, select, textarea, [role="button"] { border: 1px solid ButtonText; }
   :focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
+
+/* Room under the page for the analytics question (analytics-consent.tsx), so it never hides the last buttons. */
+body:has([data-consent-bar]) {
+  padding-bottom: 7rem;
 }

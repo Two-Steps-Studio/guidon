@@ -41,7 +41,7 @@ npm run test:download           # which Guidon Desktop installers /download offe
 npm run test:markdown           # task descriptions as markdown: raw HTML and script URLs never become markup, external links open safely, lists/checklists/code blocks (src/components/files/markdown-preview.tsx)
 npm run test:app-changes       # what an app (API key/MCP/GitHub) changed on a task and undoing it: diffs, stored rows, undo that never overwrites a later edit (src/lib/work/app-changes-core.ts); agents asking for approval: request bodies, expiry, inbox order (src/lib/work/agent-approvals-core.ts); agents asking to create/set up projects and organizations (src/lib/work/setup-requests-core.ts); the morning review's cards (src/lib/work/morning-review-core.ts); tidying a whole project: plan parsing, what would really change, inventory (src/lib/work/organize-core.ts)
 npm run test:s3                # S3 request signing (src/lib/storage/s3-sigv4.ts) against AWS's published SigV4 examples, offline
-npm run test:csp               # Content-Security-Policy: pages allow scripts only by per-request nonce (src/proxy.ts) or the module sandbox hash, never 'unsafe-inline'; the hash stays in step with the sandbox frame (src/lib/csp.ts)
+npm run test:csp               # Content-Security-Policy: pages allow scripts only by per-request nonce (src/proxy.ts) or the module sandbox hash, never 'unsafe-inline'; the hash stays in step with the sandbox frame (src/lib/csp.ts); drawing rate of the decorative backgrounds (src/lib/ambient-frame.ts)
 
 cd desktop/src-tauri && cargo test --lib   # Guidon Desktop (Tauri): plugin installer paths/zip-slip, tasks URL; CI: .github/workflows/desktop-ci.yml
 ```

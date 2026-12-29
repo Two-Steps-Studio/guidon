@@ -31,7 +31,7 @@
   "common": {
     "analyticsConsent": {
       "label": "Analytics choice",
-      "message": "May we use optional PostHog analytics to see which features are used and catch errors? Nothing is collected unless you allow it. <cookies>Details</cookies>",
+      "message": "May we use PostHog analytics to see which features are used and catch errors? Nothing is collected unless you allow it. <cookies>Details</cookies>",
       "allow": "Allow",
       "decline": "No thanks",
       "withdraw": "Withdraw analytics consent",
@@ -509,7 +509,6 @@
       "cloudName": "Guidon Cloud",
       "paidTitle": "Start free. Upgrade when you need more.",
       "paidSubtitle": "Paid plans raise the limits and start with a 14-day free trial - no card needed. Or run Guidon yourself with every feature.",
-      "selfHostedBadge": "Recommended",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Every feature, no plan limits",
       "selfHostedF2": "Your data on your own server",
@@ -519,7 +518,7 @@
       "title": "Free in the cloud. Unlimited on your own server.",
       "subtitle": "Try Guidon Cloud for free, or run it yourself with every feature.",
       "currencyLabel": "Currency",
-      "mostPopular": "Most popular",
+      "recommended": "Recommended",
       "perMonth": "/mo",
       "free": "Free",
       "contactUs": "Contact us",
@@ -551,7 +550,8 @@
       "per_year": "/year",
       "unavailable": "Not available",
       "browsePlans": "Explore plans",
-      "actualPrices": "Prices are per billing period. Payments are processed in EUR. Unavailable periods are marked on each plan."
+      "actualPrices": "Prices are per billing period. Payments are processed in EUR.",
+      "yearlySaving": "Pay yearly and get {count, plural, one {# month} other {# months}} free."
     },
     "footer": {
       "brand": "Brand guidelines",
@@ -2199,6 +2199,7 @@
         "hero-start": "Hero: Get started",
         "hero-sandbox": "Hero: Try the sandbox",
         "how-start": "How it works: Start free",
+        "page-start": "Text pages: Start free",
         "pricing-free": "Pricing: free plan",
         "pricing-paid": "Pricing: paid plan"
       }
@@ -3439,6 +3440,7 @@
     "comingTitle": "The first version is on its way",
     "comingBody": "Guidon Desktop isn't published yet. Until then, everything works in the browser.",
     "useWeb": "Use Guidon in the browser",
+    "shotAlt": "Guidon dashboard: open and overdue tasks, what is up next and recent activity",
     "featuresTitle": "Made to feel like an app",
     "features": [
       {

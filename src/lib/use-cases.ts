@@ -7,7 +7,7 @@
 
 export const USE_CASES_UPDATED = "2026-12-14";
 
-export type UseCase = { slug: string; title: string; description: string; markdown: string };
+export type UseCase = { slug: string; title: string; description: string; shot: { name: "dashboard" | "gameReports"; alt: string }; markdown: string };
 
 export const USE_CASES: UseCase[] = [
   {
@@ -15,6 +15,7 @@ export const USE_CASES: UseCase[] = [
     title: "Project management for indie game developers",
     description:
       "A task board for small game teams: in-game bug reports from Godot, Unity and Unreal, engine plugins, and a record of what was already tried.",
+    shot: { name: "dashboard", alt: "Guidon dashboard of a small game team: open and overdue tasks, what is up next and recent activity" },
     markdown: `# Project management for indie game developers
 
 Game development is full of trial and error: a physics fix that broke jumping, a shader that only fails on one GPU, a build setting nobody remembers changing. Guidon is a task board that keeps that history with each task, so the next person (or AI agent) doesn't try the same thing again.
@@ -48,6 +49,7 @@ Codecks and HacknPlan are built for game studios too. The comparisons say where 
     title: "In-game bug reports for Godot, Unity and Unreal",
     description:
       "Let testers and players report bugs from inside your game. Each report becomes a task with a screenshot, the recent log and build details.",
+    shot: { name: "gameReports", alt: "Guidon task board with a bug and a crash reported from the game, each with a screenshot" },
     markdown: `# In-game bug reports for Godot, Unity and Unreal
 
 A bug described from memory after the play session is missing the part you need: which build, which scene, what the log said. A report sent from inside the game carries that with it.

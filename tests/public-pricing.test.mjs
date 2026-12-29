@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {offeredPlans,publicPlanPrice,withMonthlyPrice} from '../src/lib/billing/public-pricing.ts';
+import {offeredPlans,publicPlanPrice,withMonthlyPrice,yearlyFreeMonths} from '../src/lib/billing/public-pricing.ts';
 
 const plan={id:'pro',price_cents:1000,price_pln_cents:4500};
 const prices=[{plan_id:'pro',billing_interval:'year',amount_cents:10000},{plan_id:'pro',billing_interval:'month',amount_cents:1000}];
@@ -28,4 +28,11 @@ test('landing offers Free plus only the paid plans that have a Stripe price',()=
   assert.deepEqual(offeredPlans(plans,prices).map((p)=>p.id),['free','pro']);
   assert.equal(withMonthlyPrice({...plan,price_cents:999},prices).price_cents,1000);
   assert.equal(withMonthlyPrice({id:'free',price_cents:0},prices).price_cents,0);
+});
+test('the yearly saving is counted in whole free months, and only from real prices',()=>{
+  assert.equal(yearlyFreeMonths(plan,prices),2);
+  assert.equal(yearlyFreeMonths(plan,[{plan_id:'pro',billing_interval:'month',amount_cents:1999},{plan_id:'pro',billing_interval:'year',amount_cents:19990}]),2);
+  assert.equal(yearlyFreeMonths(plan,[{plan_id:'pro',billing_interval:'month',amount_cents:1000},{plan_id:'pro',billing_interval:'year',amount_cents:13000}]),0);
+  assert.equal(yearlyFreeMonths(plan,[prices[1]]),0);
+  assert.equal(yearlyFreeMonths({...plan,price_cents:0},prices),0);
 });

@@ -1,7 +1,13 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { hasDirectDatabase } from "@/lib/db/pool";
 import { getAuthUser } from "@/lib/data/auth-user";
 import { ResetPasswordForm } from "./reset-password-form";
+
+export const metadata: Metadata = {
+  title: "Set a new Guidon password",
+  description: "Choose a new password for your Guidon account.",
+};
 
 // Same reasoning as forgot-password/page.tsx and login/page.tsx.
 export const dynamic = "force-dynamic";

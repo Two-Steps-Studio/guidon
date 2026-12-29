@@ -23,6 +23,13 @@ export function publicPlanPrice(
     : { cents: plan.price_cents, currency: "EUR" };
 }
 
+/** Whole months a yearly price gives for free next to twelve monthly payments; 0 when either price is missing. */
+export function yearlyFreeMonths(plan: Parameters<typeof publicPlanPrice>[0], prices: PublicPlanPrice[]): number {
+  const month = publicPlanPrice(plan, prices, "month", "EUR").cents;
+  const year = publicPlanPrice(plan, prices, "year", "EUR").cents;
+  return month && year ? Math.max(0, Math.floor((12 * month - year) / month)) : 0;
+}
+
 /**
  * The plans the public site offers: Free, plus each paid plan that has an
  * active Stripe price (synced in /admin/billing). Until prices are synced

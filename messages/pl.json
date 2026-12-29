@@ -31,7 +31,7 @@
   "common": {
     "analyticsConsent": {
       "label": "Wybór analityki",
-      "message": "Czy możemy używać opcjonalnej analityki PostHog, żeby widzieć, z których funkcji korzystasz, i wyłapywać błędy? Bez Twojej zgody nic nie zbieramy. <cookies>Szczegóły</cookies>",
+      "message": "Czy możemy używać analityki PostHog, żeby widzieć, z których funkcji korzystasz, i wyłapywać błędy? Bez Twojej zgody nic nie zbieramy. <cookies>Szczegóły</cookies>",
       "allow": "Zezwól",
       "decline": "Nie, dziękuję",
       "withdraw": "Wycofaj zgodę na analitykę",
@@ -509,7 +509,6 @@
       "cloudName": "Guidon Cloud",
       "paidTitle": "Zacznij za darmo. Przejdź wyżej, gdy potrzebujesz więcej.",
       "paidSubtitle": "Płatne plany podnoszą limity i zaczynają się od 14 dni za darmo - bez karty. Możesz też uruchomić Guidona u siebie ze wszystkimi funkcjami.",
-      "selfHostedBadge": "Polecane",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Wszystkie funkcje, bez limitów planu",
       "selfHostedF2": "Twoje dane na Twoim serwerze",
@@ -519,7 +518,7 @@
       "title": "Za darmo w chmurze. Bez limitów na własnym serwerze.",
       "subtitle": "Wypróbuj Guidon Cloud za darmo albo uruchom go u siebie ze wszystkimi funkcjami.",
       "currencyLabel": "Waluta",
-      "mostPopular": "Najpopularniejszy",
+      "recommended": "Polecany",
       "perMonth": "/mies.",
       "free": "Za darmo",
       "contactUs": "Skontaktuj się z nami",
@@ -551,7 +550,8 @@
       "per_year": "/rok",
       "unavailable": "Niedostępne",
       "browsePlans": "Porównaj plany",
-      "actualPrices": "Ceny za cały okres rozliczeniowy. Płatności są rozliczane w EUR. Dostępność wybranego okresu sprawdzisz przy każdym planie."
+      "actualPrices": "Ceny za cały okres rozliczeniowy. Płatności są rozliczane w EUR.",
+      "yearlySaving": "Płacąc za rok, dostajesz {count, plural, one {# miesiąc} few {# miesiące} many {# miesięcy} other {# miesiąca}} gratis."
     },
     "footer": {
       "brand": "Zasady marki",
@@ -2199,6 +2199,7 @@
         "hero-start": "Nagłówek: Zacznij",
         "hero-sandbox": "Nagłówek: Wypróbuj sandbox",
         "how-start": "Jak to działa: Zacznij za darmo",
+        "page-start": "Podstrony tekstowe: Zacznij za darmo",
         "pricing-free": "Cennik: plan darmowy",
         "pricing-paid": "Cennik: plan płatny"
       }
@@ -3439,6 +3440,7 @@
     "comingTitle": "Pierwsza wersja jest w drodze",
     "comingBody": "Guidon Desktop nie został jeszcze opublikowany. Do tego czasu wszystko działa w przeglądarce.",
     "useWeb": "Używaj Guidona w przeglądarce",
+    "shotAlt": "Pulpit Guidona: otwarte i zaległe zadania, co dalej i ostatnia aktywność",
     "featuresTitle": "Zrobiony jak aplikacja",
     "features": [
       {

@@ -24,5 +24,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function ComparisonPage({ params }: { params: Promise<{ slug: string }> }) {
   const c = comparison((await params).slug);
   if (!c) notFound();
-  return <MarkdownPage markdown={comparisonMarkdown(c)} />;
+  return <MarkdownPage markdown={comparisonMarkdown(c)} shot={{ name: "dashboard", alt: "Guidon dashboard: open and overdue tasks, what is up next and recent activity" }} />;
 }

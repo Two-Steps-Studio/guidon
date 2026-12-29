@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function CompareIndexPage() {
-  return <MarkdownPage markdown={compareIndexMarkdown()} />;
+  return <MarkdownPage markdown={compareIndexMarkdown()} shot={{ name: "dashboard", alt: "Guidon dashboard: open and overdue tasks, what is up next and recent activity" }} />;
 }

@@ -31,7 +31,7 @@
   "common": {
     "analyticsConsent": {
       "label": "Analyse-Auswahl",
-      "message": "Dürfen wir die optionale PostHog-Analyse nutzen, um zu sehen, welche Funktionen genutzt werden, und Fehler zu erkennen? Ohne deine Zustimmung wird nichts erfasst. <cookies>Details</cookies>",
+      "message": "Dürfen wir PostHog-Analyse nutzen, um genutzte Funktionen zu sehen und Fehler zu erkennen? Ohne deine Zustimmung wird nichts erfasst. <cookies>Details</cookies>",
       "allow": "Erlauben",
       "decline": "Nein, danke",
       "withdraw": "Analyse-Einwilligung widerrufen",
@@ -498,7 +498,6 @@
       "cloudName": "Guidon Cloud",
       "paidTitle": "Kostenlos starten. Upgraden, wenn du mehr brauchst.",
       "paidSubtitle": "Bezahlte Pläne heben die Limits an und starten mit 14 Tagen kostenlos - ohne Karte. Oder betreibe Guidon selbst mit allen Funktionen.",
-      "selfHostedBadge": "Empfohlen",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Alle Funktionen, keine Planlimits",
       "selfHostedF2": "Deine Daten auf deinem Server",
@@ -508,7 +507,7 @@
       "title": "Kostenlos in der Cloud. Unbegrenzt auf deinem Server.",
       "subtitle": "Teste Guidon Cloud kostenlos oder betreibe es selbst mit allen Funktionen.",
       "currencyLabel": "Währung",
-      "mostPopular": "Am beliebtesten",
+      "recommended": "Empfohlen",
       "perMonth": "/Monat",
       "free": "Kostenlos",
       "contactUs": "Kontaktieren Sie uns",
@@ -540,7 +539,8 @@
       "per_year": "/Jahr",
       "unavailable": "Nicht verfügbar",
       "browsePlans": "Tarife vergleichen",
-      "actualPrices": "Preise pro Abrechnungszeitraum. Zahlungen werden in EUR abgewickelt. Nicht verfügbare Zeiträume sind beim jeweiligen Tarif gekennzeichnet."
+      "actualPrices": "Preise pro Abrechnungszeitraum. Zahlungen werden in EUR abgewickelt.",
+      "yearlySaving": "Bei jährlicher Zahlung {count, plural, one {ist # Monat} other {sind # Monate}} gratis."
     },
     "footer": {
       "brand": "Markenrichtlinien",
@@ -2188,6 +2188,7 @@
         "hero-start": "Kopfbereich: Loslegen",
         "hero-sandbox": "Kopfbereich: Sandbox testen",
         "how-start": "So funktioniert es: Kostenlos starten",
+        "page-start": "Textseiten: Kostenlos starten",
         "pricing-free": "Preise: kostenloser Plan",
         "pricing-paid": "Preise: bezahlter Plan"
       }
@@ -3394,6 +3395,7 @@
     "comingTitle": "Die erste Version ist unterwegs",
     "comingBody": "Guidon Desktop ist noch nicht veröffentlicht. Bis dahin funktioniert alles im Browser.",
     "useWeb": "Guidon im Browser verwenden",
+    "shotAlt": "Guidon-Dashboard: offene und überfällige Aufgaben, was als Nächstes ansteht und letzte Aktivitäten",
     "featuresTitle": "Gemacht, um sich wie eine App anzufühlen",
     "features": [
       {

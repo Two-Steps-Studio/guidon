@@ -188,7 +188,7 @@ function StatTile({
 }) {
   const body = (
     <Card className={cn("h-full transition-colors", href && "hover:border-primary/50")}>
-      <CardContent className="flex items-center gap-4 p-5">
+      <CardContent className="flex flex-col items-start gap-2 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5">
         <div
           className={cn(
             "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
             <p className="text-sm text-muted-foreground first-letter:uppercase">{todayLabel}</p>
             <h1 className="text-3xl font-bold">{t("greeting", { name: firstName })}</h1>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="outline" asChild>
               <Link href="/my-tasks">
                 <ListChecks className="h-4 w-4" />

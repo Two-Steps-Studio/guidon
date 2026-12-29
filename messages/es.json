@@ -31,7 +31,7 @@
   "common": {
     "analyticsConsent": {
       "label": "Elección de analítica",
-      "message": "¿Podemos usar la analítica opcional de PostHog para ver qué funciones se usan y detectar errores? No se recoge nada si no lo permites. <cookies>Detalles</cookies>",
+      "message": "¿Podemos usar la analítica de PostHog para ver qué funciones se usan y detectar errores? No se recoge nada si no lo permites. <cookies>Detalles</cookies>",
       "allow": "Permitir",
       "decline": "No, gracias",
       "withdraw": "Retirar el consentimiento de analítica",
@@ -498,7 +498,6 @@
       "cloudName": "Guidon Cloud",
       "paidTitle": "Empieza gratis. Mejora cuando necesites más.",
       "paidSubtitle": "Los planes de pago amplían los límites y empiezan con 14 días gratis, sin tarjeta. O ejecuta Guidon tú mismo con todas las funciones.",
-      "selfHostedBadge": "Recomendado",
       "selfHostedName": "Self-hosted",
       "selfHostedF1": "Todas las funciones, sin límites de plan",
       "selfHostedF2": "Tus datos en tu propio servidor",
@@ -508,7 +507,7 @@
       "title": "Gratis en la nube. Sin límites en tu propio servidor.",
       "subtitle": "Prueba Guidon Cloud gratis o ejecútalo tú mismo con todas las funciones.",
       "currencyLabel": "Moneda",
-      "mostPopular": "Más popular",
+      "recommended": "Recomendado",
       "perMonth": "/mes",
       "free": "Gratis",
       "contactUs": "Contáctanos",
@@ -540,7 +539,8 @@
       "per_year": "/año",
       "unavailable": "No disponible",
       "browsePlans": "Comparar planes",
-      "actualPrices": "Precios por periodo de facturación. Los pagos se procesan en EUR. Cada plan indica los periodos no disponibles."
+      "actualPrices": "Precios por periodo de facturación. Los pagos se procesan en EUR.",
+      "yearlySaving": "Paga por año y {count, plural, one {# mes es} other {# meses son}} gratis."
     },
     "footer": {
       "brand": "Guía de marca",
@@ -2188,6 +2188,7 @@
         "hero-start": "Cabecera: Empezar",
         "hero-sandbox": "Cabecera: Probar el sandbox",
         "how-start": "Cómo funciona: Empieza gratis",
+        "page-start": "Páginas de texto: Empieza gratis",
         "pricing-free": "Precios: plan gratuito",
         "pricing-paid": "Precios: plan de pago"
       }
@@ -3394,6 +3395,7 @@
     "comingTitle": "La primera versión está en camino",
     "comingBody": "Guidon Desktop aún no se ha publicado. Mientras tanto, todo funciona en el navegador.",
     "useWeb": "Usar Guidon en el navegador",
+    "shotAlt": "Panel de Guidon: tareas abiertas y vencidas, lo siguiente y la actividad reciente",
     "featuresTitle": "Hecho para sentirse como una app",
     "features": [
       {
