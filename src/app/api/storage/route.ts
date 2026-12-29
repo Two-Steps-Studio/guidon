@@ -82,15 +82,21 @@ export async function GET(request: NextRequest) {
     // app's per-file upload limit (25MB, FILE_SIZE_LIMITS.DOCUMENT), for a
     // route that can see real concurrent traffic on a self-hosted install.
     // A missing object is known before headers are sent, so it can 404.
-    const info = await provider.serveObject?.(safeBucket, safePath);
+    const info = await provider.serveObject?.(safeBucket, safePath, request.headers.get("range"));
     if (!info) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
     const body = info.body;
+    // A part of the file: seeking in a video or audio file (Safari won't play one without it).
+    const partial: Record<string, string> = info.contentRange
+      ? { "Accept-Ranges": "bytes", "Content-Range": info.contentRange }
+      : { "Accept-Ranges": "bytes" };
 
     return new NextResponse(body, {
+      status: info.contentRange ? 206 : 200,
       headers: inlineMime
         ? {
+            ...partial,
             "Content-Type": inlineMime,
             "Content-Length": String(info.size),
             // Public avatars/project images are effectively permanent
@@ -106,6 +112,7 @@ export async function GET(request: NextRequest) {
             "Content-Disposition": `inline; filename="${path.basename(safePath)}"`,
           }
         : {
+            ...partial,
             "Content-Type": "application/octet-stream",
             "Content-Length": String(info.size),
             // Signed and time-limited, so it must not be shared by a proxy.

@@ -1,5 +1,6 @@
 import "server-only";
-import { assertSafeBucket, assertSafeStoragePath, type StorageProvider, type UploadOptions } from "../provider";
+import { assertSafeBucket, assertSafeStoragePath, type ServedObject, type StorageProvider, type UploadOptions } from "../provider";
+import { isByteRange } from "../byte-range";
 import { signedAppStorageUrl } from "./local";
 import { encode, sha256, signRequest } from "../s3-sigv4";
 
@@ -124,10 +125,14 @@ export class S3StorageProvider implements StorageProvider {
     return total;
   }
 
-  async serveObject(bucket: string, objectPath: string): Promise<{ size: number; body: ReadableStream } | null> {
-    const response = await this.send("GET", this.objectUrl(this.key(bucket, objectPath)));
+  async serveObject(bucket: string, objectPath: string, range?: string | null): Promise<ServedObject | null> {
+    const url = this.objectUrl(this.key(bucket, objectPath));
+    let response = await this.send("GET", url, undefined, isByteRange(range) ? { range } : undefined);
+    // A range outside the file: the whole file, as the local provider answers.
+    if (response.status === 416) response = await this.send("GET", url);
     if (response.status === 404) return null;
     if (!response.ok || !response.body) await this.fail("read", response);
-    return { size: Number(response.headers.get("content-length") ?? 0), body: response.body! };
+    const contentRange = response.status === 206 ? response.headers.get("content-range") : null;
+    return { size: Number(response.headers.get("content-length") ?? 0), body: response.body!, ...(contentRange && { contentRange }) };
   }
 }

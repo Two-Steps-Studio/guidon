@@ -11,12 +11,14 @@ import { SETUP_COLUMNS, SETUP_PENDING_MAX, changedValues, same, setupStatus, typ
 
 /** The person's requests, newest first, with expired ones reported as expired. */
 export async function listSetupRequests(db: DataClient, userId: string): Promise<SetupRequest[]> {
-  const { data } = await db
+  const { data, error } = await db
     .from<SetupRequest>("agent_setup_requests")
     .select(SETUP_COLUMNS)
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(50);
+  // An empty list would let an agent ask twice and tell the person nothing waits.
+  if (error) throw new Error(`Setup requests could not be read: ${error.message}`);
   return (data ?? []).map((row) => ({ ...row, status: setupStatus(row) }));
 }
 

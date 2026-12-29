@@ -63,8 +63,11 @@ export interface StorageProvider {
    * Size and body of an object, or null if it is missing - for providers
    * whose files are served through /api/storage (local, s3).
    */
-  serveObject?(bucket: string, path: string): Promise<{ size: number; body: ReadableStream } | null>;
+  serveObject?(bucket: string, path: string, range?: string | null): Promise<ServedObject | null>;
 }
+
+/** `size` is the length of `body`; `contentRange` is set when only a part was asked for. */
+export type ServedObject = { size: number; body: ReadableStream; contentRange?: string };
 
 // ============================================
 // PATH SAFETY

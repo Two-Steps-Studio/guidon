@@ -8,9 +8,11 @@ import { Readable } from "node:stream";
 import {
   assertSafeBucket,
   assertSafeStoragePath,
+  type ServedObject,
   type StorageProvider,
   type UploadOptions,
 } from "../provider";
+import { parseByteRange, type ByteRange } from "../byte-range";
 import { SITE_URL } from "@/lib/site-url";
 
 /**
@@ -168,14 +170,19 @@ export class LocalStorageProvider implements StorageProvider {
   }
 
   /** Used by the storage route to stream a verified object. */
-  createStream(bucket: string, objectPath: string) {
-    return createReadStream(this.resolve(bucket, objectPath));
+  createStream(bucket: string, objectPath: string, part?: ByteRange) {
+    return createReadStream(this.resolve(bucket, objectPath), part);
   }
 
-  async serveObject(bucket: string, objectPath: string): Promise<{ size: number; body: ReadableStream } | null> {
+  async serveObject(bucket: string, objectPath: string, range?: string | null): Promise<ServedObject | null> {
     const info = await this.statObject(bucket, objectPath);
     if (!info) return null;
-    return { size: info.size, body: Readable.toWeb(this.createStream(bucket, objectPath)) as ReadableStream };
+    const part = parseByteRange(range, info.size);
+    return {
+      size: part ? part.end - part.start + 1 : info.size,
+      body: Readable.toWeb(this.createStream(bucket, objectPath, part ?? undefined)) as ReadableStream,
+      ...(part && { contentRange: `bytes ${part.start}-${part.end}/${info.size}` }),
+    };
   }
 }
 

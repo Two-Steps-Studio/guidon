@@ -499,6 +499,10 @@ class CardPanel extends PanelContainer:
 	var normal_style: StyleBox
 	var hover_style: StyleBox
 
+	func _init() -> void:
+		# A card dropped on another card reaches the column underneath.
+		mouse_filter = Control.MOUSE_FILTER_PASS
+
 	func _notification(what: int) -> void:
 		if what == NOTIFICATION_MOUSE_ENTER and hover_style:
 			add_theme_stylebox_override("panel", hover_style)
