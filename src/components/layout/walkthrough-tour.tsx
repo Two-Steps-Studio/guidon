@@ -59,12 +59,13 @@ interface TourState {
   rect: Rect | null;
 }
 
-const STATE_KEY = "guidon.walkthrough.run.v2";
+/** Per account: a tour left open in this tab must not end the next account's first one. */
+const stateKey = (userId: string) => `guidon.walkthrough.run.v3:${userId}`;
 const START_EVENT = "guidon:walkthrough-start";
 
-function readState(): TourState | null {
+function readState(userId: string): TourState | null {
   try {
-    const raw = window.sessionStorage.getItem(STATE_KEY);
+    const raw = window.sessionStorage.getItem(stateKey(userId));
     const state = raw ? (JSON.parse(raw) as TourState) : null;
     const valid =
       state &&
@@ -76,10 +77,10 @@ function readState(): TourState | null {
   }
 }
 
-function writeState(state: TourState | null): void {
+function writeState(userId: string, state: TourState | null): void {
   try {
-    if (state) window.sessionStorage.setItem(STATE_KEY, JSON.stringify(state));
-    else window.sessionStorage.removeItem(STATE_KEY);
+    if (state) window.sessionStorage.setItem(stateKey(userId), JSON.stringify(state));
+    else window.sessionStorage.removeItem(stateKey(userId));
   } catch {
     // Blocked storage: the tour still runs, it just restarts after a page change.
   }
@@ -87,7 +88,6 @@ function writeState(state: TourState | null): void {
 
 /** Starts the tour on the page the person is on, from any page. */
 export function startWalkthrough(): void {
-  writeState(FIRST_STEP);
   window.dispatchEvent(new Event(START_EVENT));
 }
 
@@ -168,7 +168,7 @@ function visibleElement(selector: string): HTMLElement | null {
 }
 
 interface SpotlightTourProps {
-  userId: string | null;
+  userId: string;
   initial: TourState;
   onClose: () => void;
 }
@@ -202,14 +202,14 @@ function SpotlightTour({ userId, initial, onClose }: SpotlightTourProps) {
   const onPage = path === null || path === pathname;
 
   const finish = useCallback(() => {
-    if (userId) markWalkthroughSeen(userId);
-    writeState(null);
+    markWalkthroughSeen(userId);
+    writeState(userId, null);
     onClose();
   }, [userId, onClose]);
 
   useEffect(() => {
-    writeState({ start, index, projectId, rect: view.rect });
-  }, [start, index, projectId, view.rect]);
+    writeState(userId, { start, index, projectId, rect: view.rect });
+  }, [userId, start, index, projectId, view.rect]);
 
   // Off the step's page: open it when the tour moved on, otherwise the person
   // went somewhere themselves, and the tour steps aside instead of pulling them back.
@@ -418,7 +418,7 @@ export function WalkthroughAutoOpen({ userId }: { userId: string | null }) {
   const [run, setRun] = useState<{ id: number; state: TourState } | null | undefined>(undefined);
 
   useEffect(() => {
-    const onStart = () => setRun((current) => ({ id: (current?.id ?? 0) + 1, state: readState() ?? FIRST_STEP }));
+    const onStart = () => setRun((current) => ({ id: (current?.id ?? 0) + 1, state: FIRST_STEP }));
     window.addEventListener(START_EVENT, onStart);
     return () => window.removeEventListener(START_EVENT, onStart);
   }, []);
@@ -434,7 +434,7 @@ const FIRST_STEP: TourState = { start: null, index: 0, projectId: null, rect: nu
 const noSubscribe = () => () => {};
 
 function initialRun(userId: string, pathname: string): { id: number; state: TourState } | null {
-  const saved = readState();
+  const saved = readState(userId);
   if (saved) return { id: 0, state: saved };
   // The first tour opens by itself only on a page of the route, and starts
   // there: it never moves a new account off the page it landed on.
