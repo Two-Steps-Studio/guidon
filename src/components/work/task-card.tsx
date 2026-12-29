@@ -372,7 +372,6 @@ function TaskCardComponent({
         // suppresses iOS's long-press callout over the cover image, which
         // would otherwise pop up alongside the drag.
         draggable && "cursor-grab touch-manipulation [-webkit-touch-callout:none] active:cursor-grabbing",
-        done && "opacity-70 hover:opacity-100",
         celebrate && "done-flash",
         isDragging && "opacity-40",
         selected && "border-primary bg-primary/5 ring-2 ring-primary/60 hover:border-primary"
@@ -392,7 +391,7 @@ function TaskCardComponent({
             decoding="async"
             width={260}
             height={112}
-            className="h-28 w-full object-cover"
+            className={cn("h-28 w-full object-cover", done && "opacity-60")}
           />
         </div>
       )}

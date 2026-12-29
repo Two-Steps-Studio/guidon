@@ -141,7 +141,8 @@ export function MyTasksList({
                     className={cn("h-2 w-2 shrink-0 rounded-full", dot.className)}
                     style={dot.style}
                   />
-                  <div className="min-w-0 flex-1">
+                  {/* The title gets the whole first line on a phone; the date and status go under it. */}
+                  <div className="min-w-0 grow basis-[calc(100%-1.25rem)] sm:basis-0">
                     <Link
                       href={`/projects/${task.project_id}/work?openTask=${task.id}`}
                       className={cn(
@@ -162,7 +163,7 @@ export function MyTasksList({
                     </span>
                   </div>
                   {task.due_date && (
-                    <span className={cn("shrink-0 text-xs tabular-nums", DUE_STATE_CLASSES[due])}>
+                    <span className={cn("shrink-0 text-xs tabular-nums max-sm:ml-5", DUE_STATE_CLASSES[due])}>
                       {formatDueDate(task.due_date, locale)}
                     </span>
                   )}
@@ -171,7 +172,7 @@ export function MyTasksList({
                     value={status}
                     options={options}
                     onValueChange={(value) => setStatus(task, value as TaskStatus)}
-                    className="h-8 w-36 shrink-0 text-xs"
+                    className="h-8 w-36 shrink-0 text-xs max-sm:ml-auto"
                   />
                 </li>
               );

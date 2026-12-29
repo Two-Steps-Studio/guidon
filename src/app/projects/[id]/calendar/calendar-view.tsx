@@ -32,7 +32,7 @@ export interface CalendarPhase {
 
 const PHASE_BAR_CLASSES: Record<PhaseStatus, string> = {
   planned: "bg-info/15 text-info hover:bg-info/25",
-  in_progress: "bg-warning/20 text-warning hover:bg-warning/30",
+  in_progress: "bg-warning/15 text-warning hover:bg-warning/25",
   completed: "bg-success/15 text-success hover:bg-success/25",
   blocked: "bg-danger/15 text-danger hover:bg-danger/25",
 };

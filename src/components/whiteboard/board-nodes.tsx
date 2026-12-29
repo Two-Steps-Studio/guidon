@@ -29,6 +29,9 @@ export interface NoteData {
   onItems?: (id: string, items: ChecklistItem[]) => void;
 }
 
+/** Ref for a node with buttons inside: React Flow gives focusable nodes role="button", which hides those from screen readers. */
+export const asGroup = (el: HTMLDivElement | null) => el?.closest(".react-flow__node")?.setAttribute("role", "group");
+
 /** A marker colour that stays readable on the dark board: mixed towards white in dark mode. */
 export const penStyle = (color: string | undefined) => ({ "--pen": color ?? PEN_COLORS[0] }) as React.CSSProperties;
 export const PEN_TEXT = "text-[var(--pen)] dark:text-[color-mix(in_oklab,var(--pen)_30%,white)]";
@@ -185,7 +188,7 @@ export const ChecklistNode = ({ id, data }: { id: string; data: NoteData }) => {
   };
 
   return (
-    <div className={`${hand.className} ${PEN_TEXT} w-[22rem] px-2`} style={penStyle(data.color)}>
+    <div ref={asGroup} className={`${hand.className} ${PEN_TEXT} w-[22rem] px-2`} style={penStyle(data.color)}>
       <Handles editable={data.editable} quiet />
       <Editable
         text={data.content ?? ""}

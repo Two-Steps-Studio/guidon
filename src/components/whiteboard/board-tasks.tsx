@@ -7,7 +7,7 @@ import type { Node } from "reactflow";
 import type { getTasksForBoardAction } from "@/app/projects/[id]/whiteboard/actions";
 import type { ElementInput, WhiteboardElement } from "@/lib/data/whiteboard";
 import { layoutTasks } from "@/lib/work/board-task-layout-core";
-import { hand, Handles, PEN_COLORS, PEN_TEXT, penStyle } from "./board-nodes";
+import { asGroup, hand, Handles, PEN_COLORS, PEN_TEXT, penStyle } from "./board-nodes";
 
 type BoardTasks = Awaited<ReturnType<typeof getTasksForBoardAction>>;
 type BoardTask = BoardTasks["tasks"][number];
@@ -36,7 +36,7 @@ export const TaskNode = ({ data }: { data: TaskData }) => {
   const router = useRouter();
   const locale = useLocale();
   return (
-    <div className={`${hand.className} relative w-80`}>
+    <div ref={asGroup} className={`${hand.className} relative w-80`}>
       <Handles editable={data.editable} quiet />
       <TaskAgents taskId={data.id} large />
       <button

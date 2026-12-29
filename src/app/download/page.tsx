@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Download } from "lucide-react";
+import { ProductShot } from "@/components/landing/product-shot";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { GITHUB_REPO_URL } from "@/lib/project-links";
 import { publicOpenGraph } from "@/lib/public-open-graph";
@@ -65,6 +66,7 @@ export default async function DownloadPage() {
               <a href={release.notesUrl} className="text-primary underline underline-offset-4">{t("notes")}</a>
             </p>
           )}
+          <Link href="/start" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">{t("useWeb")}</Link>
         </section>
 
         {release ? (
@@ -107,9 +109,10 @@ export default async function DownloadPage() {
           <section className="rounded-xl border border-border bg-card p-6" aria-live="polite">
             <h2 className="text-xl font-semibold">{t("comingTitle")}</h2>
             <p className="mt-2 text-muted-foreground">{t("comingBody")}</p>
-            <Link href="/start" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">{t("useWeb")}</Link>
           </section>
         )}
+
+        <ProductShot name="dashboard" alt={t("shotAlt")} className="mt-14" />
 
         <section className="mt-14" aria-labelledby="desktop-features">
           <h2 id="desktop-features" className="text-2xl font-semibold">{t("featuresTitle")}</h2>

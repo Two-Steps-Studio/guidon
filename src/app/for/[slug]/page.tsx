@@ -24,5 +24,5 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function UseCasePage({ params }: { params: Promise<{ slug: string }> }) {
   const c = findUseCase((await params).slug);
   if (!c) notFound();
-  return <MarkdownPage markdown={c.markdown} />;
+  return <MarkdownPage markdown={c.markdown} shot={c.shot} />;
 }

@@ -38,8 +38,8 @@ interface WhiteboardToolbarProps {
  * Pasek narzędzi tablicy - elementy tworzy kanwa na środku widoku (toolbar
  * tylko prosi), a podwójny klik na tle tworzy karteczkę pod kursorem,
  * także w trybie przewijania czy zaznaczania. Na telefonie same ikony
- * (podpisy dla czytników ekranu) z polami dotyku 44px, żeby pasek nie
- * zasłaniał płótna.
+ * (podpisy dla czytników ekranu) z polami dotyku 44px, w jednym
+ * przewijanym rzędzie, żeby pasek nie zasłaniał płótna.
  */
 export function WhiteboardToolbar({
   canEdit,
@@ -65,7 +65,7 @@ export function WhiteboardToolbar({
   return (
     <div
       data-tour-toolbar
-      className="absolute inset-x-0 bottom-6 z-50 mx-auto max-sm:bottom-24 flex w-fit max-w-[95%] flex-wrap items-center justify-center gap-2 rounded-full border border-border bg-background/80 p-2 shadow-lg backdrop-blur-md"
+      className="absolute inset-x-0 bottom-6 z-50 mx-auto max-sm:bottom-20 flex w-fit max-w-[95%] items-center gap-2 max-sm:overflow-x-auto max-sm:*:shrink-0 sm:flex-wrap sm:justify-center rounded-full border border-border bg-background/80 p-2 shadow-lg backdrop-blur-md"
     >
       {canEdit && (
         <>

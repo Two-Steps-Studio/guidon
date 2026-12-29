@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { BILLING_INTERVALS, type BillingInterval } from "@/lib/billing/billing-core";
-import { publicPlanPrice, type PublicPlanPrice } from "@/lib/billing/public-pricing";
+import { publicPlanPrice, yearlyFreeMonths, type PublicPlanPrice } from "@/lib/billing/public-pricing";
 import { RevealGroup } from "@/components/landing/reveal-group";
 import { Check } from "lucide-react";
 import { SELF_HOSTING_DOCS_URL } from "@/lib/project-links";
@@ -49,7 +49,7 @@ function formatBytes(bytes: number | null, t: PricingTranslator): string {
 function formatPrice({ cents, currency }: { cents: number | null | undefined; currency: Currency }, t: PricingTranslator): string {
   if (cents === undefined) return t("unavailable");
   if (cents === null) return t("contactUs");
-  if (cents === 0) return t("free");
+  if (cents === 0) return "€0";
   const amount = (cents / 100).toFixed(2);
   return currency === "EUR" ? `€${amount}` : `${amount} zł`;
 }
@@ -87,6 +87,9 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
   const [interval, setInterval] = useState<BillingInterval>("month");
   // Paid plans are listed once they have a Stripe price (offeredPlans, page.tsx); until then Free only, no periods to pick.
   const paidShown = plans.some((plan) => plan.price_cents !== 0);
+  // Only promised above the cards when every paid plan gives at least that much.
+  const paidPlans = plans.filter((plan) => plan.price_cents);
+  const freeMonths = paidPlans.length ? Math.min(...paidPlans.map((plan) => yearlyFreeMonths(plan, prices))) : 0;
   const periods = () => <div role="group" aria-label={t("intervalLabel")} className="inline-flex max-w-full flex-wrap justify-center gap-1 rounded-xl border border-border bg-background p-1">
     {BILLING_INTERVALS.map(option => <button key={option} type="button" aria-pressed={interval === option}
       onClick={() => setInterval(option)}
@@ -105,6 +108,7 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
             <>
               {!checkoutAvailable && <p className="text-sm text-text-secondary" role="note">{t("paidSoon")}</p>}
               <div>{periods()}</div>
+              {freeMonths > 0 && <p className="text-sm font-medium text-primary">{t("yearlySaving", { count: freeMonths })}</p>}
               <p className="text-xs text-text-muted">{t("actualPrices")}</p>
             </>
           ) : (
@@ -114,16 +118,16 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
 
         <RevealGroup className={paidShown ? styles.pricingGrid : `${styles.pricingGrid} ${styles.pricingGridNarrow}`}>
           {plans.map((plan) => {
-            const isPopular = plan.id === "pro";
+            const isRecommended = plan.id === "pro";
             // The Stripe sync and organization checkout use the EUR catalogue.
             const price = publicPlanPrice(plan, prices, interval, "EUR");
             return (
               <Card
                 key={plan.id}
-                className={`${styles.priceCard} relative flex flex-col ${isPopular ? "border-primary" : "border-border"}`}
+                className={`${styles.priceCard} relative flex flex-col ${isRecommended ? "border-primary" : "border-border"}`}
               >
-                {isPopular && (
-                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">{t("mostPopular")}</Badge>
+                {isRecommended && (
+                  <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">{t("recommended")}</Badge>
                 )}
                 <CardHeader>
                   <CardTitle as="h3">{paidShown ? plan.name : t("cloudName")}</CardTitle>
@@ -143,7 +147,7 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
                       </li>
                     ))}
                   </ul>
-                  <Button className="mt-6 w-full" variant={isPopular ? "default" : "outline"} asChild>
+                  <Button className="mt-6 w-full" variant={isRecommended ? "default" : "outline"} asChild>
                     {/* landing.pricing.getStarted is a separate key from the
                         hero CTA (landing.getStarted in page.tsx) - they read
                         identically in English today, but are independently
@@ -169,8 +173,8 @@ export function PricingSection({ plans, prices = [], checkoutAvailable = true }:
             );
           })}
           <Card className={`${styles.priceCard} relative flex flex-col ${paidShown ? "border-border" : "border-primary"}`}>
-            {/* Next to paid plans "Most popular" is the one badge; alone, self-hosted is the recommendation. */}
-            {!paidShown && <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">{t("selfHostedBadge")}</Badge>}
+            {/* One recommendation at a time: Pro next to paid plans, self-hosted when there are none. */}
+            {!paidShown && <Badge className="absolute -top-3 left-1/2 -translate-x-1/2">{t("recommended")}</Badge>}
             <CardHeader>
               <CardTitle as="h3">{t("selfHostedName")}</CardTitle>
               <div data-price className="font-semibold">{t("free")}</div>

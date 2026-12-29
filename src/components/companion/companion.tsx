@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
@@ -77,7 +77,7 @@ export function Companion() {
   const tChat = useTranslations("aiChat");
   const openChat = useAiChatOpener();
   const pathname = usePathname() ?? "/";
-  const { state, isMobile } = useSidebar();
+  const { state } = useSidebar();
   const key = tipKeyFor(pathname);
   const tips = t.raw(`tips.${key}`) as string[];
 
@@ -163,11 +163,12 @@ export function Companion() {
     </Button>
   );
   // Beside the sidebar, never on top of it; smaller on short screens, where it would cover the bottom of a board column.
-  const left = isMobile ? "1rem" : state === "collapsed" ? "calc(var(--sidebar-width-icon) + 1rem)" : "calc(var(--sidebar-width) + 1rem)";
+  const left = state === "collapsed" ? "calc(var(--sidebar-width-icon) + 1rem)" : "calc(var(--sidebar-width) + 1rem)";
 
   return (
     <>
-      <div className="fixed z-40 flex flex-col items-start gap-2" style={{ left, bottom: "max(1rem, env(safe-area-inset-bottom))" }}>
+      {/* The phone position is CSS, not isMobile: before hydration that is false and Gido would sit on the right-hand buttons. */}
+      <div className="fixed left-4 z-40 flex flex-col items-start gap-2 md:left-(--gido-left)" style={{ "--gido-left": left, bottom: "max(1rem, env(safe-area-inset-bottom))" } as CSSProperties}>
         {open && (
           <div
             ref={bubbleRef}
