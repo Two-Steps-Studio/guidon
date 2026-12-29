@@ -54,7 +54,7 @@ export default async function DownloadPage() {
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-6 pb-20">
-        <section className="py-14 sm:py-20" aria-labelledby="download-heading">
+        <section className="py-8 sm:py-10" aria-labelledby="download-heading">
           <p className="mb-4 text-xs font-medium uppercase tracking-widest text-muted-foreground">Guidon Desktop</p>
           <h1 id="download-heading" className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">{t("heading")}</h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{t("lead")}</p>
@@ -66,7 +66,6 @@ export default async function DownloadPage() {
               <a href={release.notesUrl} className="text-primary underline underline-offset-4">{t("notes")}</a>
             </p>
           )}
-          <Link href="/start" className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">{t("useWeb")}</Link>
         </section>
 
         {release ? (
@@ -112,7 +111,9 @@ export default async function DownloadPage() {
           </section>
         )}
 
-        <ProductShot name="dashboard" alt={t("shotAlt")} className="mt-14" />
+        <Link href="/start" className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4">{t("useWeb")}</Link>
+
+        <ProductShot name="dashboard" alt={t("shotAlt")} className="mt-8" />
 
         <section className="mt-14" aria-labelledby="desktop-features">
           <h2 id="desktop-features" className="text-2xl font-semibold">{t("featuresTitle")}</h2>
