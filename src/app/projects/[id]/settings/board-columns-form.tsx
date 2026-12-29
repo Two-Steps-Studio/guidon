@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { AlertCircle, ArrowDown, ArrowUp, Check, Columns3, Eye, EyeOff, Flag, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import {
@@ -175,22 +176,12 @@ function ListEditor({
               </div>
 
               {/* Colour: a built-in keeps its theme colour until one is picked. */}
-              <label
-                className={cn(
-                  "relative h-6 w-6 shrink-0 cursor-pointer overflow-hidden rounded-full border border-border",
-                  !row.color && row.defaultDotClass
-                )}
-                style={row.color ? { backgroundColor: row.color } : undefined}
-                title={t("workflowColor")}
-              >
-                <input
-                  type="color"
-                  value={row.color ?? "#64748b"}
-                  onChange={(event) => update(index, { color: event.target.value })}
-                  className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
-                  aria-label={t("workflowColor")}
-                />
-              </label>
+              <ColorPicker
+                value={row.color}
+                onChange={(color) => update(index, { color })}
+                label={t("workflowColor")}
+                className={cn("size-6 rounded-full", !row.color && row.defaultDotClass)}
+              />
               {row.builtin && row.color && (
                 <button
                   type="button"

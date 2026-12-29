@@ -10,8 +10,13 @@ import {
   ArrowRight,
   Boxes,
   Check,
+  CodeXml,
   Gamepad2,
   Globe,
+  House,
+  LifeBuoy,
+  Megaphone,
+  Palette,
   Smartphone,
   Users,
   User,
@@ -45,6 +50,15 @@ const TYPE_ICONS: Record<ProjectType, LucideIcon> = {
   api: Webhook,
   tool: Wrench,
   other: Boxes,
+};
+
+const TEMPLATE_ICONS: Record<ProjectTemplate, LucideIcon> = {
+  gamedev: Gamepad2,
+  software: CodeXml,
+  design: Palette,
+  marketing: Megaphone,
+  support: LifeBuoy,
+  personal: House,
 };
 
 const TEAM_ICONS: Record<OnboardingTeamSize, LucideIcon> = { solo: User, small: Users, studio: Building2 };
@@ -204,12 +218,18 @@ export function StartWizard({ signedIn }: { signedIn: boolean }) {
           <section className="space-y-5">
             <Heading title={t("workflowTitle")} description={t("workflowDescription")} />
             <div className="grid gap-3 sm:grid-cols-2">
-              {TEMPLATES.map((value) => (
-                <ChoiceCard key={value} selected={template === value} onClick={() => setTemplate(value)} align="start">
-                  <span className="font-medium">{tSettings(`labelStarter.${value}.title`)}</span>
-                  <span className="text-xs text-muted-foreground">{t(`templateHint.${value}`)}</span>
-                </ChoiceCard>
-              ))}
+              {TEMPLATES.map((value) => {
+                const Icon = TEMPLATE_ICONS[value];
+                return (
+                  <ChoiceCard key={value} selected={template === value} onClick={() => setTemplate(value)} align="start">
+                    <span className="flex items-center gap-2 font-medium">
+                      <Icon className="h-5 w-5 shrink-0" aria-hidden />
+                      {tSettings(`labelStarter.${value}.title`)}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{t(`templateHint.${value}`)}</span>
+                  </ChoiceCard>
+                );
+              })}
             </div>
           </section>
         )}

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { ColorPicker } from "@/components/ui/color-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -185,16 +186,9 @@ export function SettingsForm({
             <p className="mt-1 text-xs text-muted-foreground">{t("aiEnabledHelp")}</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="color">{t("colorLabel")}</Label>
+            <Label htmlFor="colorHex">{t("colorLabel")}</Label>
             <div className="flex items-center gap-3">
-              <input
-                id="color"
-                name="color"
-                type="color"
-                value={color}
-                onChange={(e) => setColor(e.target.value)}
-                className="h-10 w-16 rounded cursor-pointer border border-border"
-              />
+              <ColorPicker value={color} onChange={setColor} label={t("colorLabel")} className="size-9" />
               <Input
                 id="colorHex"
                 {...fieldProps("colorHex")}

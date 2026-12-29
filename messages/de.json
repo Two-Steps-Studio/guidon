@@ -321,14 +321,16 @@
     "activityTitle": "Letzte Aktivität",
     "activityEmpty": "In deinen Projekten ist noch nichts passiert.",
     "progress": "{done} von {total} Aufgaben erledigt",
-    "startReview": "Überblick starten"
+    "startReview": "Überblick starten",
+    "firstStepsTitle": "Fang mit einer Aufgabe an",
+    "firstStepsDesc": "Schreib auf, was zuerst erledigt werden muss. Hier erscheinen dann deine Aufgaben, Termine und Fortschritte.",
+    "firstStepsOpen": "{name} öffnen"
   },
   "landing": {
     "metaTitle": "Guidon | Projektmanagement für kleine Teams und Spielestudios",
     "metaDescription": "Aufgabenboard, Roadmap und Entscheidungslog für kleine Teams und Spielestudios, mit dem Warum hinter jeder Aufgabe. Engine-Plugins für Spieleentwickler, KI optional. Kostenlos starten.",
     "design": {
       "navStart": "Loslegen",
-      "taskDetails": "Aufgabendetails",
       "skip": "Zum Inhalt",
       "navLabel": "Hauptnavigation",
       "navProduct": "Produkt",
@@ -998,7 +1000,6 @@
     "clearFilters": "Filter zurücksetzen",
     "readOnlyAccess": "Du hast Zugriff als <b>{role}</b> - das Board ist schreibgeschützt.",
     "noTasksTitle": "Noch keine Aufgaben",
-    "noTasksDescCanEdit": "Füge die erste Aufgabe hinzu. Den Rest kannst du übernehmen oder einem Agenten geben.",
     "starterFailed": "Die Startaufgaben konnten nicht hinzugefügt werden. Versuche es erneut.",
     "noTasksDescReadOnly": "Für dieses Projekt wurde noch nichts geplant.",
     "progressDone": "{done}/{total} erledigt ({percent}%)",
@@ -2637,7 +2638,11 @@
     "starterTask_improve_title": "Agent: mach eine kleine, sichere Verbesserung",
     "starterTask_improve_description": "Wähle eine kleine Verbesserung, die in ein paar Minuten fertig ist (ein Tippfehler, ein fehlender README-Abschnitt, eine unklare Fehlermeldung). Setze sie in einem neuen Branch um, halte sie mit record_attempt samt geänderten Dateien fest, fasse sie mit comment_on_task zusammen und verschiebe diese Aufgabe nach Review.",
     "starterRule": "Agenten verschieben fertige Aufgaben nach Review, nie direkt nach Done - ein Mensch prüft die Arbeit zuerst.",
-    "skipSetup": "Überspringen - später einrichten"
+    "skipSetup": "Überspringen - später einrichten",
+    "firstTaskHint": "Was muss zuerst erledigt werden? Tippe es ein und drücke Enter.",
+    "firstTaskPlaceholder": "z. B. Erstes Level fertigstellen",
+    "firstTaskAdd": "Hinzufügen",
+    "otherWays": "Oder starte anders"
   },
   "oauth": {
     "title": "{app} mit Guidon verbinden",
@@ -2954,7 +2959,9 @@
     "invalid": "Dieser Einladungslink ist ungültig. Vielleicht wurde er zurückgezogen - bitte um einen neuen.",
     "expired": "Diese Einladung ist abgelaufen. Bitte um eine neue.",
     "used": "Diese Einladung wurde bereits verwendet.",
-    "toDashboard": "Zum Dashboard"
+    "toDashboard": "Zum Dashboard",
+    "signUp": "Kostenloses Konto erstellen und beitreten",
+    "signIn": "Ich habe schon ein Konto"
   },
   "moduleRegistry": {
     "publishTitle": "Veröffentlichen",
@@ -3357,15 +3364,16 @@
       "signup": "Hallo, ich bin Gido. Erstelle ein Konto und ich führe dich durch dein erstes Projekt.",
       "forgotPassword": "Passiert jedem. Gib deine E-Mail ein und ich schicke dir einen Link für ein neues Passwort.",
       "resetPassword": "Fast geschafft. Wähle ein neues Passwort, das du dir merken kannst.",
+      "finishing": "Ich richte dein Projekt ein... einen Moment.",
+      "finishFailed": "Etwas ist schiefgelaufen. Geh zurück und versuch es noch einmal - deine Antworten sind gespeichert.",
+      "invited": "Dein Team in {name} wartet schon! Nutze die E-Mail-Adresse, an die die Einladung ging.",
       "steps": {
         "name": "Hallo, ich bin Gido! Lass uns dein erstes Projekt einrichten. Fang mit einem Namen an - du kannst ihn später ändern.",
         "type": "Was baust du? Ich wähle das passende Board und die Labels dafür.",
         "workflow": "Wähle, wie dein Team arbeitet. Ich lege die Spalten passend an.",
         "team": "Arbeitest du allein oder im Team? Ich zeige dir die passenden nächsten Schritte.",
         "account": "Letzter Schritt: Erstelle dein Konto und dein Projekt wartet auf dich."
-      },
-      "finishing": "Ich richte dein Projekt ein... einen Moment.",
-      "finishFailed": "Etwas ist schiefgelaufen. Geh zurück und versuch es noch einmal - deine Antworten sind gespeichert."
+      }
     }
   },
   "downloadPage": {
@@ -3386,9 +3394,9 @@
       "linux": "64-Bit, die meisten Distributionen"
     },
     "kind": {
-      "windowsSetup": "Für Windows herunterladen",
-      "windowsMsi": "MSI-Installer (für IT-Verteilung)",
-      "appImage": "AppImage herunterladen",
+      "windowsSetup": "Windows-Installer (.exe)",
+      "windowsMsi": "MSI-Paket, für die IT (.msi)",
+      "appImage": "AppImage",
       "deb": "Debian / Ubuntu (.deb)",
       "rpm": "Fedora / openSUSE (.rpm)"
     },
@@ -3610,5 +3618,13 @@
       "chatgpt_sign_in": "ChatGPT hat diesen Computer abgemeldet. Melde dich im Kontomenü unter „Deine eigene KI“ neu an.",
       "chatgpt_not_eligible": "Dieses ChatGPT-Konto kann seinen Tarif nicht in anderen Apps nutzen."
     }
+  },
+  "colorPicker": {
+    "ready": "Fertige Farben",
+    "pick": "{color} wählen",
+    "hue": "Farbton",
+    "saturation": "Sättigung",
+    "lightness": "Helligkeit",
+    "hex": "Farbcode"
   }
 }

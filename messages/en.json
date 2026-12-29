@@ -321,14 +321,16 @@
     "activityTitle": "Recent activity",
     "activityEmpty": "Nothing has happened in your projects yet.",
     "progress": "{done} of {total} tasks done",
-    "startReview": "Start the review"
+    "startReview": "Start the review",
+    "firstStepsTitle": "Start with one task",
+    "firstStepsDesc": "Write down what needs doing first. Your day, deadlines and progress will show up here.",
+    "firstStepsOpen": "Open {name}"
   },
   "landing": {
     "metaTitle": "Guidon | Project management for small teams and game studios",
     "metaDescription": "Task board, roadmap and decision log for small teams and game studios, with the why behind every task. Engine plugins for game devs, optional AI. Free to start.",
     "design": {
       "navStart": "Start free",
-      "taskDetails": "Task details",
       "skip": "Skip to content",
       "navLabel": "Main navigation",
       "navProduct": "Product",
@@ -1009,7 +1011,6 @@
     "clearFilters": "Clear filters",
     "readOnlyAccess": "You have <b>{role}</b> access - the board is read-only.",
     "noTasksTitle": "No tasks yet",
-    "noTasksDescCanEdit": "Add your first task. You can bring the rest over, or let an agent pick things up.",
     "starterFailed": "Could not add the starter tasks. Try again.",
     "noTasksDescReadOnly": "Nothing has been planned for this project yet.",
     "progressDone": "{done}/{total} done ({percent}%)",
@@ -2648,7 +2649,11 @@
     "starterTask_improve_title": "Agent: make one small, safe improvement",
     "starterTask_improve_description": "Pick one small improvement you can finish in a few minutes (a typo, a missing README section, an unclear error message). Do it on a new branch, record_attempt with the files you changed, summarize it with comment_on_task and move this task to Review.",
     "starterRule": "Agents move finished tasks to Review, never straight to Done - a person checks the work first.",
-    "skipSetup": "Skip - set up later"
+    "skipSetup": "Skip - set up later",
+    "firstTaskHint": "What needs doing first? Type it and press Enter.",
+    "firstTaskPlaceholder": "e.g. Finish the first level",
+    "firstTaskAdd": "Add",
+    "otherWays": "Or start another way"
   },
   "oauth": {
     "title": "Connect {app} to Guidon",
@@ -2965,7 +2970,9 @@
     "invalid": "This invitation link is not valid. It may have been cancelled - ask the person who invited you for a new one.",
     "expired": "This invitation has expired. Ask the person who invited you for a new one.",
     "used": "This invitation has already been used.",
-    "toDashboard": "Go to dashboard"
+    "toDashboard": "Go to dashboard",
+    "signUp": "Create a free account and join",
+    "signIn": "I already have an account"
   },
   "moduleRegistry": {
     "publishTitle": "Publish",
@@ -3402,15 +3409,16 @@
       "signup": "Hi, I'm Gido. Create an account and I'll walk you through your first project.",
       "forgotPassword": "Happens to everyone. Enter your email and I'll send you a link to set a new password.",
       "resetPassword": "Almost there. Choose a new password you'll remember.",
+      "finishing": "Setting up your project... one moment.",
+      "finishFailed": "Something went wrong. Go back and try again - your answers are saved.",
+      "invited": "Your team in {name} is waiting! Use the email the invitation was sent to.",
       "steps": {
         "name": "Hi, I'm Gido! Let's set up your first project. Start with a name - you can change it later.",
         "type": "What are you making? I'll pick the right board and labels for it.",
         "workflow": "Pick how your team works. I'll lay out the columns to match.",
         "team": "Working alone or with others? I'll show you the next steps that fit.",
         "account": "Last step: create your account and your project will be waiting for you."
-      },
-      "finishing": "Setting up your project... one moment.",
-      "finishFailed": "Something went wrong. Go back and try again - your answers are saved."
+      }
     }
   },
   "downloadPage": {
@@ -3431,9 +3439,9 @@
       "linux": "64-bit, most distributions"
     },
     "kind": {
-      "windowsSetup": "Download for Windows",
-      "windowsMsi": "MSI installer (for IT deployment)",
-      "appImage": "Download AppImage",
+      "windowsSetup": "Windows installer (.exe)",
+      "windowsMsi": "MSI package, for IT (.msi)",
+      "appImage": "AppImage",
       "deb": "Debian / Ubuntu (.deb)",
       "rpm": "Fedora / openSUSE (.rpm)"
     },
@@ -3655,5 +3663,13 @@
       "chatgpt_sign_in": "ChatGPT signed this computer out. Sign in again from your account menu, under Your own AI.",
       "chatgpt_not_eligible": "This ChatGPT account can't use its plan in other apps."
     }
+  },
+  "colorPicker": {
+    "ready": "Ready colours",
+    "pick": "Pick {color}",
+    "hue": "Hue",
+    "saturation": "Saturation",
+    "lightness": "Lightness",
+    "hex": "Colour code"
   }
 }

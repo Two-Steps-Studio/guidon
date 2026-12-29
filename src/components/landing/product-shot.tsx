@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import dashboardLight from "../../../public/landing/hero-dashboard-light.webp";
-import dashboardDark from "../../../public/landing/hero-dashboard-dark.webp";
+import dashboardLight from "../../../public/landing/window-dashboard-light.webp";
+import dashboardDark from "../../../public/landing/window-dashboard-dark.webp";
 import gameReportsLight from "../../../public/landing/gameReports-light.webp";
 import gameReportsDark from "../../../public/landing/gameReports-dark.webp";
 

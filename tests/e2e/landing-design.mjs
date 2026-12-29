@@ -80,7 +80,7 @@ export async function landingDesignCoverage({page,origin,browserName,artifacts})
     assert.equal(await page.locator('#landing-main').evaluate(node=>node===document.activeElement),true);
     const screen=page.locator('[data-product-screen]');
     await screen.getByRole('button').nth(1).click();
-    await page.waitForFunction(()=>document.querySelector('[data-product-screen] img').getAttribute('src').includes('taskBoard-light'));
+    await page.waitForFunction(()=>document.querySelector('[data-product-screen] img').getAttribute('src').includes('window-whiteboard-light'));
     assert.equal(await screen.getByRole('button').nth(1).getAttribute('aria-pressed'),'true');
     await screen.getByRole('button').nth(2).focus();await page.keyboard.press('Enter');
     assert.equal(await screen.getByRole('button').nth(2).getAttribute('aria-pressed'),'true');
