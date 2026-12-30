@@ -365,3 +365,8 @@ Supabase the factor itself is Supabase Auth's; `require_second_factor()` runs
 before every Data API request (`pgrst.db_pre_request` on `authenticator`) and
 refuses a session whose person has two-step sign-in on but hasn't entered the
 code. `test:db` section 96.
+
+`132_restore_project_update_grants.sql`: grants `authenticated` UPDATE on every
+editable `projects` column again. Older migrations revoke first and grant a
+shorter list, so one of them run again by hand left settings that couldn't be
+saved. `test:db` section 97.

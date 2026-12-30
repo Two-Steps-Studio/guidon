@@ -4824,5 +4824,16 @@ section("96. Two-step sign-in (131)");
   check("API-key requests keep working", !(await refused({ sub: A })));
   await db.exec("DROP TABLE auth.mfa_factors; SELECT set_config('request.jwt.claims', '', false)");
 }
+section("97. Project settings stay saveable (132)");
+{
+  const migration = async (name) => forPglite(await readFile(path.join(DB_DIR, "migrations", name), "utf8"));
+  const canSave = async () => (await db.query("SELECT bool_and(has_column_privilege('authenticated', 'public.projects', c, 'UPDATE')) AS ok FROM unnest(ARRAY['name','done_cleanup_days','visibility','language','disabled_modules','custom_modules']) c")).rows[0].ok;
+  check("every editable project setting can be saved", await canSave());
+  await db.exec(await migration("055_project_modules.sql"));
+  check("an older migration run again takes some away", !(await canSave()));
+  await db.exec(await migration("132_restore_project_update_grants.sql"));
+  check("…and 132 gives them back", await canSave());
+  check("…without opening the rest", !(await db.query("SELECT has_column_privilege('authenticated', 'public.projects', 'organization_id', 'UPDATE') AS ok")).rows[0].ok);
+}
 console.log(`\n  ${pass} pass / ${fail} fail\n`);
 process.exit(fail ? 1 : 0);
