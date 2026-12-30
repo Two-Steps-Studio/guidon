@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomBytes, createHash } from "node:crypto";
+import { pick } from "../pick.mjs";
 
 /**
  * Module automations (migration 094) and the module API/MCP surface:
@@ -42,7 +43,7 @@ export async function moduleAutomationCoverage({ page, context, origin, fixture,
     for (const [title, severity] of [["Crash on save", "high"], ["Typo in footer", "low"]]) {
       await page.getByRole("button", { name: "Add record", exact: true }).click();
       await page.getByRole("textbox", { name: "Title", exact: true }).fill(title);
-      await page.getByRole("combobox", { name: "Severity", exact: true }).selectOption(severity);
+      await pick(page, page.getByLabel("Severity", { exact: true }), severity === "high" ? "High" : "Low");
       await page.getByRole("button", { name: "Save record", exact: true }).click();
       await page.getByRole("status").filter({ hasText: "Saved." }).waitFor().catch(() => {});
       await waitFor(async () => (await client.query("SELECT 1 FROM project_module_packages WHERE project_id=$1 AND module_id=$2 AND records::text LIKE $3", [owner.projectId, moduleId, `%${title}%`])).rowCount, `record ${title}`);

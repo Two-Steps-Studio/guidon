@@ -1,5 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { DatePicker, toDayValue } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
 import { STATUS_CONFIG } from "./phase-status-config";
@@ -70,10 +71,9 @@ export function PhaseFormFields({
         </div>
         <div className="space-y-2">
           <Label htmlFor={`${idPrefix}-completion`}>{t("completionLabel")}</Label>
-          <Input
+          <NumberInput
             id={`${idPrefix}-completion`}
             name="completion_percentage"
-            type="number"
             min="0"
             max="100"
             defaultValue={defaults?.completion_percentage ?? 0}

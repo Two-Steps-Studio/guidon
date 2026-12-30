@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, ChevronDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { FormValue } from "@/components/ui/form-value"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +25,8 @@ import {
  *   so `(event) => set(event.target.value)` callers don't change.
  * - With `name`, a hidden input carries the value, so plain <form> /
  *   FormData submissions keep working, and a form's reset() puts an
- *   uncontrolled one back to its defaultValue.
+ *   uncontrolled one back to its defaultValue. `required` refuses an empty
+ *   value on submit.
  * - Keyboard: the trigger is a button (Enter/Space/arrows open it), items
  *   support arrow keys and type-ahead (Radix).
  */
@@ -89,6 +91,8 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
     const current = controlled ? value : inner
     const selected = options.find((option) => option.value === current)
     const hiddenRef = React.useRef<HTMLInputElement>(null)
+    const trigger = React.useRef<HTMLButtonElement>(null)
+    React.useImperativeHandle(ref, () => trigger.current!)
 
     // form.reset() restores an uncontrolled select, like a native one.
     React.useEffect(() => {
@@ -112,7 +116,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
       <>
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger
-            ref={ref}
+            ref={trigger}
             type="button"
             disabled={disabled}
             aria-required={required || undefined}
@@ -123,6 +127,8 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
               className
             )}
             style={style}
+            // A <label> names the button without its text: say the choice too.
+            aria-description={props["aria-label"] ? undefined : selected?.label}
             {...props}
             aria-label={props["aria-label"] ? `${props["aria-label"]}: ${selected?.label ?? current}` : undefined}
           >
@@ -155,7 +161,7 @@ const Select = React.forwardRef<HTMLButtonElement, SelectProps>(
             })}
           </DropdownMenuContent>
         </DropdownMenu>
-        {name && <input ref={hiddenRef} type="hidden" name={name} value={current} />}
+        <FormValue ref={hiddenRef} name={name} value={current} required={required} disabled={disabled} control={trigger} />
       </>
     )
   }

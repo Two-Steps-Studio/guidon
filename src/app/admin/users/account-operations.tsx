@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { applyAdminAccountOperation } from "./actions";
+import { Select } from "@/components/ui/select";
 
 type Operation = "recovery" | "block" | "unblock";
 
@@ -41,13 +42,13 @@ export function AdminAccountOperations({ userId, canRecover, canBlock, canUnbloc
     <h3 className="font-semibold">{t("title")}</h3>
     <label className="grid gap-1 text-sm">
       {t("operation")}
-      <select value={operation} onChange={event => {
+      <Select value={operation} onChange={event => {
         setOperation(event.target.value as Operation);
         setConfirmation("");
         setStatus(undefined);
-      }} disabled={pending} className="h-9 rounded-md border border-input bg-background px-2">
+      }} disabled={pending}>
         {operations.map(item => <option key={item} value={item}>{t(item)}</option>)}
-      </select>
+      </Select>
     </label>
     <p className="text-sm text-muted-foreground">{t(operation === "recovery" ? "description" : "signinDescription")}</p>
     <label className="grid gap-1 text-sm">

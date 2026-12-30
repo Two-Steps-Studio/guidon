@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { pick } from "../pick.mjs";
 
 export async function adminRbacCoverage({ page, origin, fixture, client }) {
   const owner = fixture.users[0];
@@ -131,7 +132,7 @@ export async function adminRbacCoverage({ page, origin, fixture, client }) {
   await page.keyboard.press("Control+k");
   await page.getByRole("option", { name: "Search users" }).click();
   await page.waitForURL(url => url.pathname === "/admin/users");
-  await page.getByLabel("Search by").selectOption("email");
+  await pick(page, page.getByLabel("Search by"), "Email");
   await page.getByLabel("Search value").fill(target.email);
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await userTable.getByRole("row").nth(2).waitFor({ state: "detached" });
@@ -224,10 +225,12 @@ export async function adminRbacCoverage({ page, origin, fixture, client }) {
   await setRole("support");
   await page.goto(`${origin}/admin/users`);
   await page.locator("main table").waitFor();
-  assert.deepEqual(await page.getByLabel("Search by").locator("option").allTextContents(), ["User ID", "Account tag"]);
+  await page.getByLabel("Search by").click();
+  assert.deepEqual(await page.getByRole("menuitem").allTextContents(), ["User ID", "Account tag"]);
+  await page.keyboard.press("Escape");
   assert.equal(await page.getByRole("button", { name: "Reveal profile" }).count(), 0);
   await page.goto(`${origin}/admin/users/${target.id}`);
-  await page.getByLabel("Reason").selectOption("access");
+  await pick(page, page.getByLabel("Reason"), "Access troubleshooting");
   await page.getByRole("button", { name: "Start read-only preview" }).click();
   await page.waitForURL(url => url.pathname.includes("/diagnostics/"));
   const preview = page.url();

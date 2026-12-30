@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { updateOrganizationProjectLimit } from "./actions";
 import { ORG_PROJECT_LIMIT_UNLIMITED_SENTINEL } from "./constants";
 
@@ -68,8 +68,7 @@ export function ProjectLimitEditor({
           </Button>
         </div>
       ) : (
-        <Input
-          type="number"
+        <NumberInput
           aria-label={`${t("colProjectLimit")}: ${orgName}`}
           min={1}
           value={value}

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { prepareWallpaper, saveWallpaper, setWallpaperDim, useWallpaperDim, useWallpaperUrl } from "@/lib/wallpaper";
+import { Slider } from "@/components/ui/slider";
 
 /** Profile -> Wallpaper: pick, preview, dim or remove this device's background picture. */
 export function WallpaperPicker() {
@@ -43,11 +44,8 @@ export function WallpaperPicker() {
         {url && (
           <>
             <label className="flex items-center gap-2 text-sm">
-              <input
-                type="range"
-                min="0"
-                max="100"
-                value={dim}
+              <Slider
+                value={Number(dim)}
                 aria-label={t("wallpaperDimLabel")}
                 aria-valuetext={t("wallpaperDim", { percent: dim })}
                 onChange={(event) => setWallpaperDim(event.target.value)}

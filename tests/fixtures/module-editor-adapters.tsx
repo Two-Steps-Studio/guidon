@@ -4,6 +4,7 @@ import example from "../../examples/module-manifests/release-planning.json";
 import { compileModulePlan } from "../../src/lib/work/module-builder";
 
 export default function Link({ href, children, ...props }: { href: string; children: ReactNode }) { return <a href={href} {...props}>{children}</a>; }
+export function useLocale() { return "en"; }
 export function useRouter() { return { refresh() {} }; }
 export function useTranslations(namespace: string) {
   return (key: string, values: Record<string,unknown> = {}) => {

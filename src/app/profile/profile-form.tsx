@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { ImageCropInput } from "@/components/ui/image-crop-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertCircle, Check, Loader2 } from "lucide-react";
@@ -68,13 +69,7 @@ export function ProfileForm({ user }: { user: CurrentUser }) {
 
           <div className="space-y-2">
             <Label htmlFor="avatar">{t("avatarLabel")}</Label>
-            <Input
-              id="avatar"
-              name="avatar"
-              {...fieldProps("avatar")}
-              type="file"
-              accept="image/*"
-            />
+            <ImageCropInput id="avatar" name="avatar" currentImage={user.avatar_url} />
             {fieldError("avatar")}
             <p className="text-xs text-muted-foreground">
               {t("avatarHelp")}

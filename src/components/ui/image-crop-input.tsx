@@ -7,6 +7,7 @@ import { squareCrop } from "@/lib/image-crop";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Slider } from "@/components/ui/slider";
 
 const subscribeHydration = () => () => {};
 const clientHydrated = () => true;
@@ -121,14 +122,14 @@ export function ImageCropInput({
                 />
               </div>
               <label className="block space-y-1 text-sm">{t("zoom")}
-                <input aria-label={t("zoom")} type="range" min="1" max="3" step="0.01" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-full" />
+                <Slider aria-label={t("zoom")} min={1} max={3} step="0.01" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="w-full" />
               </label>
               <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1 text-sm">{t("horizontal")}
-                  <input aria-label={t("horizontal")} type="range" min="-100" max="100" value={x} onChange={(e) => setX(Number(e.target.value))} className="w-full" />
+                  <Slider aria-label={t("horizontal")} min={-100} max={100} value={x} onChange={(e) => setX(Number(e.target.value))} className="w-full" />
                 </label>
                 <label className="space-y-1 text-sm">{t("vertical")}
-                  <input aria-label={t("vertical")} type="range" min="-100" max="100" value={y} onChange={(e) => setY(Number(e.target.value))} className="w-full" />
+                  <Slider aria-label={t("vertical")} min={-100} max={100} value={y} onChange={(e) => setY(Number(e.target.value))} className="w-full" />
                 </label>
               </div>
               {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

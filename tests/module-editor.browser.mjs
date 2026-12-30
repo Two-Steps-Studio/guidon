@@ -6,6 +6,7 @@ import { readFile, readdir, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { pick } from "./pick.mjs";
 
 const require=createRequire(import.meta.url);
 const {webpack}=require("next/dist/compiled/webpack/webpack");
@@ -82,17 +83,17 @@ try{
   await page.getByRole("button",{name:"Move Milestone up",exact:true}).click();
   await page.getByRole("button",{name:"Add view",exact:true}).click();
   await page.getByRole("textbox",{name:"View name",exact:true}).last().fill("Milestones calendar");
-  await page.getByRole("combobox",{name:"View type",exact:true}).last().selectOption("calendar");
+  await pick(page,page.getByRole("button",{name:/^View type: /}).last(),"Calendar");
   await page.getByRole("button",{name:"Apply visual changes",exact:true}).click();
   await page.getByText("Draft saved",{exact:true}).waitFor();
   assert.equal(saved.state.present.plan.entities[0].fields[2].name,"Milestone");
   assert.equal(saved.state.present.plan.views.at(-1).type,"calendar");
   // A date field referenced by a calendar cannot silently become text.
-  await page.getByRole("combobox",{name:"Field type",exact:true}).first().selectOption("text");
+  await pick(page,page.getByRole("button",{name:/^Field type: /}).first(),"Text");
   await page.getByRole("button",{name:"Apply visual changes",exact:true}).click();
   await page.getByRole("alert").filter({hasText:"Check field types, references and required values."}).waitFor();
   assert.equal(saved.state.present.plan.entities[0].fields[0].type,"date");
-  await page.getByRole("combobox",{name:"Field type",exact:true}).first().selectOption("date");
+  await pick(page,page.getByRole("button",{name:/^Field type: /}).first(),"Date");
   await page.getByRole("button",{name:"Apply visual changes",exact:true}).click();
   await page.getByRole("checkbox",{name:"I approve this plan and its permissions to create a manifest."}).check();
   await page.getByRole("button",{name:"Create manifest",exact:true}).click();
@@ -107,8 +108,8 @@ try{
     assert.equal(await page.locator('[role="tabpanel"]:visible').count(),1);
     await page.getByRole("tab",{name:"Chat",exact:true}).press("ArrowRight");
     assert.equal(await page.getByRole("tab",{name:"Preview",exact:true}).getAttribute("aria-selected"),"true");
-    assert.ok(await page.getByLabel("View",{exact:true}).isVisible());
-    await page.getByLabel("View",{exact:true}).selectOption({label:"New release"});
+    assert.ok(await page.getByRole("button",{name:/^View: /}).isVisible());
+    await pick(page,page.getByRole("button",{name:/^View: /}),"New release");
     assert.equal(await page.locator('[role="tabpanel"]:visible input:not([type="hidden"])').count()>0,true);
     for(const input of await page.locator('[role="tabpanel"]:visible input').all())assert.ok(await input.isDisabled());
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

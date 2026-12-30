@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { pick } from "../pick.mjs";
 
 export async function projectModuleCoverage({ page, context, origin, fixture, client, browserName, artifacts }) {
   const owner = fixture.users[0];
@@ -28,7 +29,7 @@ export async function projectModuleCoverage({ page, context, origin, fixture, cl
     assert.equal(await sidebar.getByRole("link",{name:manifest.name,exact:true}).getAttribute("aria-current"),"page");
     await page.getByRole("button",{name:"Add record",exact:true}).click();
     await page.getByRole("textbox",{name:"Name",exact:true}).fill("Saved via dedicated page");
-    await page.getByRole("combobox",{name:"Status",exact:true}).selectOption("ready");
+    await pick(page,page.getByRole("button",{name:"Status",exact:true}),"Ready");
     await page.getByRole("button",{name:"Save record",exact:true}).click();
     await page.getByText("Saved via dedicated page",{exact:true}).waitFor();
     await page.reload(); await page.getByText("Saved via dedicated page",{exact:true}).waitFor();

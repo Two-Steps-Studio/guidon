@@ -15,6 +15,7 @@ import { AlertCircle, KeyRound, Trash2 } from "lucide-react";
 import { API_KEY_SCOPES } from "@/lib/api/scopes";
 import { createApiKey, revokeApiKey, type ApiKeyRow, type CreateApiKeyState } from "./api-keys-actions";
 import { submitKeepingValues } from "@/lib/forms/submit-keeping-values";
+import { Select } from "@/components/ui/select";
 
 const initialState: CreateApiKeyState = { error: null, fullKey: null, row: null };
 
@@ -118,17 +119,17 @@ export function ApiKeysSection({ initialKeys }: { initialKeys: ApiKeyRow[] }) {
           </div>
           <div className="space-y-1">
             <Label htmlFor="key-expires">{t("keyExpiresLabel")}</Label>
-            <select
+            <Select
               id="key-expires"
               name="expires"
               defaultValue="90"
-              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-48"
+              className="sm:w-48"
             >
               <option value="30">{t("keyExpiresDays", { days: 30 })}</option>
               <option value="90">{t("keyExpiresDays", { days: 90 })}</option>
               <option value="365">{t("keyExpiresYear")}</option>
               <option value="never">{t("keyExpiresNever")}</option>
-            </select>
+            </Select>
             <p className="text-xs text-muted-foreground">{t("keyExpiresHint")}</p>
           </div>
           {state.error && (

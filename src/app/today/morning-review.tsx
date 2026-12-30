@@ -328,7 +328,7 @@ function PlanItem({ task, number, project, checked, full, onToggle }: { task: Re
   return (
     <li>
       <label className={cn("flex cursor-pointer items-center gap-3 rounded-lg border border-border px-3 py-2.5", checked && "border-primary bg-primary/5", full && !checked && "opacity-50")}>
-        <input type="checkbox" className="size-4 accent-primary" checked={checked} disabled={full && !checked} onChange={onToggle} />
+        <input type="checkbox" className="size-4" checked={checked} disabled={full && !checked} onChange={onToggle} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{task.title}</span>
           <span className="text-xs text-muted-foreground">

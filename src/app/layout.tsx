@@ -8,6 +8,7 @@ import { Toaster } from "sonner";
 import { GlobalWebMcpTools } from "@/components/agent/web-mcp";
 import { DitherBackground } from "@/components/layout/dither-background";
 import { ConfirmActionHost } from "@/components/ui/confirm-action";
+import { HintHost } from "@/components/ui/hints";
 import { AnalyticsConsent } from "@/components/layout/analytics-consent";
 import { SITE_URL } from "@/lib/site-url";
 import { BRAND_COLORS } from "@/lib/brand-colors";
@@ -150,6 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
           {/* Keep notifications outside the app stacking context so modal
               feedback stays visible. Explicit theme follows the saved choice. */}
+          <HintHost />
           <Toaster theme={theme} richColors closeButton style={{ pointerEvents: "auto" }} toastOptions={{ style: { borderRadius: "var(--radius-lg)" } }} />
         </NextIntlClientProvider>
       </body>

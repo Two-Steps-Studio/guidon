@@ -3,6 +3,8 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AUDIT_ACTIONS, AUDIT_OUTCOMES, AUDIT_TARGET_TYPES, listAdminAudit } from "@/lib/admin/audit-feed";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Select } from "@/components/ui/select";
 
 export default async function AdminAuditPage({
   searchParams,
@@ -26,20 +28,21 @@ export default async function AdminAuditPage({
       </div>
       <form action="/admin/audit" method="get" className="grid gap-3 rounded-xl border border-border p-4 sm:grid-cols-2 lg:grid-cols-4">
         {inputs.map(name => (
-          <label key={name} className="grid gap-1.5 text-sm">
-            {t(name)}
-            <Input name={name} type={name === "from" || name === "through" ? "date" : "text"}
-              defaultValue={filters[name]} maxLength={name === "target" ? 200 : 36} />
-          </label>
+          // Not a <label> around the calendar: a click between its days would close it.
+          <div key={name} className="grid gap-1.5 text-sm">
+            <label htmlFor={`audit-${name}`}>{t(name)}</label>
+            {name === "from" || name === "through"
+              ? <DatePicker id={`audit-${name}`} name={name} defaultValue={filters[name]} />
+              : <Input id={`audit-${name}`} name={name} defaultValue={filters[name]} maxLength={name === "target" ? 200 : 36} />}
+          </div>
         ))}
         {selects.map(({ name, options }) => (
           <label key={name} className="grid min-w-0 gap-1.5 text-sm">
             {t(name)}
-            <select name={name} defaultValue={filters[name]}
-              className="h-9 w-full min-w-0 rounded-md border border-input bg-background px-2">
+            <Select name={name} defaultValue={filters[name] ?? ""}>
               <option value="">{t("all")}</option>
               {options.map(value => <option key={value} value={value}>{value}</option>)}
-            </select>
+            </Select>
           </label>
         ))}
         <div className="flex flex-wrap items-center gap-2 sm:col-span-2">

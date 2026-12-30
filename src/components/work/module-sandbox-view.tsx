@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { NumberInput } from "@/components/ui/number-input";
+import { Progress } from "@/components/ui/progress";
 import type { ModuleManifest } from "@/lib/work/module-manifest";
 import type { ModuleRecord } from "@/lib/work/module-records";
 import { parseUiTree, sandboxChangeSchema, SANDBOX_FRAME_HTML, SANDBOX_LIMITS, WORKER_EPILOGUE, WORKER_PRELUDE, type SandboxChange, type UiNode } from "@/lib/work/module-sandbox";
@@ -121,14 +124,19 @@ export function ModuleSandboxView({ manifest, source, records, canWrite, onChang
       case "input": {
         const id = `sandbox-${current.name}`;
         const value = form[current.name];
-        return <label key={key} htmlFor={id} className="block min-w-0 space-y-1 text-sm"><span>{current.label}</span><Input id={id} type={current.kind === "number" ? "number" : current.kind === "date" ? "date" : "text"} value={typeof value === "string" ? value : current.value ?? ""} maxLength={SANDBOX_LIMITS.text} onChange={(event) => setForm((previous) => ({ ...previous, [current.name]: event.target.value }))} /></label>;
+        const field = { id, value: typeof value === "string" ? value : current.value ?? "" };
+        const change = (next: string) => setForm((previous) => ({ ...previous, [current.name]: next }));
+        return <div key={key} className="min-w-0 space-y-1 text-sm"><label htmlFor={id}>{current.label}</label>
+          {current.kind === "date" ? <DatePicker {...field} onChange={change} />
+            : current.kind === "number" ? <NumberInput {...field} onChange={(event) => change(event.target.value)} />
+            : <Input {...field} maxLength={SANDBOX_LIMITS.text} onChange={(event) => change(event.target.value)} />}</div>;
       }
       case "checkbox": {
         const value = form[current.name];
         return <label key={key} className="flex items-start gap-2 text-sm"><input type="checkbox" className="mt-0.5" checked={typeof value === "boolean" ? value : Boolean(current.checked)} onChange={(event) => setForm((previous) => ({ ...previous, [current.name]: event.target.checked }))} /><span className="break-words">{current.label}</span></label>;
       }
       case "table": return <div key={key} className="max-w-full overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{current.columns.map((column, index) => <th key={index} scope="col" className="border-b p-2">{column}</th>)}</tr></thead><tbody>{current.rows.map((row, rowIndex) => <tr key={rowIndex}>{row.map((cell, index) => <td key={index} className="max-w-80 whitespace-pre-wrap break-words border-b p-2">{cell}</td>)}</tr>)}</tbody></table></div>;
-      case "progress": return <div key={key} className="space-y-1 text-sm">{current.label && <p>{current.label}</p>}<progress className="w-full" value={Math.min(Math.max(current.value, 0), current.max)} max={current.max} /></div>;
+      case "progress": return <div key={key} className="space-y-1 text-sm">{current.label && <p>{current.label}</p>}<Progress aria-label={current.label} value={(Math.min(Math.max(current.value, 0), current.max) / current.max) * 100} /></div>;
     }
   };
 

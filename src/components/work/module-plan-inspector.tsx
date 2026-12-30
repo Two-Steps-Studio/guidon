@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
+import { Select } from "@/components/ui/select";
 import { parseModulePlan, type ModulePlan } from "@/lib/work/module-builder";
 
 type Field = ModulePlan["entities"][number]["fields"][number];
@@ -38,10 +39,10 @@ export function ModulePlanInspector({ plan, disabled, onApply }: { plan: ModuleP
         <label className="block text-sm">{t("entityName")}<input className={inputClass} required maxLength={100} value={entity.name} onChange={event=>update(copy=>{copy.entities[entityIndex].name=event.target.value;})} /></label>
         {entity.fields.map((field,index)=><fieldset key={field.id} className="min-w-0 space-y-2 border-t pt-2"><legend className="break-words text-xs">{field.id}</legend>
           <label className="block text-sm">{t("fieldName")}<input className={inputClass} required maxLength={100} value={field.name} onChange={event=>update(copy=>{copy.entities[entityIndex].fields[index].name=event.target.value;})} /></label>
-          <label className="block text-sm">{t("type")}<select className={inputClass} value={field.type} onChange={event=>update(copy=>{
+          <label className="block text-sm">{t("type")}<Select aria-label={t("type")} value={field.type} onChange={event=>update(copy=>{
             const type=event.target.value as Field["type"];
             copy.entities[entityIndex].fields[index]={id:field.id,name:field.name,required:field.required,type,...(type==="select"?{options:[{value:"first",label:t("option")}]}:{})} as Field;
-          })}>{["text","number","boolean","date","url","select"].map(type=><option key={type} value={type}>{t(type as Field["type"])}</option>)}</select></label>
+          })}>{["text","number","boolean","date","url","select"].map(type=><option key={type} value={type}>{t(type as Field["type"])}</option>)}</Select></label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={field.required} onChange={event=>update(copy=>{copy.entities[entityIndex].fields[index].required=event.target.checked;})} />{t("required")}</label>
           {field.type==="select" && <div className="space-y-2">{field.options.map((option,optionIndex)=><div key={option.value} className="flex min-w-0 gap-2"><label className="min-w-0 flex-1 text-sm">{t("option")}<input className={inputClass} required maxLength={100} value={option.label} onChange={event=>update(copy=>{const target=copy.entities[entityIndex].fields[index];if(target.type==="select")target.options[optionIndex].label=event.target.value;})} /></label><Button type="button" variant="outline" aria-label={t("remove",{name:option.label})} disabled={field.options.length===1} onClick={()=>update(copy=>{const target=copy.entities[entityIndex].fields[index];if(target.type==="select")target.options.splice(optionIndex,1);})}>×</Button></div>)}<Button type="button" variant="outline" disabled={field.options.length>=50} onClick={()=>update(copy=>{const target=copy.entities[entityIndex].fields[index];if(target.type==="select")target.options.push({value:`option-${crypto.randomUUID().slice(0,8)}`,label:t("option")});})}>{t("addOption")}</Button></div>}
           {reorderButtons(field.name,index,entity.fields.length,direction=>update(copy=>reorder(copy.entities[entityIndex].fields,index,direction)))}
@@ -65,14 +66,14 @@ export function ModulePlanInspector({ plan, disabled, onApply }: { plan: ModuleP
         const entity=working.entities.find(entity=>entity.id===view.entity)!;
         return <fieldset key={view.id} className="min-w-0 space-y-2 rounded border p-2"><legend className="break-words px-1 text-xs">{view.id}</legend>
           <label className="block text-sm">{t("viewName")}<input className={inputClass} required maxLength={100} value={view.name} onChange={event=>update(copy=>{copy.views[index].name=event.target.value;})} /></label>
-          <label className="block text-sm">{t("viewType")}<select className={inputClass} value={view.type} onChange={event=>update(copy=>{
+          <label className="block text-sm">{t("viewType")}<Select aria-label={t("viewType")} value={view.type} onChange={event=>update(copy=>{
             const type=event.target.value as DataView["type"];
             const group=entity.fields.find(field=>field.type==="select");const date=entity.fields.find(field=>field.type==="date");
             const extra=(type==="board"||type==="chart")?{groupBy:group!.id}:type==="calendar"?{dateField:date!.id}:{};
             const needed=(type==="board"||type==="chart")?group?.id:type==="calendar"?date?.id:undefined;
             copy.views[index]={id:view.id,name:view.name,entity:view.entity,fields:[...new Set([...view.fields,...(needed?[needed]:[])])],type,...extra} as DataView;
             if(type==="form" && !copy.permissions.includes("module-data:write"))copy.permissions.push("module-data:write");
-          })}>{(["table","form","board","chart","calendar"] as const).map(type=><option key={type} value={type} disabled={(type==="board"||type==="chart")?!entity.fields.some(field=>field.type==="select"):type==="calendar"?!entity.fields.some(field=>field.type==="date"):false}>{t(type)}</option>)}</select></label>
+          })}>{(["table","form","board","chart","calendar"] as const).map(type=><option key={type} value={type} disabled={(type==="board"||type==="chart")?!entity.fields.some(field=>field.type==="select"):type==="calendar"?!entity.fields.some(field=>field.type==="date"):false}>{t(type)}</option>)}</Select></label>
           {entity.fields.map(field=><label key={field.id} className="flex items-start gap-2 text-sm"><input type="checkbox" checked={view.fields.includes(field.id)} disabled={(view.fields.length===1 && view.fields.includes(field.id)) || ("groupBy" in view && view.groupBy===field.id) || ("dateField" in view && view.dateField===field.id)} onChange={event=>update(copy=>{const target=copy.views[index];if(target.type!=="page")target.fields=event.target.checked?[...view.fields,field.id]:view.fields.filter(id=>id!==field.id);})} />{field.name}</label>)}
           {reorderButtons(view.name,index,working.views.length,direction=>update(copy=>reorder(copy.views,index,direction)))}
           <Button type="button" variant="outline" disabled={working.views.length===1} onClick={()=>update(copy=>{copy.views.splice(index,1);})}>{t("remove",{name:view.name})}</Button>

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { pick } from "../pick.mjs";
 
 /**
  * Marketplace QA (registry, migration 093) through the real UI:
@@ -33,6 +34,7 @@ export async function marketplaceCoverage({ page, context, origin, fixture, clie
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     await page.getByRole("status").filter({ hasText: /Version .* (is published|is waiting for review)/ }).waitFor();
   }
+  const alphaProject = (await client.query("SELECT name FROM projects WHERE id=$1", [alpha.projectId])).rows[0].name;
   const entry = async (id, version = "1.0.0") => (await client.query("SELECT status, signature, review_note FROM module_catalog_entries WHERE module_id=$1 AND version=$2", [id, version])).rows[0];
 
   await client.query("INSERT INTO project_module_packages(project_id,module_id,manifest,records) VALUES($1,$2,$3::jsonb,'[]')", [beta.projectId, moduleId, JSON.stringify(manifest(moduleId, name))]);
@@ -67,14 +69,14 @@ export async function marketplaceCoverage({ page, context, origin, fixture, clie
     await page.getByRole("link", { name: "View module", exact: true }).first().click();
     await page.getByText("Signed by Guidon", { exact: true }).waitFor();
     await page.getByRole("link", { name: "Choose a project", exact: true }).click();
-    await page.getByLabel("Project", { exact: true }).selectOption(alpha.projectId);
+    await pick(page, page.getByLabel("Project", { exact: true }), alphaProject);
     // Without the browser's own check, the server still refuses an installation without consent.
     const installForm = page.locator("form").filter({ has: page.getByRole("button", { name: "Install in this project", exact: true }) });
     await installForm.evaluate(form => { form.noValidate = true; });
     await page.getByRole("button", { name: "Install in this project", exact: true }).click();
     await page.getByText("Review and approve all displayed permissions.", { exact: true }).waitFor();
     assert.equal((await client.query("SELECT 1 FROM project_module_packages WHERE project_id=$1 AND module_id=$2", [alpha.projectId, moduleId])).rowCount, 0, "No installation without consent");
-    await page.getByLabel("Project", { exact: true }).selectOption(alpha.projectId);
+    await pick(page, page.getByLabel("Project", { exact: true }), alphaProject);
     await page.getByRole("checkbox", { name: "I approve these permissions for this project.", exact: true }).check();
     await page.getByRole("button", { name: "Install in this project", exact: true }).click();
     await page.waitForURL(url => url.pathname === `/projects/${alpha.projectId}/modules`);

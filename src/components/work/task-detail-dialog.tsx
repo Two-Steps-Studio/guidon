@@ -38,6 +38,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { cn } from "@/lib/utils";
 import { Label } from "@/components/ui/label";
@@ -732,8 +733,7 @@ function TaskDetailDialogInner({
                   {form.recurrence_rule && (
                     <label className="flex items-center gap-2 text-sm text-muted-foreground">
                       {t("repeatEvery")}
-                      <Input
-                        type="number"
+                      <NumberInput
                         min={1}
                         max={MAX_RECURRENCE_INTERVAL}
                         className="h-9 w-20"

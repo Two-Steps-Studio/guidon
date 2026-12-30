@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { CalendarDays, ChevronLeft, ChevronRight, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { FormValue } from "@/components/ui/form-value"
 import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 
@@ -85,6 +86,7 @@ interface DatePickerProps {
   id?: string
   /** Also submits the value in a plain <form> (hidden input). */
   name?: string
+  required?: boolean
   disabled?: boolean
   className?: string
   invalid?: boolean
@@ -99,7 +101,7 @@ interface DatePickerProps {
  * stay unchanged. Keyboard: arrows move by day/week, PageUp/PageDown by
  * month, Home jumps to today, Enter picks.
  */
-export function DatePicker({ value: controlled, defaultValue = "", onChange: onControlledChange, id, name, disabled, className, invalid, "aria-describedby": describedBy }: DatePickerProps) {
+export function DatePicker({ value: controlled, defaultValue = "", onChange: onControlledChange, id, name, required, disabled, className, invalid, "aria-describedby": describedBy }: DatePickerProps) {
   const [uncontrolled, setUncontrolled] = React.useState<DayString>(defaultValue)
   const value = controlled ?? uncontrolled
   const onChange = (next: DayString) => {
@@ -112,6 +114,7 @@ export function DatePicker({ value: controlled, defaultValue = "", onChange: onC
   const selected = parseDay(value) ? value : ""
   const [focused, setFocused] = React.useState<DayString>(selected || todayString())
   const gridRef = React.useRef<HTMLDivElement>(null)
+  const trigger = React.useRef<HTMLButtonElement>(null)
 
   const view = parseDay(focused)!
   const sundayFirst = weekStartsOnSunday(locale)
@@ -192,10 +195,10 @@ export function DatePicker({ value: controlled, defaultValue = "", onChange: onC
         setOpen(next)
       }}
     >
-      {name && <input type="hidden" name={name} value={selected} />}
       <div className={cn("relative", className)}>
         <PopoverTrigger asChild disabled={disabled}>
           <button
+            ref={trigger}
             id={id}
             aria-describedby={describedBy}
             type="button"
@@ -223,6 +226,7 @@ export function DatePicker({ value: controlled, defaultValue = "", onChange: onC
             <X className="h-3.5 w-3.5" />
           </button>
         )}
+        <FormValue name={name} value={selected} required={required} disabled={disabled} control={trigger} />
       </div>
       <PopoverContent
         // In place, not portaled: inside a Dialog (task details) the dialog's

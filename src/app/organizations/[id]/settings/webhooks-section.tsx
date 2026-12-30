@@ -107,7 +107,7 @@ export function WebhooksSection({
               <legend className="text-sm font-medium">{t("eventsLabel")}</legend>
               {WEBHOOK_EVENTS.map((event) => (
                 <label key={event} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="events" value={event} defaultChecked className="h-4 w-4 accent-primary" />
+                  <input type="checkbox" name="events" value={event} defaultChecked className="h-4 w-4" />
                   {t(EVENT_LABEL_KEYS[event])}
                   <code className="hidden text-xs text-muted-foreground sm:inline">{event}</code>
                 </label>

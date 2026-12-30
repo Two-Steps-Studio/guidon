@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { USAGE_URL, type ChatGptModel } from "@/lib/ai/chatgpt/chatgpt-core";
 import type { ChatGptConnection } from "@/lib/ai/chatgpt/session";
 import { disconnectChatGpt, isChatGptConnected, setChatGptModel } from "./actions";
+import { Select } from "@/components/ui/select";
 
 const CHECK_MS = 2000;
 
@@ -52,15 +53,15 @@ export function ChatGptCard({ connection, models, signInUrl }: { connection: Cha
             {models?.length ? (
               <label className="grid gap-1.5 text-sm font-medium">
                 {t("model")}
-                <select
-                  className="h-9 min-w-56 rounded-md border bg-background px-3 text-sm font-normal"
+                <Select
+                  className="min-w-56 font-normal"
                   value={connection.model ?? ""}
                   disabled={pending}
                   onChange={(event) => { const { value } = event.target; run(() => setChatGptModel(value)); }}
                 >
                   {!models.some((model) => model.slug === connection.model) && <option value={connection.model ?? ""} disabled>{connection.model ?? t("chooseModel")}</option>}
                   {models.map((model) => <option key={model.slug} value={model.slug}>{model.name}</option>)}
-                </select>
+                </Select>
               </label>
             ) : (
               <p className="text-sm text-muted-foreground">{t("offline")}</p>

@@ -9,6 +9,10 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
+import { DatePicker } from "@/components/ui/date-picker";
+import { Input } from "@/components/ui/input";
+import { NumberInput } from "@/components/ui/number-input";
+import { Select } from "@/components/ui/select";
 import { moduleManifestSchema, type ModuleManifest } from "@/lib/work/module-manifest";
 import { ModuleView } from "@/lib/work/module-view";
 import { ModulePage } from "@/lib/work/module-page";
@@ -20,8 +24,6 @@ import { convertContentModule } from "@/lib/work/module-legacy";
 import example from "../../../../../examples/module-manifests/release-planning.json";
 import fixtures from "../../../../../examples/module-manifests/release-planning-data.json";
 import { createModulePackage, saveModuleRecords } from "./package-actions";
-
-const inputClass = "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm";
 
 function RecordForm({ entity, record, pending, onSave, onCancel, fields }: {
   entity: ModuleManifest["entities"][number]; record: ModuleRecord | null; pending: boolean;
@@ -50,13 +52,13 @@ function RecordForm({ entity, record, pending, onSave, onCancel, fields }: {
       return <div key={field.id} className="space-y-1">
         <label htmlFor={id} className="block text-sm font-medium">{field.name}{field.required && <span aria-hidden="true"> *</span>}</label>
         {field.type === "boolean" ? <input id={id} name={`field-${field.id}`} type="checkbox" defaultChecked={value === true} disabled={pending} />
-          : field.type === "select" ? <select id={id} name={`field-${field.id}`} className={inputClass} defaultValue={typeof value === "string" ? value : ""} required={field.required} disabled={pending}>
+          : field.type === "select" ? <Select id={id} name={`field-${field.id}`} defaultValue={typeof value === "string" ? value : ""} required={field.required} disabled={pending}>
             <option value="">{t("selectValue")}</option>{field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-          </select> : field.type === "text" && (field.maxLength ?? 10_000) > 300 ? <Textarea id={id} name={`field-${field.id}`} rows={4} defaultValue={typeof value === "string" ? value : ""} required={field.required} disabled={pending} maxLength={field.maxLength ?? 10_000} />
-          : <input id={id} name={`field-${field.id}`} className={inputClass} type={field.type === "number" ? "number" : field.type === "date" ? "date" : field.type === "url" ? "url" : "text"}
-            defaultValue={typeof value === "string" || typeof value === "number" ? value : ""} required={field.required} disabled={pending}
-            maxLength={field.type === "text" ? field.maxLength ?? 10_000 : field.type === "url" ? 2000 : undefined}
-            min={field.type === "number" ? field.min : undefined} max={field.type === "number" ? field.max : undefined} step={field.type === "number" ? "any" : undefined} />}
+          </Select> : field.type === "text" && (field.maxLength ?? 10_000) > 300 ? <Textarea id={id} name={`field-${field.id}`} rows={4} defaultValue={typeof value === "string" ? value : ""} required={field.required} disabled={pending} maxLength={field.maxLength ?? 10_000} />
+          : field.type === "date" ? <DatePicker id={id} name={`field-${field.id}`} defaultValue={typeof value === "string" ? value : ""} required={field.required} disabled={pending} />
+          : field.type === "number" ? <NumberInput id={id} name={`field-${field.id}`} defaultValue={typeof value === "number" ? value : ""} required={field.required} disabled={pending} min={field.min} max={field.max} step="any" />
+          : <Input id={id} name={`field-${field.id}`} type={field.type === "url" ? "url" : "text"} defaultValue={typeof value === "string" ? value : ""} required={field.required} disabled={pending}
+            maxLength={field.type === "text" ? field.maxLength ?? 10_000 : 2000} />}
       </div>;
     })}
     <div className="flex flex-wrap gap-2"><Button disabled={pending} type="submit">{pending ? t("saving") : t("save")}</Button><Button type="reset" variant="outline" disabled={pending} onClick={onCancel}>{t("cancel")}</Button></div>
@@ -113,9 +115,9 @@ export function PackagePanel({ projectId, initial, canManage }: { projectId: str
       <p className="text-xs text-muted-foreground">{manifest.author.name} · v{manifest.version}{canManage && <> · <Link href={`/projects/${projectId}/modules/${initial.moduleId}`} className="text-primary underline">{t("manage")}</Link></>}</p>
       {!canRead ? <p className="text-sm text-muted-foreground">{!initial.installed ? t("uninstalled") : initial.enabled ? t("noDataPermission") : t("disabled")}</p> : <>
         {view && (manifest.views.length > 1 || (canWrite && entity && view.type !== "form")) && <div className="flex flex-wrap items-end gap-3">{manifest.views.length > 1 && <label htmlFor={viewSelectId} className="min-w-0 flex-1 space-y-1"><span className="text-sm">{t("view")}</span>
-          <select id={viewSelectId} className={inputClass} value={viewId} disabled={pending} onChange={(event) => { setViewId(event.target.value); setEditing(null); setShowForm(false); setPageForm(null); setStatus(""); }}>
+          <Select id={viewSelectId} value={viewId} disabled={pending} onChange={(event) => { setViewId(event.target.value); setEditing(null); setShowForm(false); setPageForm(null); setStatus(""); }}>
             {manifest.views.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.name}</option>)}
-          </select></label>}
+          </Select></label>}
           {canWrite && entity && view.type !== "form" && <Button disabled={pending || records.length >= 1000} onClick={() => { setEditing(null); setShowForm(true); }}>{t("addRecord")}</Button>}
         </div>}
         {view?.type === "page" && <ModulePage view={view} records={records} labels={{ empty: t("empty"), edit: t("edit"), remove: t("remove") }}

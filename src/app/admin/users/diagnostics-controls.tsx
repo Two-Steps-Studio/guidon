@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { DIAGNOSTIC_REASONS } from "@/lib/admin/diagnostic-reasons";
 import { endUserDiagnostics, startUserDiagnostics } from "./diagnostics-actions";
+import { Select } from "@/components/ui/select";
 
 export function StartUserDiagnostics({ targetId }: { targetId: string }) {
   const t = useTranslations("admin.diagnostics");
@@ -23,10 +24,10 @@ export function StartUserDiagnostics({ targetId }: { targetId: string }) {
     <h3 className="font-semibold">{t("title")}</h3>
     <label className="grid gap-1 text-sm">
       {t("reason")}
-      <select name="reason" required defaultValue="" className="h-9 rounded-md border border-input bg-background px-2">
+      <Select name="reason" required defaultValue="">
         <option value="" disabled>{t("choose")}</option>
         {DIAGNOSTIC_REASONS.map(reason => <option key={reason} value={reason}>{t(reason)}</option>)}
-      </select>
+      </Select>
     </label>
     <Button type="submit" disabled={pending}>{t("start")}</Button>
     {failed && <p role="alert">{t("failed")}</p>}

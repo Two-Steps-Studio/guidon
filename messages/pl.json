@@ -3671,5 +3671,27 @@
     "saturation": "Nasycenie",
     "lightness": "Jasność",
     "hex": "Kod koloru"
+  },
+  "formHints": {
+    "missing": "Uzupełnij to pole.",
+    "missingCheck": "Zaznacz to pole, żeby przejść dalej.",
+    "missingChoice": "Wybierz jedną z opcji.",
+    "email": "Wpisz pełny adres e-mail, np. nazwa@example.com.",
+    "url": "Wpisz pełny link, zaczynający się od https://.",
+    "tooShort": "Wpisz co najmniej {min} znaków.",
+    "min": "Wpisz {min} lub więcej.",
+    "max": "Wpisz {max} lub mniej.",
+    "number": "Wpisz liczbę.",
+    "format": "Sprawdź format tego pola."
+  },
+  "mediaPlayer": {
+    "play": "Odtwórz",
+    "pause": "Pauza",
+    "seek": "Pozycja",
+    "mute": "Wycisz",
+    "unmute": "Włącz dźwięk",
+    "volume": "Głośność",
+    "fullscreen": "Pełny ekran",
+    "failed": "Tego pliku nie da się tu odtworzyć. Pobierz go, aby otworzyć na swoim urządzeniu."
   }
 }

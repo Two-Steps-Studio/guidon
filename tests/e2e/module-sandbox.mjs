@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import path from "node:path";
+import { pick } from "../pick.mjs";
 
 /**
  * Module scripts (engine 1.3) in a real browser: code saved from the Monaco
@@ -75,7 +76,7 @@ export async function moduleSandboxCoverage({ page, context, origin, fixture, cl
       if (!/interrupted by another navigation/.test(error.message)) throw error;
       await page.goto(`${root}/extensions/package/${moduleId}`);
     });
-    await page.locator("main select").first().selectOption("custom");
+    await pick(page, page.getByLabel("View", { exact: true }), manifest.name);
     await page.getByRole("heading", { name: "Sandbox notes: 0", exact: true }).waitFor();
     await page.getByText("fetch=undefined xhr=undefined socket=undefined eval=blocked self=undefined", { exact: true }).waitFor();
     await page.getByRole("textbox", { name: "New note", exact: true }).fill("Written by a script");
@@ -96,7 +97,7 @@ export async function moduleSandboxCoverage({ page, context, origin, fixture, cl
     // A viewer sees the module but the script gets canWrite=false.
     await login(fixture.reader);
     await page.goto(`${root}/extensions/package/${moduleId}`);
-    await page.locator("main select").first().selectOption("custom");
+    await pick(page, page.getByLabel("View", { exact: true }), manifest.name);
     await page.getByRole("heading", { name: "Sandbox notes: 1", exact: true }).waitFor();
     assert.equal(await page.getByRole("button", { name: "Add note", exact: true }).count(), 0);
     // Next can stream notFound() with HTTP 200 (and ships the editor's labels with every page), so look for the rendered title.

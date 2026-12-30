@@ -1,6 +1,7 @@
 "use client";
 
 import { FileLoading } from "./file-loading";
+import { MediaPlayer } from "./media-player";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState } from "react";
@@ -229,20 +230,13 @@ function FilePreview({ file, kind }: { file: ProjectFile; kind: FileKind }) {
 
     case "video":
       return (
-        <div className="flex items-center justify-center bg-black p-2">
-          <video
-            src={url}
-            controls
-            className="max-h-[60vh] max-w-full"
-            aria-label={file.name}
-          />
-        </div>
+        <MediaPlayer kind="video" src={url} label={file.name} />
       );
 
     case "audio":
       return (
         <div className="p-8">
-          <audio src={url} controls className="w-full" aria-label={file.name} />
+          <MediaPlayer kind="audio" src={url} label={file.name} />
         </div>
       );
 

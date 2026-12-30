@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./controls.css";
 
 /* Tailwind's built-in `dark:` variant only ever follows
    prefers-color-scheme - it has no idea about the manual theme toggle
@@ -478,14 +479,6 @@ body {
      phone held sideways. */
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-}
-
-/* Restrained, product-grade scrollbars for the dense board/list views. */
-@supports (scrollbar-width: thin) {
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-border-active) transparent;
-  }
 }
 
 /* Optical sizing: tracking tightens and leading contracts as text gets

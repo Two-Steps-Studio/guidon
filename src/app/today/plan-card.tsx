@@ -17,14 +17,14 @@ export function PlanList({ request, leftOut, onToggle }: { request: SetupRequest
         return (
           <section key={type}>
             <label className="flex items-center gap-2 text-sm font-semibold">
-              <input type="checkbox" className="size-4 accent-primary" checked={all} onChange={() => onToggle(ids, !all)} />
+              <input type="checkbox" className="size-4" checked={all} onChange={() => onToggle(ids, !all)} />
               {t(`type.${type}` as "type.task")} ({items.length})
             </label>
             <ul className="mt-1.5 space-y-1.5">
               {items.map((change) => (
                 <li key={change.id}>
                   <label className={cn("flex cursor-pointer items-start gap-2 rounded-lg border border-border px-3 py-2 text-sm", leftOut.includes(change.id) && "opacity-50")}>
-                    <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-primary" checked={!leftOut.includes(change.id)} onChange={() => onToggle([change.id], leftOut.includes(change.id))} />
+                    <input type="checkbox" className="mt-0.5 size-4 shrink-0" checked={!leftOut.includes(change.id)} onChange={() => onToggle([change.id], leftOut.includes(change.id))} />
                     <span className="min-w-0 flex-1">
                       <span className="block font-medium break-words">{change.title}</span>
                       <Difference change={change} labels={request.payload.labels ?? {}} />

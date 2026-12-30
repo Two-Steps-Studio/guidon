@@ -3671,5 +3671,27 @@
     "saturation": "Saturation",
     "lightness": "Lightness",
     "hex": "Colour code"
+  },
+  "formHints": {
+    "missing": "Fill in this field.",
+    "missingCheck": "Tick this box to continue.",
+    "missingChoice": "Pick one of the options.",
+    "email": "Enter a full email address, like name@example.com.",
+    "url": "Enter a full link, starting with https://.",
+    "tooShort": "Use at least {min} characters.",
+    "min": "Enter {min} or more.",
+    "max": "Enter {max} or less.",
+    "number": "Enter a number.",
+    "format": "Check the format of this field."
+  },
+  "mediaPlayer": {
+    "play": "Play",
+    "pause": "Pause",
+    "seek": "Position",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "volume": "Volume",
+    "fullscreen": "Full screen",
+    "failed": "This file can't be played here. Download it to open it on your device."
   }
 }

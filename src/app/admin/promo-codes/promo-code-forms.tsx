@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { DatePicker } from "@/components/ui/date-picker";
+import { NumberInput } from "@/components/ui/number-input";
 import { Select } from "@/components/ui/select";
 import { createPromoCode, setPromoCodeActive } from "./actions";
 
@@ -78,16 +80,16 @@ export function CreatePromoCodeForm({ plans }: { plans: { id: string; name: stri
         </label>
         <label className="space-y-1 text-sm">
           <span>{t("promoFieldDays")}</span>
-          <Input type="number" min={1} max={3650} value={days} onChange={(event) => setDays(event.target.value)} required />
+          <NumberInput min={1} max={3650} value={days} onChange={(event) => setDays(event.target.value)} required />
         </label>
         <label className="space-y-1 text-sm">
           <span>{t("promoFieldMaxUses")}</span>
-          <Input type="number" min={1} value={maxUses} placeholder={t("promoUnlimited")} onChange={(event) => setMaxUses(event.target.value)} />
+          <NumberInput min={1} value={maxUses} placeholder={t("promoUnlimited")} onChange={(event) => setMaxUses(event.target.value)} />
         </label>
-        <label className="space-y-1 text-sm">
-          <span>{t("promoFieldExpires")}</span>
-          <Input type="date" value={expiresOn} onChange={(event) => setExpiresOn(event.target.value)} />
-        </label>
+        <div className="space-y-1 text-sm">
+          <label htmlFor="promo-expires">{t("promoFieldExpires")}</label>
+          <DatePicker id="promo-expires" value={expiresOn} onChange={setExpiresOn} />
+        </div>
         <label className="space-y-1 text-sm">
           <span>{t("promoFieldNote")}</span>
           <Input value={note} maxLength={500} placeholder={t("promoNotePlaceholder")} onChange={(event) => setNote(event.target.value)} />

@@ -1,4 +1,4 @@
-import { createElement as h, type ReactNode } from "react";
+import { createElement as h, type ElementType, type ReactNode } from "react";
 
 export type CatalogCard = {
   moduleId: string;
@@ -31,8 +31,8 @@ export function filterModuleCatalog(items: CatalogCard[], filters: CatalogFilter
     && (!filters.compatibility || (filters.compatibility === "compatible" ? item.compatible : !item.compatible)));
 }
 
-/** GET forms keep filters linkable and work before JavaScript loads. */
-export function ModuleCatalogScreen({ items, filters, labels }: { items: CatalogCard[]; filters: CatalogFilters; labels: CatalogLabels }): ReactNode {
+/** GET forms keep filters linkable and work before JavaScript loads. `select`: see module-install-fields.ts. */
+export function ModuleCatalogScreen({ items, filters, labels, select = "select" }: { items: CatalogCard[]; filters: CatalogFilters; labels: CatalogLabels; select?: ElementType }): ReactNode {
   const found = filterModuleCatalog(items, filters);
   const inputClass = "w-full min-w-0 rounded-md border border-input bg-background px-3 py-2 text-sm";
   const field = (name: string, title: string, child: ReactNode) => h("div", { className: "min-w-0 space-y-1" }, h("label", { className: "text-sm font-medium", htmlFor: `catalog-${name}` }, title), child);
@@ -43,8 +43,8 @@ export function ModuleCatalogScreen({ items, filters, labels }: { items: Catalog
     ),
     h("form", { action: "/marketplace", method: "get", className: "grid min-w-0 items-end gap-3 rounded-lg border bg-card p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]", role: "search" },
       field("q", labels.search, h("input", { id: "catalog-q", name: "q", type: "search", maxLength: 100, defaultValue: filters.q, className: inputClass })),
-      field("category", labels.category, h("select", { id: "catalog-category", name: "category", defaultValue: filters.category, className: inputClass }, h("option", { value: "" }, labels.all), ...["planning", "research", "operations"].map((category) => h("option", { key: category, value: category }, labels[category as keyof CatalogLabels])))),
-      field("compatibility", labels.compatibility, h("select", { id: "catalog-compatibility", name: "compatibility", defaultValue: filters.compatibility, className: inputClass }, h("option", { value: "" }, labels.all), h("option", { value: "compatible" }, labels.compatible), h("option", { value: "incompatible" }, labels.incompatible))),
+      field("category", labels.category, h(select, { id: "catalog-category", name: "category", defaultValue: filters.category }, h("option", { value: "" }, labels.all), ...["planning", "research", "operations"].map((category) => h("option", { key: category, value: category }, labels[category as keyof CatalogLabels])))),
+      field("compatibility", labels.compatibility, h(select, { id: "catalog-compatibility", name: "compatibility", defaultValue: filters.compatibility }, h("option", { value: "" }, labels.all), h("option", { value: "compatible" }, labels.compatible), h("option", { value: "incompatible" }, labels.incompatible))),
       h("button", { type: "submit", className: "rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground" }, labels.search),
     ),
     !found.length ? h("p", { role: "status", className: "py-12 text-center text-muted-foreground" }, labels.empty)
